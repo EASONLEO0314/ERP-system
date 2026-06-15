@@ -38,3 +38,16 @@ next-env.d.ts
 /lib/generated/prisma
 .env
 .env
+
+# docs folder
+docs/
+
+# database backups
+prisma/dev.db.backup.*
+prisma/dev.db-journal
+
+# docs folder
+/docs/
+
+# database backups
+prisma/dev.db.backup.*

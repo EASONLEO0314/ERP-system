@@ -25,7 +25,7 @@ export function MemberDashboardPreview({
   return (
     <div className="space-y-4 p-4 sm:p-6">
       {alerts.length > 0 ? (
-        <Card>
+        <Card className="border-l-4 border-l-amber-500">
           <CardHeader>
             <CardTitle className="text-base">提醒</CardTitle>
           </CardHeader>

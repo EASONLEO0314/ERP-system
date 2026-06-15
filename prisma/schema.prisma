@@ -10,29 +10,37 @@ datasource db {
 // ============ 人力 ============
 
 model User {
-  id           String     @id @default(cuid())
-  username     String     @unique
-  passwordHash String
-  name         String
-  departmentId String?
-  systemRole   SystemRole @default(MEMBER)
-  jobLevelId   String?
-  status       UserStatus @default(ACTIVE)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  id                 String           @id @default(cuid())
+  username           String           @unique
+  passwordHash       String
+  name               String
+  departmentId       String?
+  systemRole         SystemRole       @default(MEMBER)
+  jobLevelId         String?
+  status             UserStatus       @default(ACTIVE)
+  workScheduleType   WorkScheduleType @default(FIXED)
+  standardDailyHours Float            @default(8)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
-  department     Department?     @relation(fields: [departmentId], references: [id])
-  jobLevel       JobLevel?       @relation(fields: [jobLevelId], references: [id])
-  ledProjects    Project[]       @relation("ProjectLeader")
-  memberships    ProjectMember[]
-  reports        DailyReport[]   @relation("ReportOwner")
-  filledReports  DailyReport[]   @relation("ReportFiller")
-  ledDepartments Department[]    @relation("DeptLeader")
-  projectNotes   ProjectMemberNote[]
-  ownedCustomers Customer[]        @relation("CustomerOwner")
-  auditLogs      AuditLog[]
-  aiUsageLogs    AiUsageLog[]
-  aiChatSessions AiChatSession[]
+  department            Department?                @relation(fields: [departmentId], references: [id])
+  jobLevel              JobLevel?                  @relation(fields: [jobLevelId], references: [id])
+  ledProjects           Project[]                  @relation("ProjectLeader")
+  memberships           ProjectMember[]
+  reports               DailyReport[]              @relation("ReportOwner")
+  filledReports         DailyReport[]              @relation("ReportFiller")
+  ledDepartments        Department[]               @relation("DeptLeader")
+  projectNotes          ProjectMemberNote[]
+  ownedCustomers        Customer[]                 @relation("CustomerOwner")
+  permissionTemplates   PermissionTemplateMember[]
+  auditLogs             AuditLog[]
+  aiUsageLogs           AiUsageLog[]
+  aiChatSessions        AiChatSession[]
+  weeklyPlansCreated    WeeklyPlan[]               @relation("WeeklyPlanCreator")
+  weeklyPlanOverrides   WeeklyPlanMemberOverride[]
+  weeklyHoursReviews    WeeklyHoursReview[]        @relation("ReviewSubject")
+  weeklyHoursReviewed   WeeklyHoursReview[]        @relation("ReviewLeader")
+  monthlySummaries      MonthlySummary[]
 }
 
 enum SystemRole {
@@ -45,6 +53,17 @@ enum SystemRole {
 enum UserStatus {
   ACTIVE
   DISABLED
+}
+
+enum WorkScheduleType {
+  FIXED
+  FLEXIBLE
+}
+
+enum ReviewStatus {
+  PENDING
+  CONFIRMED
+  ADJUSTED
 }
 
 model Department {
@@ -133,6 +152,7 @@ model Project {
   members     ProjectMember[]
   reportItems DailyReportItem[]
   memberNotes ProjectMemberNote[]
+  weeklyPlans WeeklyPlan[]
 }
 
 enum ProjectStatus {
@@ -196,6 +216,84 @@ model ProjectRole {
   name    String          @unique
   sort    Int             @default(0)
   members ProjectMember[]
+}
+
+// ============ 权限模板 ============
+
+model PermissionTemplate {
+  id          String   @id @default(cuid())
+  key         String?  @unique
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+  sort        Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members PermissionTemplateMember[]
+  rules   PermissionRule[]
+
+  @@index([isSystem, sort])
+}
+
+model PermissionTemplateMember {
+  id         String   @id @default(cuid())
+  templateId String
+  userId     String
+  createdAt  DateTime @default(now())
+
+  template PermissionTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, userId])
+  @@index([userId])
+}
+
+model PermissionRule {
+  id         String             @id @default(cuid())
+  templateId String
+  resource   PermissionResource
+  level      PermissionLevel    @default(NONE)
+  scope      PermissionScope    @default(NONE)
+  actions    String?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  template PermissionTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, resource])
+  @@index([resource])
+}
+
+enum PermissionResource {
+  PROJECT
+  CUSTOMER
+  REPORT
+  ANALYTICS
+  TEAM
+  USER
+  DICTIONARY
+  AUDIT_LOG
+  EXPORT
+  AI
+  PERMISSION_TEMPLATE
+  PROJECT_HEALTH
+  APPROVAL
+}
+
+enum PermissionLevel {
+  NONE
+  READ
+  EDIT
+  MANAGE
+}
+
+enum PermissionScope {
+  NONE
+  OWN
+  RELATED
+  TEAM
+  ALL
 }
 
 // ============ 经营 / CRM ============
@@ -311,4 +409,90 @@ model AiChatMessage {
   session AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   @@index([sessionId, createdAt])
+}
+
+// ============ 周计划与工时确认 ============
+
+model WeeklyPlan {
+  id          String   @id @default(cuid())
+  projectId   String
+  weekStart   DateTime
+  note        String?
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project         Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  creator         User                       @relation("WeeklyPlanCreator", fields: [createdById], references: [id])
+  items           WeeklyPlanItem[]
+  memberOverrides WeeklyPlanMemberOverride[]
+
+  @@unique([projectId, weekStart])
+  @@index([weekStart])
+}
+
+model WeeklyPlanItem {
+  id           String  @id @default(cuid())
+  weeklyPlanId String
+  sort         Int     @default(0)
+  focusNote    String?
+
+  weeklyPlan WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+
+  @@index([weeklyPlanId])
+}
+
+model WeeklyPlanMemberOverride {
+  id           String  @id @default(cuid())
+  weeklyPlanId String
+  userId       String
+  projectIds   String
+  note         String?
+
+  weeklyPlan WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([weeklyPlanId, userId])
+}
+
+model WeeklyHoursReview {
+  id             String       @id @default(cuid())
+  userId         String
+  reviewerId     String
+  weekStart      DateTime
+  totalHours     Float
+  expectedHours  Float
+  overtimeHours  Float        @default(0)
+  status         ReviewStatus @default(PENDING)
+  leaderNote     String?
+  employeeNote   String?
+  confirmedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  user     User @relation("ReviewSubject", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer User @relation("ReviewLeader", fields: [reviewerId], references: [id])
+
+  @@unique([userId, weekStart])
+  @@index([reviewerId, weekStart])
+}
+
+model MonthlySummary {
+  id              String       @id @default(cuid())
+  userId          String
+  month           String
+  totalHours      Float
+  overtimeHours   Float        @default(0)
+  workDays        Int
+  status          ReviewStatus @default(PENDING)
+  leaderNote      String?
+  employeeAckAt   DateTime?
+  leaderConfirmAt DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month])
+  @@index([month])
 }

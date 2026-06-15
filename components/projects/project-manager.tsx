@@ -56,6 +56,9 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { AiInsightCard } from "@/components/insights/ai-insight-card";
+import { WeeklyPlanPanel } from "@/components/projects/weekly-plan-panel";
+import { ProjectDetailNav } from "@/components/projects/project-detail-nav";
+import { getProjectSubNav } from "@/lib/contextual-nav";
 import type { ProjectHealthResult } from "@/lib/insights/project-health";
 
 type LeaderOption = { id: string; name: string; username: string };
@@ -75,6 +78,9 @@ type ProjectRow = {
 
 type ProjectListProps = {
   projects: ProjectRow[];
+  total?: number;
+  page?: number;
+  pageSize?: number;
   systemRole: SystemRole;
   leaders: LeaderOption[];
   categories: CategoryOption[];
@@ -84,6 +90,9 @@ type ProjectListProps = {
 
 export function ProjectList({
   projects,
+  total,
+  page,
+  pageSize,
   systemRole,
   leaders,
   categories,
@@ -357,6 +366,40 @@ export function ProjectList({
             ))}
           </TableBody>
         </Table>
+
+      {total != null && total > (pageSize ?? 20) && (
+        <div className="flex items-center justify-between px-4 py-3">
+          <p className="text-sm text-muted-foreground">
+            共 {total} 个项目，第 {page ?? 1} / {Math.ceil(total / (pageSize ?? 20))} 页
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={(page ?? 1) <= 1}
+              onClick={() => {
+                const params = new URLSearchParams(window.location.search);
+                params.set("page", String((page ?? 1) - 1));
+                router.push(`/projects?${params.toString()}`);
+              }}
+            >
+              上一页
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={(page ?? 1) >= Math.ceil(total / (pageSize ?? 20))}
+              onClick={() => {
+                const params = new URLSearchParams(window.location.search);
+                params.set("page", String((page ?? 1) + 1));
+                router.push(`/projects?${params.toString()}`);
+              }}
+            >
+              下一页
+            </Button>
+          </div>
+        </div>
+      )}
       </div>
     </div>
   );
@@ -372,9 +415,13 @@ export function ProjectDetailView({
   health,
   cachedBrief,
   customers = [],
+  planMembers = [],
+  fillableProjectsForPlan = [],
 }: {
   project: ProjectDetailData;
   customers?: CustomerOption[];
+  planMembers?: Array<{ id: string; name: string; departmentName: string | null }>;
+  fillableProjectsForPlan?: Array<{ id: string; name: string; code: string | null }>;
   reports: Array<{
     id: string;
     date: Date;
@@ -471,8 +518,10 @@ export function ProjectDetailView({
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
+      <ProjectDetailNav items={getProjectSubNav(project.id, canManage)} />
+
       {health.alerts.length > 0 ? (
-        <Card>
+        <Card id="health" className="scroll-mt-24 border-l-4 border-l-amber-500">
           <CardHeader>
             <CardTitle className="text-base">项目健康预警</CardTitle>
           </CardHeader>
@@ -502,8 +551,8 @@ export function ProjectDetailView({
         </Card>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div id="overview" className="scroll-mt-24 grid gap-4 lg:grid-cols-3">
+        <Card className="border-l-4 border-l-primary lg:col-span-2">
           <CardHeader>
             <CardTitle>{project.name}</CardTitle>
           </CardHeader>
@@ -630,7 +679,7 @@ export function ProjectDetailView({
       </div>
 
       {isBusinessProject ? (
-        <Card>
+        <Card className="scroll-mt-24">
           <CardHeader>
             <CardTitle className="text-base">客户</CardTitle>
           </CardHeader>
@@ -681,14 +730,16 @@ export function ProjectDetailView({
         </Card>
       ) : null}
 
-      <ProjectPhasesPanel
-        phases={project.phases}
-        canManage={canManage}
-        isPending={isPending}
-      />
+      <div id="phases" className="scroll-mt-24">
+        <ProjectPhasesPanel
+          phases={project.phases}
+          canManage={canManage}
+          isPending={isPending}
+        />
+      </div>
 
       {canManage ? (
-        <Card>
+        <Card id="insights" className="scroll-mt-24 border-l-4 border-l-blue-500/60">
           <CardHeader>
             <CardTitle className="text-base">项目背景与风险</CardTitle>
           </CardHeader>
@@ -717,7 +768,7 @@ export function ProjectDetailView({
           </CardContent>
         </Card>
       ) : project.aiContext || project.riskNotes ? (
-        <Card>
+        <Card id="insights" className="scroll-mt-24">
           <CardHeader>
             <CardTitle className="text-base">项目背景与风险</CardTitle>
           </CardHeader>
@@ -738,7 +789,17 @@ export function ProjectDetailView({
         </Card>
       ) : null}
 
-      <Card>
+      <div id="weekly-plan" className="scroll-mt-24">
+        <WeeklyPlanPanel
+          projectId={project.id}
+          projectName={project.name}
+          members={planMembers}
+          fillableProjects={fillableProjectsForPlan}
+          canManage={canManage}
+        />
+      </div>
+
+      <Card id="notes" className="scroll-mt-24">
         <CardHeader>
           <CardTitle className="text-base">成员困难说明</CardTitle>
         </CardHeader>
@@ -774,15 +835,18 @@ export function ProjectDetailView({
         </CardContent>
       </Card>
 
-      <AiInsightCard
-        title="AI 项目简报"
-        description="基于预算、里程碑与成员反馈生成风险解读"
-        initialContent={cachedBrief}
-        onGenerate={(force) => generateProjectBrief(project.id, force)}
-      />
+      <div id="ai-brief" className="scroll-mt-24">
+        <AiInsightCard
+          title="AI 项目简报"
+          description="基于预算、里程碑与成员反馈生成风险解读"
+          initialContent={cachedBrief}
+          onGenerate={(force) => generateProjectBrief(project.id, force)}
+        />
+      </div>
 
       {canManage ? (
-        <ProjectMembersPanel
+        <div id="members" className="scroll-mt-24">
+          <ProjectMembersPanel
           projectId={project.id}
           members={project.members}
           availableMembers={availableMembers.filter(
@@ -794,10 +858,11 @@ export function ProjectDetailView({
           setProjectRoleId={setProjectRoleId}
           projectRoles={projectRoles}
         />
+        </div>
       ) : null}
 
       {canManage ? (
-        <Card>
+        <Card id="reports" className="scroll-mt-24">
           <CardHeader>
             <CardTitle className="text-base">日报流水</CardTitle>
           </CardHeader>

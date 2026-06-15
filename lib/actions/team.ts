@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { SystemRole, UserStatus } from "@prisma/client";
+import { PermissionLevel, PermissionResource, PermissionScope, SystemRole, UserStatus } from "@prisma/client";
 import { z } from "zod";
 import { requireSessionUser } from "@/lib/auth";
 import { eachDayInRange, formatDate, getWeekRange, isWorkday } from "@/lib/dates";
@@ -12,6 +12,7 @@ import {
   getAccessibleProjectIds,
   getDirectReportIds,
 } from "@/lib/permissions";
+import { getPermissionScope, hasPermission } from "@/lib/permission-service";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/actions/users";
 
@@ -52,12 +53,14 @@ async function getDefaultProjectRoleId() {
 export async function getDirectReports(): Promise<DirectReportRow[]> {
   const user = await requireSessionUser();
 
-  if (user.systemRole !== SystemRole.SUPER_ADMIN && user.systemRole !== SystemRole.LEADER) {
+  const canReadTeam = await hasPermission(user, PermissionResource.TEAM, PermissionLevel.READ);
+  if (!canReadTeam) {
     throw new ForbiddenError();
   }
+  const teamScope = await getPermissionScope(user, PermissionResource.TEAM);
 
   const reportIds =
-    user.systemRole === SystemRole.SUPER_ADMIN
+    teamScope === PermissionScope.ALL
       ? (
           await prisma.user.findMany({
             where: {

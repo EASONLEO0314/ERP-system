@@ -311,7 +311,7 @@ export async function getAnalyticsSummary(user: SessionUser, filter: ReportFilte
   };
 }
 
-async function getUnfilledUsers(user: SessionUser, start: Date, end: Date) {
+export async function getUnfilledUsers(user: SessionUser, start: Date, end: Date) {
   const workdays = eachDayInRange(start, end).filter((day) => isWorkday(day, WORKDAYS));
   if (workdays.length === 0) return [];
 

@@ -1,7 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { MilestoneStatus, PhaseStatus, ProjectStatus, SystemRole } from "@prisma/client";
+import {
+  MilestoneStatus,
+  PermissionLevel,
+  PermissionResource,
+  PhaseStatus,
+  ProjectStatus,
+} from "@prisma/client";
 import { z } from "zod";
 import { requireSessionUser } from "@/lib/auth";
 import { getErrorMessage, NotFoundError, ValidationError } from "@/lib/errors";
@@ -15,6 +21,7 @@ import {
   getAccessibleProjectIds,
   visibleProjectsForFill,
 } from "@/lib/permissions";
+import { hasPermission } from "@/lib/permission-service";
 import { writeAuditLog } from "@/lib/audit";
 import { createProjectWithPhases } from "@/lib/projects/create-project";
 import { prisma } from "@/lib/prisma";
@@ -59,6 +66,23 @@ export type ProjectListFilter = {
   status?: ProjectStatus;
   createdFrom?: string;
   createdTo?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export type ProjectListResult = {
+  projects: Array<{
+    id: string;
+    name: string;
+    code: string | null;
+    status: ProjectStatus;
+    category: { id: string; name: string };
+    leader: { id: string; name: string };
+    _count: { members: number; phases: number; reportItems: number };
+  }>;
+  total: number;
+  page: number;
+  pageSize: number;
 };
 
 export async function getProjectCategories() {
@@ -80,7 +104,7 @@ export async function createProject(
 ): Promise<ActionResult> {
   try {
     const user = await requireSessionUser();
-    assertCanCreateProject(user);
+    await assertCanCreateProject(user);
 
     const parsed = createProjectSchema.safeParse(input);
     if (!parsed.success) {
@@ -154,7 +178,12 @@ export async function updateProject(
       endDate: parsed.data.endDate ? parseDateString(parsed.data.endDate) : null,
     };
 
-    if (user.systemRole === SystemRole.SUPER_ADMIN && parsed.data.leaderId) {
+    const canManageAllProjects = await hasPermission(
+      user,
+      PermissionResource.PROJECT,
+      PermissionLevel.MANAGE,
+    );
+    if (canManageAllProjects && parsed.data.leaderId) {
       data.leaderId = parsed.data.leaderId;
     }
 
@@ -308,12 +337,12 @@ export async function removeProjectMember(
   }
 }
 
-export async function getProjects(filter?: ProjectListFilter) {
+export async function getProjects(filter?: ProjectListFilter): Promise<ProjectListResult> {
   const user = await requireSessionUser();
   const projectIds = await getAccessibleProjectIds(user);
 
   if (projectIds.length === 0) {
-    return [];
+    return { projects: [], total: 0, page: filter?.page ?? 1, pageSize: filter?.pageSize ?? 20 };
   }
 
   const where: {
@@ -339,15 +368,25 @@ export async function getProjects(filter?: ProjectListFilter) {
     }
   }
 
-  return prisma.project.findMany({
-    where,
-    include: {
-      category: { select: { id: true, name: true } },
-      leader: { select: { id: true, name: true } },
-      _count: { select: { members: true, phases: true, reportItems: true } },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const page = filter?.page ?? 1;
+  const pageSize = filter?.pageSize ?? 20;
+
+  const [projects, total] = await Promise.all([
+    prisma.project.findMany({
+      where,
+      include: {
+        category: { select: { id: true, name: true } },
+        leader: { select: { id: true, name: true } },
+        _count: { select: { members: true, phases: true, reportItems: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: pageSize,
+      skip: (page - 1) * pageSize,
+    }),
+    prisma.project.count({ where }),
+  ]);
+
+  return { projects, total, page, pageSize };
 }
 
 export type ProjectDetailData = {

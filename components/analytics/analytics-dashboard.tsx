@@ -24,6 +24,7 @@ import type { TeamWorkloadRow } from "@/lib/insights/team-workload";
 import type { TeamAnalyticsSummary } from "@/lib/reports-aggregation";
 import { AiAssistantSheet } from "@/components/insights/ai-assistant-sheet";
 import { TeamWorkloadPanel } from "@/components/insights/team-workload-panel";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,15 +50,7 @@ import { PROJECT_STATUS_LABELS } from "@/lib/config";
 import { formatDate, getWeekRange } from "@/lib/dates";
 import type { ReportLineItem } from "@/lib/reports-aggregation";
 import { buildSelectItems, mergeSelectItems, setSelectValue } from "@/lib/utils";
-
-const CHART_COLORS = [
-  "hsl(var(--chart-1))",
-  "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-5))",
-  "hsl(var(--chart-1))",
-];
+import { getChartColor } from "@/lib/chart-colors";
 
 type AnalyticsDashboardProps = {
   initialData: {
@@ -377,17 +370,29 @@ export function AnalyticsDashboard({
     <div className="space-y-6 p-4 sm:p-6">
       <Tabs value={tab} onValueChange={handleTabChange} className="flex w-full flex-col gap-4">
         <div className="sticky top-0 z-10 -mx-4 space-y-4 border-b bg-background/95 px-4 pb-4 backdrop-blur supports-backdrop-filter:bg-background/80 sm:-mx-6 sm:px-6">
-          <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
-            <TabsTrigger value="overview" className="data-active:bg-secondary">
+          <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-muted/60 p-1 md:hidden">
+            <TabsTrigger
+              value="overview"
+              className="rounded-md data-active:bg-background data-active:text-primary data-active:shadow-sm"
+            >
               汇总图表
             </TabsTrigger>
-            <TabsTrigger value="team" className="data-active:bg-secondary">
+            <TabsTrigger
+              value="team"
+              className="rounded-md data-active:bg-background data-active:text-primary data-active:shadow-sm"
+            >
               团队负荷
             </TabsTrigger>
-            <TabsTrigger value="team-stats" className="data-active:bg-secondary">
+            <TabsTrigger
+              value="team-stats"
+              className="rounded-md data-active:bg-background data-active:text-primary data-active:shadow-sm"
+            >
               团队统计
             </TabsTrigger>
-            <TabsTrigger value="details" className="data-active:bg-secondary">
+            <TabsTrigger
+              value="details"
+              className="rounded-md data-active:bg-background data-active:text-primary data-active:shadow-sm"
+            >
               明细筛选
             </TabsTrigger>
           </TabsList>
@@ -438,16 +443,17 @@ export function AnalyticsDashboard({
           </div>
 
           {summary.unfilledUsers.length > 0 ? (
-            <Card className="shadow-sm">
+            <Card className="border-l-4 border-l-amber-500 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-base">本周未完整填报人员</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-wrap gap-2">
                 {summary.unfilledUsers.map((user) => (
-                  <span key={user.id} className="rounded-full border px-3 py-1 text-sm">
-                    {user.name}
-                    {user.departmentName ? `（${user.departmentName}）` : ""}
-                  </span>
+                  <StatusBadge
+                    key={user.id}
+                    tone="warning"
+                    label={`${user.name}${user.departmentName ? `（${user.departmentName}）` : ""}`}
+                  />
                 ))}
               </CardContent>
             </Card>
@@ -471,7 +477,7 @@ export function AnalyticsDashboard({
                       label={(entry) => entry.name}
                     >
                       {summary.projectHours.map((entry, index) => (
-                        <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                        <Cell key={entry.name} fill={getChartColor(index)} />
                       ))}
                     </Pie>
                     <Tooltip formatter={(value) => [`${value} 小时`, "工时"]} />
@@ -492,7 +498,7 @@ export function AnalyticsDashboard({
                     <XAxis dataKey="department" />
                     <YAxis />
                     <Tooltip formatter={(value) => [`${value} 小时`, "工时"]} />
-                    <Bar dataKey="hours" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="hours" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -509,7 +515,7 @@ export function AnalyticsDashboard({
                     <XAxis dataKey="name" />
                     <YAxis />
                     <Tooltip formatter={(value) => [`${value} 小时`, "工时"]} />
-                    <Bar dataKey="hours" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="hours" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -529,7 +535,7 @@ export function AnalyticsDashboard({
                     <Line
                       type="monotone"
                       dataKey="hours"
-                      stroke="hsl(var(--chart-3))"
+                      stroke="var(--chart-3)"
                       strokeWidth={2}
                     />
                   </LineChart>
@@ -591,16 +597,17 @@ export function AnalyticsDashboard({
           </div>
 
           {teamSummary.unfilledUsers.length > 0 ? (
-            <Card className="shadow-sm">
+            <Card className="border-l-4 border-l-amber-500 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-base">未完整填报成员</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-wrap gap-2">
                 {teamSummary.unfilledUsers.map((user) => (
-                  <span key={user.id} className="rounded-full border px-3 py-1 text-sm">
-                    {user.name}
-                    {user.departmentName ? `（${user.departmentName}）` : ""}
-                  </span>
+                  <StatusBadge
+                    key={user.id}
+                    tone="warning"
+                    label={`${user.name}${user.departmentName ? `（${user.departmentName}）` : ""}`}
+                  />
                 ))}
               </CardContent>
             </Card>
@@ -618,7 +625,7 @@ export function AnalyticsDashboard({
                     <XAxis dataKey="name" />
                     <YAxis />
                     <Tooltip formatter={(value) => [`${value} 小时`, "工时"]} />
-                    <Bar dataKey="hours" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="hours" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -635,7 +642,7 @@ export function AnalyticsDashboard({
                     <XAxis dataKey="name" />
                     <YAxis />
                     <Tooltip formatter={(value) => [`${value} 小时`, "工时"]} />
-                    <Bar dataKey="hours" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="hours" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -653,7 +660,7 @@ export function AnalyticsDashboard({
                       <XAxis dataKey="department" />
                       <YAxis />
                       <Tooltip formatter={(value) => [`${value} 小时`, "工时"]} />
-                      <Bar dataKey="hours" fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="hours" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>

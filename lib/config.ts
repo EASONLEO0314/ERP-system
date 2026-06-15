@@ -10,6 +10,9 @@ export const REPORT_BACKFILL_DAYS = Number(process.env.REPORT_BACKFILL_DAYS ?? 1
 /** 合计工时黄色提醒阈值（不拦截） */
 export const HOURS_WARNING_THRESHOLD = 12;
 
+/** 按天坐班标准日工时 */
+export const STANDARD_DAILY_HOURS = 8;
+
 /** 未填报提醒统计的工作日（0=周日 … 6=周六） */
 export const WORKDAYS = [1, 2, 3, 4, 5] as const;
 
@@ -18,6 +21,24 @@ export const ROLE_LABELS = {
   LEADER: "项目负责人",
   MEMBER: "执行人",
   SALES: "销售",
+} as const;
+
+export const WORK_SCHEDULE_LABELS = {
+  FIXED: "按天坐班",
+  FLEXIBLE: "灵活工作",
+} as const;
+
+export const REVIEW_STATUS_LABELS = {
+  PENDING: "待确认",
+  CONFIRMED: "已确认",
+  ADJUSTED: "已调整",
+} as const;
+
+export const ROLE_BADGE_VARIANTS = {
+  SUPER_ADMIN: "chart-1",
+  LEADER: "chart-2",
+  MEMBER: "chart-3",
+  SALES: "chart-4",
 } as const;
 
 export const PROJECT_PHASE_LABELS = {

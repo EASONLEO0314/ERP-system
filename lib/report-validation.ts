@@ -1,6 +1,7 @@
+import { WorkScheduleType } from "@prisma/client";
 import { z } from "zod";
 import { ValidationError } from "@/lib/errors";
-import { MAX_DAILY_HOURS, HOURS_WARNING_THRESHOLD } from "@/lib/config";
+import { MAX_DAILY_HOURS, HOURS_WARNING_THRESHOLD, STANDARD_DAILY_HOURS } from "@/lib/config";
 
 export const reportItemInputSchema = z.object({
   projectId: z.string().min(1, "请选择项目"),
@@ -78,6 +79,40 @@ export async function validateReportItems(
   }
 
   return { totalHours, countableHours };
+}
+
+export function sumCountableHours(
+  items: ReportItemInput[],
+  workStatuses: Array<{ id: string; countHours: boolean }>,
+): number {
+  const map = new Map(workStatuses.map((ws) => [ws.id, ws.countHours]));
+  return items.reduce((sum, item) => {
+    if (map.get(item.workStatusId)) {
+      return sum + item.hours;
+    }
+    return sum;
+  }, 0);
+}
+
+export function needsHoursConfirmation(
+  countableHours: number,
+  scheduleType: WorkScheduleType,
+  standardDailyHours = STANDARD_DAILY_HOURS,
+): boolean {
+  if (scheduleType === WorkScheduleType.FLEXIBLE) {
+    return false;
+  }
+  return Math.abs(countableHours - standardDailyHours) > 0.001;
+}
+
+export function getHoursConfirmationMessage(
+  countableHours: number,
+  standardDailyHours = STANDARD_DAILY_HOURS,
+): string {
+  if (countableHours > standardDailyHours) {
+    return `今日计工时 ${countableHours.toFixed(1)} 小时，超过标准 ${standardDailyHours} 小时。确认提交吗？`;
+  }
+  return `今日计工时 ${countableHours.toFixed(1)} 小时，低于标准 ${standardDailyHours} 小时。确认提交吗？`;
 }
 
 export function getHoursWarning(totalHours: number) {

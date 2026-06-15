@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
-import { SystemRole } from "@prisma/client";
+import { PermissionLevel, PermissionResource, SystemRole } from "@prisma/client";
 import { AppHeader } from "@/components/app-header";
 import { CustomerList } from "@/components/customers/customer-manager";
 import { getSessionUser } from "@/lib/auth";
 import { getCustomers, getSalesUsersForSelect } from "@/lib/actions/customers";
+import { hasPermission } from "@/lib/permission-service";
 
 export default async function CustomersPage() {
   const user = await getSessionUser();
@@ -12,16 +13,18 @@ export default async function CustomersPage() {
     redirect("/login");
   }
 
-  if (
-    user.systemRole !== SystemRole.SUPER_ADMIN &&
-    user.systemRole !== SystemRole.SALES
-  ) {
+  const [canReadCustomers, canManageCustomers] = await Promise.all([
+    hasPermission(user, PermissionResource.CUSTOMER, PermissionLevel.READ),
+    hasPermission(user, PermissionResource.CUSTOMER, PermissionLevel.MANAGE),
+  ]);
+
+  if (!canReadCustomers) {
     redirect("/");
   }
 
   const [customers, salesUsers] = await Promise.all([
     getCustomers(),
-    getSalesUsersForSelect(),
+    canManageCustomers ? getSalesUsersForSelect() : Promise.resolve([]),
   ]);
 
   return (
@@ -30,7 +33,7 @@ export default async function CustomersPage() {
       <CustomerList
         customers={customers}
         salesUsers={salesUsers}
-        systemRole={user.systemRole}
+        systemRole={canManageCustomers ? SystemRole.SUPER_ADMIN : user.systemRole}
         userId={user.id}
       />
     </>

@@ -2,9 +2,11 @@ import { redirect } from "next/navigation";
 import { SystemRole } from "@prisma/client";
 import { AppHeader } from "@/components/app-header";
 import { MemberDashboardPreview } from "@/components/insights/member-dashboard-preview";
+import { WeeklySummaryPanel } from "@/components/reports/weekly-summary-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSessionUser } from "@/lib/auth";
 import { fetchDashboardPreview } from "@/lib/actions/insights";
+import { getEmployeeWeeklySummary } from "@/lib/actions/hours-reviews";
 import { getProjects } from "@/lib/actions/projects";
 import { getMyReports } from "@/lib/actions/reports";
 
@@ -19,10 +21,11 @@ export default async function DashboardHomePage() {
     redirect("/analytics");
   }
 
-  const [projects, reports, preview] = await Promise.all([
+  const [projects, reports, preview, weeklySummary] = await Promise.all([
     getProjects(),
     getMyReports(),
     fetchDashboardPreview(),
+    getEmployeeWeeklySummary(),
   ]);
 
   const recentReports = reports.slice(0, 5);
@@ -44,7 +47,7 @@ export default async function DashboardHomePage() {
             <CardTitle className="text-base">参与项目</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-semibold">{projects.length}</p>
+            <p className="text-3xl font-semibold">{projects.total}</p>
           </CardContent>
         </Card>
         <Card>
@@ -71,6 +74,9 @@ export default async function DashboardHomePage() {
         dailyTrend={preview.dailyTrend}
         alerts={preview.alerts}
       />
+      <div className="px-4 pb-8 sm:px-6">
+        <WeeklySummaryPanel summary={weeklySummary} />
+      </div>
     </>
   );
 }

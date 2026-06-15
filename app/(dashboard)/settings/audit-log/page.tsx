@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
-import { SystemRole } from "@prisma/client";
+import { PermissionLevel, PermissionResource } from "@prisma/client";
 import { AppHeader } from "@/components/app-header";
 import { AuditLogViewer } from "@/components/settings/audit-log-viewer";
 import { getSessionUser } from "@/lib/auth";
 import { getAuditLogs, getAuditResources } from "@/lib/actions/audit";
+import { hasPermission } from "@/lib/permission-service";
 
 type AuditLogPageProps = {
   searchParams: Promise<{ resource?: string; from?: string; to?: string }>;
@@ -16,7 +17,7 @@ export default async function AuditLogPage({ searchParams }: AuditLogPageProps) 
     redirect("/login");
   }
 
-  if (user.systemRole !== SystemRole.SUPER_ADMIN) {
+  if (!(await hasPermission(user, PermissionResource.AUDIT_LOG, PermissionLevel.READ))) {
     redirect("/settings");
   }
 

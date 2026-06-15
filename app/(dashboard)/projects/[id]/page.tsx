@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { SystemRole } from "@prisma/client";
+import { PermissionLevel, PermissionResource, SystemRole } from "@prisma/client";
 import { AppHeader } from "@/components/app-header";
 import { ProjectDetailView } from "@/components/projects/project-manager";
 import { getSessionUser } from "@/lib/auth";
@@ -12,6 +12,12 @@ import { getCachedProjectBrief } from "@/lib/actions/ai";
 import { getCustomersForSelect } from "@/lib/actions/customers";
 import { getLeaders, getMembersForProject } from "@/lib/actions/users";
 import { computeProjectHealth } from "@/lib/insights/project-health";
+import { hasPermission } from "@/lib/permission-service";
+import { canEditProject } from "@/lib/permissions";
+import {
+  getProjectMembersForPlan,
+  getLeaderActiveProjectsForPlan,
+} from "@/lib/actions/weekly-plans";
 
 type ProjectDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -25,19 +31,23 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
     redirect("/login");
   }
 
-  const canManage =
-    user.systemRole === SystemRole.SUPER_ADMIN || user.systemRole === SystemRole.LEADER;
+  const project = await getProjectDetail(id);
+  const [canManage, canManageAllProjects] = await Promise.all([
+    canEditProject(user, { leaderId: project.leader.id }),
+    hasPermission(user, PermissionResource.PROJECT, PermissionLevel.MANAGE),
+  ]);
 
-  const [project, reports, members, leaders, projectRoles, health, cachedBrief, customers] =
+  const [reports, members, leaders, projectRoles, health, cachedBrief, customers, planMembers, fillableProjectsForPlan] =
     await Promise.all([
-      getProjectDetail(id),
       canManage ? getProjectReports(id) : Promise.resolve([]),
       canManage ? getMembersForProject() : Promise.resolve([]),
-      user.systemRole === SystemRole.SUPER_ADMIN ? getLeaders() : Promise.resolve([]),
+      canManageAllProjects ? getLeaders() : Promise.resolve([]),
       canManage ? getProjectRoles() : Promise.resolve([]),
       computeProjectHealth(id),
       getCachedProjectBrief(id),
       canManage ? getCustomersForSelect() : Promise.resolve([]),
+      canManage ? getProjectMembersForPlan(id) : Promise.resolve([]),
+      canManage ? getLeaderActiveProjectsForPlan() : Promise.resolve([]),
     ]);
 
   return (
@@ -47,12 +57,20 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         project={project}
         reports={reports}
         availableMembers={members}
-        systemRole={user.systemRole}
+        systemRole={
+          canManageAllProjects
+            ? SystemRole.SUPER_ADMIN
+            : canManage
+              ? SystemRole.LEADER
+              : user.role
+        }
         leaders={leaders}
         projectRoles={projectRoles}
         health={health}
         cachedBrief={cachedBrief}
         customers={customers}
+        planMembers={planMembers}
+        fillableProjectsForPlan={fillableProjectsForPlan}
       />
     </>
   );

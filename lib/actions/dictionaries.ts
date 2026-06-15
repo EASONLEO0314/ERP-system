@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { PermissionLevel, PermissionResource } from "@prisma/client";
 import { z } from "zod";
 import { writeAuditLog } from "@/lib/audit";
 import { requireSessionUser } from "@/lib/auth";
-import { getErrorMessage } from "@/lib/errors";
-import { assertCanManageUsers } from "@/lib/permissions";
+import { ForbiddenError, getErrorMessage } from "@/lib/errors";
+import { hasPermission } from "@/lib/permission-service";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/actions/users";
 
@@ -31,9 +32,16 @@ const workStatusSchema = z.object({
   sort: z.number().int().optional(),
 });
 
-export async function getDictionaryData() {
+async function assertCanManageDictionaries() {
   const user = await requireSessionUser();
-  assertCanManageUsers(user);
+  if (!(await hasPermission(user, PermissionResource.DICTIONARY, PermissionLevel.MANAGE))) {
+    throw new ForbiddenError();
+  }
+  return user;
+}
+
+export async function getDictionaryData() {
+  await assertCanManageDictionaries();
 
   const [categories, roles, jobLevels, workStatuses, phaseTemplates] = await Promise.all([
     prisma.projectCategory.findMany({ orderBy: { name: "asc" } }),
@@ -48,8 +56,7 @@ export async function getDictionaryData() {
 
 export async function upsertProjectCategory(input: z.infer<typeof categorySchema>): Promise<ActionResult> {
   try {
-    const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    const user = await assertCanManageDictionaries();
     const parsed = categorySchema.parse(input);
     const saved = await prisma.projectCategory.upsert({
       where: { name: parsed.name },
@@ -72,8 +79,7 @@ export async function upsertProjectCategory(input: z.infer<typeof categorySchema
 
 export async function upsertProjectRole(input: z.infer<typeof simpleNameSchema>): Promise<ActionResult> {
   try {
-    const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageDictionaries();
     const parsed = simpleNameSchema.parse(input);
     await prisma.projectRole.upsert({
       where: { name: parsed.name },
@@ -89,8 +95,7 @@ export async function upsertProjectRole(input: z.infer<typeof simpleNameSchema>)
 
 export async function upsertJobLevel(input: z.infer<typeof jobLevelSchema>): Promise<ActionResult> {
   try {
-    const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageDictionaries();
     const parsed = jobLevelSchema.parse(input);
     await prisma.jobLevel.upsert({
       where: { code: parsed.code },
@@ -106,8 +111,7 @@ export async function upsertJobLevel(input: z.infer<typeof jobLevelSchema>): Pro
 
 export async function upsertWorkStatus(input: z.infer<typeof workStatusSchema>): Promise<ActionResult> {
   try {
-    const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageDictionaries();
     const parsed = workStatusSchema.parse(input);
     await prisma.workStatus.upsert({
       where: { name: parsed.name },

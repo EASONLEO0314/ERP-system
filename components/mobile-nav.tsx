@@ -6,34 +6,47 @@ import { SystemRole } from "@prisma/client";
 import {
   BarChart3,
   Building2,
+  ClipboardCheck,
   ClipboardList,
+  Clock,
   FolderKanban,
   LayoutDashboard,
   PenSquare,
   Settings,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
-  { title: "首页", href: "/", icon: LayoutDashboard, roles: [SystemRole.MEMBER, SystemRole.SALES] },
-  { title: "看板", href: "/analytics", icon: BarChart3, roles: [SystemRole.SUPER_ADMIN, SystemRole.LEADER] },
-  { title: "项目", href: "/projects", icon: FolderKanban, roles: [SystemRole.SUPER_ADMIN, SystemRole.LEADER, SystemRole.MEMBER, SystemRole.SALES] },
-  { title: "客户", href: "/customers", icon: Building2, roles: [SystemRole.SUPER_ADMIN, SystemRole.SALES] },
-  { title: "填报", href: "/reports/new", icon: PenSquare, roles: [SystemRole.SUPER_ADMIN, SystemRole.LEADER, SystemRole.MEMBER, SystemRole.SALES] },
-  { title: "日报", href: "/reports/mine", icon: ClipboardList, roles: [SystemRole.SUPER_ADMIN, SystemRole.LEADER, SystemRole.MEMBER, SystemRole.SALES] },
-  { title: "团队", href: "/team", icon: Users, roles: [SystemRole.SUPER_ADMIN, SystemRole.LEADER] },
-  { title: "设置", href: "/settings", icon: Settings, roles: [SystemRole.SUPER_ADMIN, SystemRole.LEADER, SystemRole.MEMBER, SystemRole.SALES] },
+  { title: "首页", href: "/", icon: LayoutDashboard },
+  { title: "看板", href: "/analytics", icon: BarChart3 },
+  { title: "项目", href: "/projects", icon: FolderKanban },
+  { title: "客户", href: "/customers", icon: Building2 },
+  { title: "填报", href: "/reports/new", icon: PenSquare },
+  { title: "日报", href: "/reports/mine", icon: ClipboardList },
+  { title: "审批", href: "/approvals", icon: ClipboardCheck },
+  { title: "工时", href: "/team/reviews", icon: Clock },
+  { title: "团队", href: "/team", icon: Users },
+  { title: "权限", href: "/settings/permissions", icon: ShieldCheck },
+  { title: "设置", href: "/settings", icon: Settings },
 ];
 
-export function MobileNav({ role }: { role: SystemRole }) {
+export function MobileNav({
+  allowedHrefs,
+  todoCount = 0,
+}: {
+  role: SystemRole;
+  allowedHrefs: string[];
+  todoCount?: number;
+}) {
   const pathname = usePathname();
-  const navItems = items.filter((item) => item.roles.includes(role));
+  const navItems = items.filter((item) => allowedHrefs.includes(item.href));
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background md:hidden max-h-[120px] overflow-y-auto">
       <div className="grid grid-cols-4 gap-1 px-2 py-2">
-        {navItems.slice(0, 4).map((item) => {
+        {navItems.map((item) => {
           const active =
             pathname === item.href ||
             (item.href !== "/" && pathname.startsWith(item.href));
@@ -43,11 +56,14 @@ export function MobileNav({ role }: { role: SystemRole }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center rounded-md px-1 py-2 text-xs",
+                "relative flex flex-col items-center rounded-md px-1 py-2 text-xs",
                 active ? "bg-muted font-medium text-foreground" : "text-muted-foreground",
               )}
             >
               <item.icon className="mb-1 h-4 w-4" />
+              {item.href === "/" && todoCount > 0 ? (
+                <span className="absolute top-1 right-2 h-2 w-2 rounded-full bg-amber-500" />
+              ) : null}
               {item.title}
             </Link>
           );

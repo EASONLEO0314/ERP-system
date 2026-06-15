@@ -38,6 +38,20 @@ export function getWeekRange(reference = new Date()) {
   };
 }
 
+export function getWeekStartForDate(date: Date | string): Date {
+  const value = typeof date === "string" ? parseDateString(date) : toDateOnly(date);
+  return startOfWeek(value, { weekStartsOn: 1 });
+}
+
+export function formatWeekStart(date: Date | string): string {
+  return formatDate(getWeekStartForDate(date));
+}
+
+export function getMonthKey(reference = new Date()): string {
+  const value = typeof reference === "string" ? parseDateString(reference) : reference;
+  return format(value, "yyyy-MM");
+}
+
 export function eachDayInRange(start: Date, end: Date): Date[] {
   const days: Date[] = [];
   let current = startOfDay(start);

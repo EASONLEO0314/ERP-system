@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { SystemRole } from "@prisma/client";
+import { PermissionLevel, PermissionResource } from "@prisma/client";
 import { AppHeader } from "@/components/app-header";
 import { UserManager } from "@/components/users/user-manager";
 import { getSessionUser } from "@/lib/auth";
@@ -9,6 +9,7 @@ import {
   getJobLevels,
   getAllProjectsForAssignment,
 } from "@/lib/actions/users";
+import { hasPermission } from "@/lib/permission-service";
 
 export default async function UsersPage() {
   const user = await getSessionUser();
@@ -17,7 +18,7 @@ export default async function UsersPage() {
     redirect("/login");
   }
 
-  if (user.role !== SystemRole.SUPER_ADMIN) {
+  if (!(await hasPermission(user, PermissionResource.USER, PermissionLevel.MANAGE))) {
     redirect("/");
   }
 

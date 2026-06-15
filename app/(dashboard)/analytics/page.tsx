@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { ProjectStatus, SystemRole } from "@prisma/client";
+import { PermissionLevel, PermissionResource, PermissionScope, ProjectStatus } from "@prisma/client";
 import { AnalyticsDashboard } from "@/components/analytics/analytics-dashboard";
 import { AppHeader } from "@/components/app-header";
 import { getSessionUser } from "@/lib/auth";
 import { getAnalyticsData } from "@/lib/actions/analytics";
 import { fetchTeamWorkload } from "@/lib/actions/insights";
 import { formatDate, getWeekRange } from "@/lib/dates";
+import { getPermissionScope, hasPermission } from "@/lib/permission-service";
 
 type AnalyticsPageProps = {
   searchParams: Promise<{
@@ -30,9 +31,15 @@ export default async function AnalyticsPage({ searchParams }: AnalyticsPageProps
     redirect("/login");
   }
 
-  if (user.role === SystemRole.MEMBER || user.role === SystemRole.SALES) {
+  const canViewAnalytics = await hasPermission(
+    user,
+    PermissionResource.ANALYTICS,
+    PermissionLevel.READ,
+  );
+  if (!canViewAnalytics) {
     redirect("/");
   }
+  const analyticsScope = await getPermissionScope(user, PermissionResource.ANALYTICS);
 
   const weekRange = getWeekRange();
   const startDate = params.startDate ?? formatDate(weekRange.start);
@@ -65,7 +72,7 @@ export default async function AnalyticsPage({ searchParams }: AnalyticsPageProps
       <AppHeader
         title="汇总看板"
         description={
-          user.role === SystemRole.SUPER_ADMIN
+          analyticsScope === PermissionScope.ALL
             ? "全公司日报汇总、筛选与导出"
             : "您负责项目与团队的日报汇总、筛选与导出"
         }

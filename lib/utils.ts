@@ -32,8 +32,6 @@ export function getSelectLabel(
 
 export function setSelectValue(setter: (value: string) => void) {
   return (value: string | null) => {
-    if (value) {
-      setter(value);
-    }
+    setter(value ?? "");
   };
 }

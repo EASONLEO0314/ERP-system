@@ -274,6 +274,8 @@ export async function getReportFormContext(targetUserId?: string) {
     where: { id: targetId },
     select: {
       name: true,
+      workScheduleType: true,
+      standardDailyHours: true,
       department: { select: { name: true } },
     },
   });
@@ -281,6 +283,8 @@ export async function getReportFormContext(targetUserId?: string) {
   return {
     userName: dbUser?.name ?? sessionUser.name ?? "",
     departmentName: dbUser?.department?.name ?? null,
+    workScheduleType: dbUser?.workScheduleType ?? "FIXED",
+    standardDailyHours: dbUser?.standardDailyHours ?? 8,
   };
 }
 
@@ -519,7 +523,7 @@ export async function deleteReport(id: string): Promise<ActionResult> {
 export async function adminDeleteReportItem(itemId: string): Promise<ActionResult> {
   try {
     const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageUsers(user);
 
     const item = await prisma.dailyReportItem.findUnique({
       where: { id: itemId },
@@ -548,7 +552,7 @@ export async function adminDeleteReportItem(itemId: string): Promise<ActionResul
 export async function adminDeleteReport(reportId: string): Promise<ActionResult> {
   try {
     const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageUsers(user);
 
     const existing = await prisma.dailyReport.findUnique({ where: { id: reportId } });
     if (!existing) {

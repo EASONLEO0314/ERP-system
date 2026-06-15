@@ -15,6 +15,10 @@ import {
   SystemRole,
   UserStatus,
 } from "@prisma/client";
+import {
+  DEFAULT_PERMISSION_TEMPLATES,
+  encodePermissionActions,
+} from "@/lib/permission-template-config";
 import { prisma } from "@/lib/prisma";
 
 const PASSWORDS = {
@@ -26,6 +30,71 @@ const PASSWORDS = {
 
 async function hash(password: string) {
   return bcrypt.hash(password, 12);
+}
+
+async function seedPermissionTemplates() {
+  for (const templateSeed of DEFAULT_PERMISSION_TEMPLATES) {
+    const template = await prisma.permissionTemplate.upsert({
+      where: { key: templateSeed.key },
+      update: {
+        name: templateSeed.name,
+        description: templateSeed.description,
+        isSystem: true,
+        sort: templateSeed.sort,
+      },
+      create: {
+        key: templateSeed.key,
+        name: templateSeed.name,
+        description: templateSeed.description,
+        isSystem: true,
+        sort: templateSeed.sort,
+      },
+    });
+
+    for (const rule of templateSeed.rules) {
+      await prisma.permissionRule.upsert({
+        where: {
+          templateId_resource: {
+            templateId: template.id,
+            resource: rule.resource,
+          },
+        },
+        update: {
+          level: rule.level,
+          scope: rule.scope,
+          actions: encodePermissionActions(rule.actions),
+        },
+        create: {
+          templateId: template.id,
+          resource: rule.resource,
+          level: rule.level,
+          scope: rule.scope,
+          actions: encodePermissionActions(rule.actions),
+        },
+      });
+    }
+
+    const users = await prisma.user.findMany({
+      where: { systemRole: templateSeed.systemRole },
+      select: { id: true },
+    });
+
+    for (const user of users) {
+      await prisma.permissionTemplateMember.upsert({
+        where: {
+          templateId_userId: {
+            templateId: template.id,
+            userId: user.id,
+          },
+        },
+        update: {},
+        create: {
+          templateId: template.id,
+          userId: user.id,
+        },
+      });
+    }
+  }
 }
 
 const PROJECT_CATEGORIES = [
@@ -561,6 +630,8 @@ async function seedDemoData() {
 }
 
 async function main() {
+  await seedPermissionTemplates();
+
   if (process.env.SEED_DEMO !== "1") {
     console.log(
       "已跳过 seed（不会修改数据库）。\n" +

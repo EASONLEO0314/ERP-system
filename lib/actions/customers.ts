@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { SystemRole } from "@prisma/client";
+import { PermissionLevel, PermissionResource, SystemRole } from "@prisma/client";
 import { z } from "zod";
 import { writeAuditLog } from "@/lib/audit";
 import { requireSessionUser } from "@/lib/auth";
@@ -13,6 +13,7 @@ import {
   visibleCustomersWhere,
 } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { hasPermission } from "@/lib/permission-service";
 import type { ActionResult } from "@/lib/actions/users";
 
 const customerSchema = z.object({
@@ -54,7 +55,7 @@ export async function getCustomersForSelect() {
 
 export async function getSalesUsersForSelect() {
   const user = await requireSessionUser();
-  if (user.systemRole !== SystemRole.SUPER_ADMIN) {
+  if (!(await hasPermission(user, PermissionResource.CUSTOMER, PermissionLevel.MANAGE))) {
     return [];
   }
 
@@ -102,17 +103,19 @@ export async function createCustomer(
 ): Promise<ActionResult> {
   try {
     const user = await requireSessionUser();
-    assertCanCreateCustomer(user);
+    await assertCanCreateCustomer(user);
 
     const parsed = customerSchema.safeParse(input);
     if (!parsed.success) {
       throw new ValidationError(parsed.error.issues[0]?.message ?? "输入无效");
     }
 
-    const ownerId =
-      user.systemRole === SystemRole.SUPER_ADMIN
-        ? parsed.data.ownerId ?? null
-        : user.id;
+    const canManageCustomers = await hasPermission(
+      user,
+      PermissionResource.CUSTOMER,
+      PermissionLevel.MANAGE,
+    );
+    const ownerId = canManageCustomers ? parsed.data.ownerId ?? null : user.id;
 
     const customer = await prisma.customer.create({
       data: {
@@ -151,10 +154,12 @@ export async function updateCustomer(
       throw new ValidationError(parsed.error.issues[0]?.message ?? "输入无效");
     }
 
-    const ownerId =
-      user.systemRole === SystemRole.SUPER_ADMIN
-        ? parsed.data.ownerId ?? null
-        : existing.ownerId;
+    const canManageCustomers = await hasPermission(
+      user,
+      PermissionResource.CUSTOMER,
+      PermissionLevel.MANAGE,
+    );
+    const ownerId = canManageCustomers ? parsed.data.ownerId ?? null : existing.ownerId;
 
     const customer = await prisma.customer.update({
       where: { id: parsed.data.id },

@@ -2,17 +2,17 @@
 
 import { Fragment, useState, useTransition } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { WorkScheduleType } from "@prisma/client";
 import { toast } from "sonner";
 import {
   deleteReport,
-  getMonthlyReportSummary,
   updateReport,
   type MonthlyReportDay,
 } from "@/lib/actions/reports";
 import { formatDate } from "@/lib/dates";
 import { isLateSubmission } from "@/lib/report-dates";
-import { mapDbItemToInput, validateReportItemsClient } from "@/lib/report-validation";
-import { MonthlyReportView } from "@/components/reports/monthly-report-view";
+import { mapDbItemToInput, validateReportItemsClient, getHoursConfirmationMessage, needsHoursConfirmation, sumCountableHours } from "@/lib/report-validation";
+import { WeeklyReportCalendar } from "@/components/reports/weekly-report-calendar";
 import {
   ReportItemsEditor,
   draftsToInputs,
@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -82,6 +84,8 @@ type MyReportsListProps = {
   formConfig: FormConfig;
   userName: string;
   departmentName: string | null;
+  workScheduleType?: WorkScheduleType;
+  standardDailyHours?: number;
   monthlySummary: MonthlySummary;
 };
 
@@ -92,15 +96,18 @@ export function MyReportsList({
   formConfig,
   userName,
   departmentName,
+  workScheduleType = WorkScheduleType.FIXED,
+  standardDailyHours = 8,
   monthlySummary: initialMonthlySummary,
 }: MyReportsListProps) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<DailyReportRow | null>(null);
   const [date, setDate] = useState("");
   const [items, setItems] = useState<ReportItemDraft[]>([]);
-  const [monthlySummary, setMonthlySummary] = useState(initialMonthlySummary);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmMessage, setConfirmMessage] = useState("");
+  // monthlySummary is now read-only from props
   const [isPending, startTransition] = useTransition();
-  const [isLoadingMonth, startLoadingMonth] = useTransition();
 
   function toggleExpand(id: string) {
     setExpandedIds((current) => {
@@ -126,8 +133,7 @@ export function MyReportsList({
     );
   }
 
-  function handleUpdate(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function performUpdate() {
     if (!editing) return;
 
     const payload = {
@@ -136,12 +142,6 @@ export function MyReportsList({
       items: draftsToInputs(items),
     };
 
-    const clientError = validateReportItemsClient(payload.items, workStatuses);
-    if (clientError) {
-      toast.error(clientError);
-      return;
-    }
-
     startTransition(async () => {
       const result = await updateReport(payload);
       toast[result.success ? "success" : "error"](result.message);
@@ -149,6 +149,27 @@ export function MyReportsList({
         setEditing(null);
       }
     });
+  }
+
+  function handleUpdate(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editing) return;
+
+    const payloadItems = draftsToInputs(items);
+    const clientError = validateReportItemsClient(payloadItems, workStatuses);
+    if (clientError) {
+      toast.error(clientError);
+      return;
+    }
+
+    const countableHours = sumCountableHours(payloadItems, workStatuses);
+    if (needsHoursConfirmation(countableHours, workScheduleType, standardDailyHours)) {
+      setConfirmMessage(getHoursConfirmationMessage(countableHours, standardDailyHours));
+      setConfirmOpen(true);
+      return;
+    }
+
+    performUpdate();
   }
 
   function handleDelete(id: string) {
@@ -164,23 +185,13 @@ export function MyReportsList({
     return report.items.reduce((sum, item) => sum + item.hours, 0);
   }
 
-  function handleMonthChange(year: number, month: number) {
-    startLoadingMonth(async () => {
-      const summary = await getMonthlyReportSummary(year, month);
-      setMonthlySummary(summary);
-    });
-  }
 
   return (
     <div className="space-y-4 p-4 sm:p-6">
-      <MonthlyReportView
-        initialYear={monthlySummary.year}
-        initialMonth={monthlySummary.month}
-        days={monthlySummary.days}
-        filledCount={monthlySummary.filledCount}
-        totalHours={monthlySummary.totalHours}
-        onMonthChange={handleMonthChange}
-        loading={isLoadingMonth}
+      <WeeklyReportCalendar
+        reports={reports}
+        initialYear={initialMonthlySummary.year}
+        initialMonth={initialMonthlySummary.month}
       />
 
       <div className="overflow-x-auto rounded-lg border bg-card">
@@ -329,6 +340,8 @@ export function MyReportsList({
               workStatuses={workStatuses}
               userName={userName}
               departmentName={departmentName}
+              workScheduleType={workScheduleType}
+              standardDailyHours={standardDailyHours}
               disabled={isPending}
               onChange={setItems}
             />
@@ -337,6 +350,28 @@ export function MyReportsList({
               {isPending ? "保存中..." : "保存修改"}
             </Button>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent className="border-l-4 border-l-amber-500 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>工时确认</DialogTitle>
+            <DialogDescription>{confirmMessage}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOpen(false)}>
+              返回修改
+            </Button>
+            <Button
+              onClick={() => {
+                setConfirmOpen(false);
+                performUpdate();
+              }}
+            >
+              确认提交
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

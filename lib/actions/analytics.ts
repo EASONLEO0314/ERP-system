@@ -29,6 +29,6 @@ export async function getAnalyticsData(filter: ReportFilter) {
 
 export async function getCompanyAnalyticsData(filter: ReportFilter) {
   const user = await requireSessionUser();
-  assertCanViewCompanyAnalytics(user);
+  await assertCanViewCompanyAnalytics(user);
   return getAnalyticsData(filter);
 }

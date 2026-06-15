@@ -9,8 +9,13 @@ import {
   getWorkStatuses,
 } from "@/lib/actions/reports";
 
-export default async function NewReportPage() {
+type NewReportPageProps = {
+  searchParams: Promise<{ date?: string }>;
+};
+
+export default async function NewReportPage({ searchParams }: NewReportPageProps) {
   const user = await requireSessionUserOrRedirect();
+  const { date: initialDate } = await searchParams;
   const [projects, workStatuses, proxyUsers, formConfig, formContext] = await Promise.all([
     getFillableProjects(),
     getWorkStatuses(),
@@ -33,7 +38,10 @@ export default async function NewReportPage() {
           formConfig={formConfig}
           userName={formContext.userName}
           departmentName={formContext.departmentName}
+          workScheduleType={formContext.workScheduleType}
+          standardDailyHours={formContext.standardDailyHours}
           actorUserId={user.id}
+          initialDate={initialDate}
         />
       </div>
     </>

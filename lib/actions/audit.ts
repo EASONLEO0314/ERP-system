@@ -1,7 +1,9 @@
 "use server";
 
+import { PermissionLevel, PermissionResource } from "@prisma/client";
 import { requireSessionUser } from "@/lib/auth";
-import { assertCanManageUsers } from "@/lib/permissions";
+import { ForbiddenError } from "@/lib/errors";
+import { hasPermission } from "@/lib/permission-service";
 import { prisma } from "@/lib/prisma";
 
 export type AuditLogFilter = {
@@ -12,7 +14,9 @@ export type AuditLogFilter = {
 
 export async function getAuditLogs(filter: AuditLogFilter = {}) {
   const user = await requireSessionUser();
-  assertCanManageUsers(user);
+  if (!(await hasPermission(user, PermissionResource.AUDIT_LOG, PermissionLevel.READ))) {
+    throw new ForbiddenError();
+  }
 
   const where: {
     resource?: string;
@@ -46,7 +50,9 @@ export async function getAuditLogs(filter: AuditLogFilter = {}) {
 
 export async function getAuditResources() {
   const user = await requireSessionUser();
-  assertCanManageUsers(user);
+  if (!(await hasPermission(user, PermissionResource.AUDIT_LOG, PermissionLevel.READ))) {
+    throw new ForbiddenError();
+  }
 
   const rows = await prisma.auditLog.findMany({
     distinct: ["resource"],

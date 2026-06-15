@@ -1,11 +1,17 @@
 "use client";
 
 import { Plus, Sparkles, Trash2 } from "lucide-react";
-import { useTransition, useState } from "react";
+import { useMemo, useTransition, useState } from "react";
+import { WorkScheduleType } from "@prisma/client";
 import { toast } from "sonner";
 import { polishReportContent } from "@/lib/actions/ai";
-import { getHoursWarning, type ReportItemInput } from "@/lib/report-validation";
+import {
+  getHoursWarning,
+  sumCountableHours,
+  type ReportItemInput,
+} from "@/lib/report-validation";
 import { buildSelectItems, setSelectValue } from "@/lib/utils";
+import { PlannedProjectBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,9 +48,12 @@ export type WorkStatusOption = {
 type ReportItemsEditorProps = {
   items: ReportItemDraft[];
   projects: ProjectOption[];
+  plannedProjectIds?: string[];
   workStatuses: WorkStatusOption[];
   userName: string;
   departmentName: string | null;
+  standardDailyHours?: number;
+  workScheduleType?: WorkScheduleType;
   disabled?: boolean;
   onChange: (items: ReportItemDraft[]) => void;
 };
@@ -78,6 +87,28 @@ export function createEmptyItem(
   };
 }
 
+export function createItemsFromPlanned(
+  projects: ProjectOption[],
+  workStatuses: WorkStatusOption[],
+  plannedProjectIds: string[],
+): ReportItemDraft[] {
+  const plannedProjects = plannedProjectIds
+    .map((id) => projects.find((project) => project.id === id))
+    .filter((project): project is ProjectOption => Boolean(project));
+
+  if (plannedProjects.length === 0) {
+    return [createEmptyItem(projects, workStatuses, 0)];
+  }
+
+  return plannedProjects.map((project, index) => ({
+    key: `planned-${project.id}-${index}`,
+    projectId: project.id,
+    workStatusId: workStatuses[0]?.id ?? "",
+    hours: "0",
+    content: "",
+  }));
+}
+
 export function draftsToInputs(items: ReportItemDraft[]): ReportItemInput[] {
   return items.map((item) => ({
     projectId: item.projectId,
@@ -108,17 +139,27 @@ export function inputsToDrafts(
 export function ReportItemsEditor({
   items,
   projects,
+  plannedProjectIds = [],
   workStatuses,
   userName,
   departmentName,
+  standardDailyHours = 8,
+  workScheduleType = WorkScheduleType.FIXED,
   disabled,
   onChange,
 }: ReportItemsEditorProps) {
   const [polishingIndex, setPolishingIndex] = useState<number | null>(null);
   const [, startPolish] = useTransition();
 
+  const plannedSet = useMemo(() => new Set(plannedProjectIds), [plannedProjectIds]);
+  const sortedProjects = useMemo(() => {
+    const planned = projects.filter((project) => plannedSet.has(project.id));
+    const others = projects.filter((project) => !plannedSet.has(project.id));
+    return [...planned, ...others];
+  }, [projects, plannedSet]);
+
   const projectItems = buildSelectItems(
-    projects.map((project) => [project.id, formatProjectLabel(project)]),
+    sortedProjects.map((project) => [project.id, formatProjectLabel(project)]),
   );
   const workStatusItems = buildSelectItems(
     workStatuses.map((ws) => [ws.id, ws.name]),
@@ -128,7 +169,11 @@ export function ReportItemsEditor({
     (sum, item) => sum + (Number.isFinite(item.hours) ? item.hours : 0),
     0,
   );
+  const countableHours = sumCountableHours(parsedItems, workStatuses);
   const hoursWarning = getHoursWarning(totalHours);
+  const hoursDeviation =
+    workScheduleType === WorkScheduleType.FIXED &&
+    Math.abs(countableHours - standardDailyHours) > 0.001;
 
   const duplicateProjects = items
     .map((item) => item.projectId)
@@ -193,11 +238,19 @@ export function ReportItemsEditor({
         const skipPolish = ws && !ws.countHours;
 
         return (
-          <div key={item.key} className="space-y-3 rounded-lg border bg-muted/30 p-4">
+          <div
+            key={item.key}
+            className={`space-y-3 rounded-lg border bg-muted/30 p-4 ${
+              plannedSet.has(item.projectId) ? "border-l-4 border-l-primary" : ""
+            }`}
+          >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-muted-foreground">
-                明细 {index + 1}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-muted-foreground">
+                  明细 {index + 1}
+                </span>
+                {plannedSet.has(item.projectId) ? <PlannedProjectBadge /> : null}
+              </div>
               {items.length > 1 ? (
                 <Button
                   type="button"
@@ -228,9 +281,11 @@ export function ReportItemsEditor({
                     <LabeledSelectValue items={projectItems} placeholder="选择项目" />
                   </SelectTrigger>
                   <SelectContent>
-                    {projects.map((project) => (
+                    {sortedProjects.map((project) => (
                       <SelectItem key={project.id} value={project.id}>
-                        {formatProjectLabel(project)}
+                        {plannedSet.has(project.id)
+                          ? `【本周计划】${formatProjectLabel(project)}`
+                          : formatProjectLabel(project)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -330,11 +385,20 @@ export function ReportItemsEditor({
         添加项目明细
       </Button>
 
-      <div className="rounded-lg border px-4 py-3">
+      <div
+        className={`rounded-lg border px-4 py-3 ${
+          hoursDeviation ? "border-l-4 border-l-amber-500 bg-amber-50/50 dark:bg-amber-950/20" : ""
+        }`}
+      >
         <p className="text-sm">
           合计工时：
           <span className="ml-1 text-lg font-semibold">{totalHours.toFixed(1)}</span>
           <span className="ml-1 text-muted-foreground">小时</span>
+          {workScheduleType === WorkScheduleType.FIXED ? (
+            <span className="ml-2 text-muted-foreground">
+              （计工时 {countableHours.toFixed(1)}h / 标准 {standardDailyHours}h）
+            </span>
+          ) : null}
         </p>
         {hoursWarning ? (
           <p
@@ -343,6 +407,11 @@ export function ReportItemsEditor({
             }`}
           >
             {hoursWarning.message}
+          </p>
+        ) : null}
+        {hoursDeviation ? (
+          <p className="mt-1 text-sm text-amber-700 dark:text-amber-300">
+            计工时与标准 {standardDailyHours} 小时不一致，提交时将要求确认
           </p>
         ) : null}
       </div>

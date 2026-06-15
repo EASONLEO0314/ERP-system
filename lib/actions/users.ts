@@ -2,11 +2,13 @@
 
 import bcrypt from "bcrypt";
 import { revalidatePath } from "next/cache";
-import { SystemRole, UserStatus } from "@prisma/client";
+import { PermissionLevel, PermissionResource, SystemRole, UserStatus, WorkScheduleType } from "@prisma/client";
 import { z } from "zod";
 import { writeAuditLog } from "@/lib/audit";
 import { requireSessionUser } from "@/lib/auth";
 import { getErrorMessage, NotFoundError, ValidationError } from "@/lib/errors";
+import { DEFAULT_PERMISSION_TEMPLATES } from "@/lib/permission-template-config";
+import { hasPermission } from "@/lib/permission-service";
 import { assertCanManageUsers, assertCanManageUser } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
@@ -25,6 +27,8 @@ const updateUserSchema = z.object({
   departmentId: z.string().optional().nullable(),
   systemRole: z.nativeEnum(SystemRole),
   jobLevelId: z.string().optional().nullable(),
+  workScheduleType: z.nativeEnum(WorkScheduleType).optional(),
+  standardDailyHours: z.number().min(1).max(24).optional(),
 });
 
 const syncProjectsSchema = z.object({
@@ -56,10 +60,50 @@ async function getDefaultProjectRoleId() {
   return role.id;
 }
 
+async function syncDefaultPermissionTemplateForUser(
+  userId: string,
+  systemRole: SystemRole,
+) {
+  const defaultKeys = DEFAULT_PERMISSION_TEMPLATES.map((template) => template.key);
+  const targetKey = DEFAULT_PERMISSION_TEMPLATES.find(
+    (template) => template.systemRole === systemRole,
+  )?.key;
+
+  if (!targetKey) return;
+
+  const targetTemplate = await prisma.permissionTemplate.findUnique({
+    where: { key: targetKey },
+    select: { id: true },
+  });
+  if (!targetTemplate) return;
+
+  await prisma.$transaction([
+    prisma.permissionTemplateMember.deleteMany({
+      where: {
+        userId,
+        template: { key: { in: defaultKeys } },
+      },
+    }),
+    prisma.permissionTemplateMember.upsert({
+      where: {
+        templateId_userId: {
+          templateId: targetTemplate.id,
+          userId,
+        },
+      },
+      update: {},
+      create: {
+        templateId: targetTemplate.id,
+        userId,
+      },
+    }),
+  ]);
+}
+
 export async function createUser(input: z.infer<typeof createUserSchema>): Promise<ActionResult> {
   try {
     const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageUsers(user);
 
     const parsed = createUserSchema.safeParse(input);
     if (!parsed.success) {
@@ -85,6 +129,8 @@ export async function createUser(input: z.infer<typeof createUserSchema>): Promi
       },
     });
 
+    await syncDefaultPermissionTemplateForUser(created.id, created.systemRole);
+
     await writeAuditLog({
       userId: user.id,
       resource: "User",
@@ -103,7 +149,7 @@ export async function createUser(input: z.infer<typeof createUserSchema>): Promi
 export async function updateUser(input: z.infer<typeof updateUserSchema>): Promise<ActionResult> {
   try {
     const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageUsers(user);
 
     const parsed = updateUserSchema.safeParse(input);
     if (!parsed.success) {
@@ -118,8 +164,16 @@ export async function updateUser(input: z.infer<typeof updateUserSchema>): Promi
         departmentId: parsed.data.departmentId ?? null,
         systemRole: parsed.data.systemRole,
         jobLevelId: parsed.data.jobLevelId ?? null,
+        ...(parsed.data.workScheduleType
+          ? { workScheduleType: parsed.data.workScheduleType }
+          : {}),
+        ...(parsed.data.standardDailyHours !== undefined
+          ? { standardDailyHours: parsed.data.standardDailyHours }
+          : {}),
       },
     });
+
+    await syncDefaultPermissionTemplateForUser(updated.id, updated.systemRole);
 
     await writeAuditLog({
       userId: user.id,
@@ -140,7 +194,7 @@ export async function updateUser(input: z.infer<typeof updateUserSchema>): Promi
 export async function deleteUser(id: string): Promise<ActionResult> {
   try {
     const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageUsers(user);
 
     const target = await prisma.user.findUnique({ where: { id } });
     if (!target) {
@@ -200,7 +254,7 @@ export async function deleteUser(id: string): Promise<ActionResult> {
 export async function toggleUserActive(id: string): Promise<ActionResult> {
   try {
     const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageUsers(user);
 
     const target = await prisma.user.findUnique({ where: { id } });
     if (!target) {
@@ -234,7 +288,7 @@ export async function resetUserPassword(
 ): Promise<ActionResult> {
   try {
     const user = await requireSessionUser();
-    assertCanManageUsers(user);
+    await assertCanManageUsers(user);
 
     const parsed = resetPasswordSchema.safeParse(input);
     if (!parsed.success) {
@@ -291,7 +345,7 @@ export async function changePassword(
 
 export async function getUsers() {
   const user = await requireSessionUser();
-  assertCanManageUsers(user);
+  await assertCanManageUsers(user);
 
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
@@ -318,6 +372,8 @@ export async function getUsers() {
     role: u.systemRole,
     jobLevelId: u.jobLevelId,
     jobLevel: u.jobLevel,
+    workScheduleType: u.workScheduleType,
+    standardDailyHours: u.standardDailyHours,
     status: u.status,
     active: u.status === UserStatus.ACTIVE,
     createdAt: u.createdAt,
@@ -334,7 +390,7 @@ export async function getUsers() {
 
 export async function getDepartments() {
   const user = await requireSessionUser();
-  assertCanManageUsers(user);
+  await assertCanManageUsers(user);
 
   return prisma.department.findMany({
     orderBy: { name: "asc" },
@@ -344,7 +400,7 @@ export async function getDepartments() {
 
 export async function getJobLevels() {
   const user = await requireSessionUser();
-  assertCanManageUsers(user);
+  await assertCanManageUsers(user);
 
   return prisma.jobLevel.findMany({
     orderBy: { sort: "asc" },
@@ -354,7 +410,7 @@ export async function getJobLevels() {
 
 export async function getAllProjectsForAssignment() {
   const user = await requireSessionUser();
-  assertCanManageUsers(user);
+  await assertCanManageUsers(user);
 
   return prisma.project.findMany({
     where: { status: "ACTIVE" },
@@ -374,7 +430,7 @@ export async function syncUserProjects(
     }
 
     if (user.systemRole === SystemRole.SUPER_ADMIN) {
-      assertCanManageUsers(user);
+      await assertCanManageUsers(user);
     } else {
       await assertCanManageUser(user, parsed.data.userId);
     }
@@ -418,7 +474,9 @@ export async function syncUserProjects(
 
 export async function getLeaders() {
   const user = await requireSessionUser();
-  assertCanManageUsers(user);
+  if (!(await hasPermission(user, PermissionResource.PROJECT, PermissionLevel.MANAGE))) {
+    await assertCanManageUsers(user);
+  }
 
   return prisma.user.findMany({
     where: {
@@ -433,7 +491,7 @@ export async function getLeaders() {
 export async function getMembersForProject() {
   const user = await requireSessionUser();
 
-  if (user.systemRole === SystemRole.MEMBER || user.systemRole === SystemRole.SALES) {
+  if (!(await hasPermission(user, PermissionResource.PROJECT, PermissionLevel.EDIT))) {
     throw new ValidationError("无权获取成员列表");
   }
 

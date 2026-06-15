@@ -1,10 +1,22 @@
-import { ProjectStatus, SystemRole, UserStatus } from "@prisma/client";
+import {
+  PermissionLevel,
+  PermissionResource,
+  PermissionScope,
+  ProjectStatus,
+  SystemRole,
+  UserStatus,
+} from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   ForbiddenError,
   NotFoundError,
   UnauthorizedError,
 } from "@/lib/errors";
+import {
+  getPermissionScope,
+  getPermissionScopes,
+  hasPermission,
+} from "@/lib/permission-service";
 
 export type SessionUser = {
   id: string;
@@ -56,24 +68,26 @@ export function assertRole(user: SessionUser, ...roles: SystemRole[]) {
 
 // ============ P0 权限矩阵 ============
 
-export function canManageUsers(user: SessionUser) {
-  return user.systemRole === SystemRole.SUPER_ADMIN;
+export async function canManageUsers(user: SessionUser) {
+  return hasPermission(user, PermissionResource.USER, PermissionLevel.MANAGE);
 }
 
-export function canCreateProject(user: SessionUser) {
-  return user.systemRole === SystemRole.SUPER_ADMIN;
+export async function canCreateProject(user: SessionUser) {
+  return hasPermission(user, PermissionResource.PROJECT, PermissionLevel.MANAGE, "create");
 }
 
-export function canEditProject(
+export async function canEditProject(
   user: SessionUser,
   project: { leaderId: string },
 ) {
-  return (
-    user.systemRole === SystemRole.SUPER_ADMIN || project.leaderId === user.id
-  );
+  const scope = await getPermissionScope(user, PermissionResource.PROJECT);
+  const canEdit = await hasPermission(user, PermissionResource.PROJECT, PermissionLevel.EDIT);
+  if (!canEdit) return false;
+  if (scope === PermissionScope.ALL) return true;
+  return scope === PermissionScope.RELATED && project.leaderId === user.id;
 }
 
-export function canManageMembers(
+export async function canManageMembers(
   user: SessionUser,
   project: { leaderId: string },
 ) {
@@ -91,9 +105,18 @@ export async function canViewProject(
   user: SessionUser,
   project: { id: string; leaderId: string },
 ) {
-  if (user.systemRole === SystemRole.SUPER_ADMIN) return true;
-  if (project.leaderId === user.id) return true;
-  return isProjectMember(user.id, project.id);
+  const canRead = await hasPermission(user, PermissionResource.PROJECT, PermissionLevel.READ);
+  if (!canRead) return false;
+  const scopes = await getPermissionScopes(user, PermissionResource.PROJECT);
+  if (scopes.includes(PermissionScope.ALL)) return true;
+  if (scopes.includes(PermissionScope.RELATED)) {
+    if (project.leaderId === user.id) return true;
+    return isProjectMember(user.id, project.id);
+  }
+  if (scopes.includes(PermissionScope.OWN)) {
+    return project.leaderId === user.id;
+  }
+  return false;
 }
 
 export async function canFillReportFor(
@@ -102,26 +125,38 @@ export async function canFillReportFor(
   project: { id: string; leaderId: string; status: ProjectStatus },
 ) {
   if (project.status !== ProjectStatus.ACTIVE) return false;
-  if (user.systemRole === SystemRole.SUPER_ADMIN) return true;
+  const canFill = await hasPermission(user, PermissionResource.REPORT, PermissionLevel.EDIT, "fill");
+  if (!canFill) return false;
+  const scopes = await getPermissionScopes(user, PermissionResource.REPORT);
+  if (scopes.includes(PermissionScope.ALL)) return true;
   if (targetUserId === user.id) {
-    if (project.leaderId === user.id) return true;
-    return isProjectMember(user.id, project.id);
+    if (scopes.includes(PermissionScope.OWN)) return canViewProject(user, project);
+    if (scopes.includes(PermissionScope.RELATED)) return canViewProject(user, project);
   }
-  if (project.leaderId === user.id) {
+  if (scopes.includes(PermissionScope.RELATED) && project.leaderId === user.id) {
     return isProjectMember(targetUserId, project.id);
   }
   return false;
 }
 
 export async function visibleProjectsForFill(user: SessionUser) {
-  if (user.systemRole === SystemRole.SUPER_ADMIN) {
+  const canReadProjects = await hasPermission(user, PermissionResource.PROJECT, PermissionLevel.READ);
+  const canFillReports = await hasPermission(user, PermissionResource.REPORT, PermissionLevel.EDIT, "fill");
+  if (!canReadProjects && !canFillReports) return [];
+
+  const scopes = new Set([
+    ...(await getPermissionScopes(user, PermissionResource.PROJECT)),
+    ...(await getPermissionScopes(user, PermissionResource.REPORT)),
+  ]);
+
+  if (scopes.has(PermissionScope.ALL)) {
     return prisma.project.findMany({
       where: { status: ProjectStatus.ACTIVE },
       orderBy: { name: "asc" },
     });
   }
 
-  if (user.systemRole === SystemRole.LEADER) {
+  if (scopes.has(PermissionScope.RELATED)) {
     return prisma.project.findMany({
       where: {
         status: ProjectStatus.ACTIVE,
@@ -131,64 +166,82 @@ export async function visibleProjectsForFill(user: SessionUser) {
     });
   }
 
-  return prisma.project.findMany({
-    where: {
-      status: ProjectStatus.ACTIVE,
-      members: { some: { userId: user.id } },
-    },
-    orderBy: { name: "asc" },
-  });
+  if (scopes.has(PermissionScope.OWN)) {
+    return prisma.project.findMany({
+      where: {
+        status: ProjectStatus.ACTIVE,
+        members: { some: { userId: user.id } },
+      },
+      orderBy: { name: "asc" },
+    });
+  }
+
+  return [];
 }
 
-export function canViewDashboard(user: SessionUser) {
-  return (
-    user.systemRole === SystemRole.SUPER_ADMIN ||
-    user.systemRole === SystemRole.LEADER
-  );
+export async function canViewDashboard(user: SessionUser) {
+  return hasPermission(user, PermissionResource.ANALYTICS, PermissionLevel.READ);
 }
 
 // ============ 客户 CRM 权限 ============
 
 export async function ledProjectHasCustomer(userId: string, customerId: string) {
   const count = await prisma.project.count({
-    where: { leaderId: userId, customerId },
+    where: {
+      leaderId: userId,
+      customerId,
+    },
   });
   return count > 0;
 }
 
-export function canCreateCustomer(user: SessionUser) {
-  return (
-    user.systemRole === SystemRole.SUPER_ADMIN ||
-    user.systemRole === SystemRole.SALES
-  );
+export async function canCreateCustomer(user: SessionUser) {
+  return hasPermission(user, PermissionResource.CUSTOMER, PermissionLevel.EDIT, "create");
 }
 
-export function canEditCustomer(
+export async function canEditCustomer(
   user: SessionUser,
-  customer: { ownerId: string | null },
+  customer: { id: string; ownerId: string | null },
 ) {
-  return (
-    user.systemRole === SystemRole.SUPER_ADMIN || customer.ownerId === user.id
-  );
+  const canEdit = await hasPermission(user, PermissionResource.CUSTOMER, PermissionLevel.EDIT);
+  if (!canEdit) return false;
+  const scopes = await getPermissionScopes(user, PermissionResource.CUSTOMER);
+  if (scopes.includes(PermissionScope.ALL)) return true;
+  if (scopes.includes(PermissionScope.OWN) && customer.ownerId === user.id) return true;
+  if (scopes.includes(PermissionScope.RELATED)) {
+    return ledProjectHasCustomer(user.id, customer.id);
+  }
+  return false;
 }
 
 export async function canViewCustomer(
   user: SessionUser,
   customer: { id: string; ownerId: string | null },
 ) {
-  if (user.systemRole === SystemRole.SUPER_ADMIN) return true;
-  if (customer.ownerId === user.id) return true;
-  return ledProjectHasCustomer(user.id, customer.id);
+  const canRead = await hasPermission(user, PermissionResource.CUSTOMER, PermissionLevel.READ);
+  if (!canRead) return false;
+  const scopes = await getPermissionScopes(user, PermissionResource.CUSTOMER);
+  if (scopes.includes(PermissionScope.ALL)) return true;
+  if (scopes.includes(PermissionScope.OWN) && customer.ownerId === user.id) return true;
+  if (scopes.includes(PermissionScope.RELATED)) {
+    return ledProjectHasCustomer(user.id, customer.id);
+  }
+  return false;
 }
 
 export async function visibleCustomersWhere(user: SessionUser) {
-  if (user.systemRole === SystemRole.SUPER_ADMIN) {
+  const canRead = await hasPermission(user, PermissionResource.CUSTOMER, PermissionLevel.READ);
+  if (!canRead) return { id: { in: [] } };
+
+  const scopes = await getPermissionScopes(user, PermissionResource.CUSTOMER);
+  if (scopes.includes(PermissionScope.ALL)) {
     return {};
   }
-  if (user.systemRole === SystemRole.SALES) {
-    return { ownerId: user.id };
+  const or: Array<{ ownerId?: string; id?: { in: string[] } }> = [];
+  if (scopes.includes(PermissionScope.OWN)) {
+    or.push({ ownerId: user.id });
   }
-  if (user.systemRole === SystemRole.LEADER) {
+  if (scopes.includes(PermissionScope.RELATED)) {
     const projects = await prisma.project.findMany({
       where: { leaderId: user.id, customerId: { not: null } },
       select: { customerId: true },
@@ -196,9 +249,11 @@ export async function visibleCustomersWhere(user: SessionUser) {
     const customerIds = Array.from(
       new Set(projects.map((p) => p.customerId).filter((id): id is string => !!id)),
     );
-    return customerIds.length > 0 ? { id: { in: customerIds } } : { id: { in: [] } };
+    if (customerIds.length > 0) {
+      or.push({ id: { in: customerIds } });
+    }
   }
-  return { id: { in: [] } };
+  return or.length > 0 ? { OR: or } : { id: { in: [] } };
 }
 
 export async function getCustomerOrThrow(customerId: string) {
@@ -211,8 +266,8 @@ export async function getCustomerOrThrow(customerId: string) {
   return customer;
 }
 
-export function assertCanCreateCustomer(user: SessionUser) {
-  if (!canCreateCustomer(user)) {
+export async function assertCanCreateCustomer(user: SessionUser) {
+  if (!(await canCreateCustomer(user))) {
     throw new ForbiddenError("无权创建客户");
   }
 }
@@ -227,7 +282,7 @@ export async function assertCanViewCustomer(user: SessionUser, customerId: strin
 
 export async function assertCanEditCustomer(user: SessionUser, customerId: string) {
   const customer = await getCustomerOrThrow(customerId);
-  if (!canEditCustomer(user, customer)) {
+  if (!(await canEditCustomer(user, customer))) {
     throw new ForbiddenError("无权编辑该客户");
   }
   return customer;
@@ -302,7 +357,8 @@ export async function getDirectReportIds(userId: string): Promise<string[]> {
 }
 
 export async function getTeamUserIds(user: SessionUser): Promise<string[]> {
-  if (user.systemRole === SystemRole.SUPER_ADMIN) {
+  const scope = await getPermissionScope(user, PermissionResource.TEAM);
+  if (scope === PermissionScope.ALL) {
     const all = await prisma.user.findMany({
       where: { status: UserStatus.ACTIVE },
       select: { id: true },
@@ -315,12 +371,12 @@ export async function getTeamUserIds(user: SessionUser): Promise<string[]> {
 
 // ============ assert 包装 ============
 
-export function assertCanManageUsers(user: SessionUser) {
-  if (!canManageUsers(user)) throw new ForbiddenError();
+export async function assertCanManageUsers(user: SessionUser) {
+  if (!(await canManageUsers(user))) throw new ForbiddenError();
 }
 
-export function assertCanCreateProject(user: SessionUser) {
-  if (!canCreateProject(user)) throw new ForbiddenError();
+export async function assertCanCreateProject(user: SessionUser) {
+  if (!(await canCreateProject(user))) throw new ForbiddenError();
 }
 
 export async function getProjectOrThrow(projectId: string) {
@@ -340,7 +396,7 @@ export async function assertCanManageProjectMembers(
   projectId: string,
 ) {
   const project = await getProjectOrThrow(projectId);
-  if (!canManageMembers(user, project)) {
+  if (!(await canManageMembers(user, project))) {
     throw new ForbiddenError("无权管理该项目成员");
   }
 }
@@ -350,7 +406,7 @@ export async function assertCanEditProject(
   projectId: string,
 ) {
   const project = await getProjectOrThrow(projectId);
-  if (!canEditProject(user, project)) {
+  if (!(await canEditProject(user, project))) {
     throw new ForbiddenError("无权编辑该项目");
   }
 }
@@ -387,33 +443,40 @@ export async function assertCanViewProjectReports(
   user: SessionUser,
   projectId: string,
 ) {
-  if (user.systemRole === SystemRole.SUPER_ADMIN) return;
-
   const project = await getProjectOrThrow(projectId);
-  if (user.systemRole === SystemRole.LEADER && project.leaderId === user.id) {
+  const scopes = await getPermissionScopes(user, PermissionResource.REPORT);
+  const canRead = await hasPermission(user, PermissionResource.REPORT, PermissionLevel.READ);
+  if (!canRead) {
+    throw new ForbiddenError("无权查看该项目日报");
+  }
+  if (scopes.includes(PermissionScope.ALL)) return;
+  if (scopes.includes(PermissionScope.RELATED) && project.leaderId === user.id) {
     return;
   }
 
   throw new ForbiddenError("无权查看该项目日报");
 }
 
-export function assertCanViewCompanyAnalytics(user: SessionUser) {
-  assertRole(user, SystemRole.SUPER_ADMIN);
+export async function assertCanViewCompanyAnalytics(user: SessionUser) {
+  if (!(await hasPermission(user, PermissionResource.ANALYTICS, PermissionLevel.MANAGE))) {
+    throw new ForbiddenError();
+  }
 }
 
 export async function assertCanViewScopedAnalytics(user: SessionUser) {
-  if (!canViewDashboard(user)) {
+  if (!(await canViewDashboard(user))) {
     throw new ForbiddenError();
   }
 }
 
 export async function getAccessibleProjectIds(user: SessionUser) {
   const projects = await visibleProjectsForFill(user);
-  if (user.systemRole === SystemRole.SUPER_ADMIN) {
+  const scope = await getPermissionScope(user, PermissionResource.PROJECT);
+  if (scope === PermissionScope.ALL) {
     const all = await prisma.project.findMany({ select: { id: true } });
     return all.map((p) => p.id);
   }
-  if (user.systemRole === SystemRole.LEADER) {
+  if (scope === PermissionScope.RELATED) {
     const led = await prisma.project.findMany({
       where: { leaderId: user.id },
       select: { id: true },
@@ -425,7 +488,8 @@ export async function getAccessibleProjectIds(user: SessionUser) {
 }
 
 export async function getAccessibleUserIds(user: SessionUser): Promise<string[]> {
-  if (user.systemRole === SystemRole.SUPER_ADMIN) {
+  const scope = await getPermissionScope(user, PermissionResource.USER);
+  if (scope === PermissionScope.ALL) {
     const all = await prisma.user.findMany({
       where: { status: UserStatus.ACTIVE },
       select: { id: true },
@@ -433,7 +497,7 @@ export async function getAccessibleUserIds(user: SessionUser): Promise<string[]>
     return all.map((u) => u.id);
   }
 
-  if (user.systemRole === SystemRole.LEADER) {
+  if (scope === PermissionScope.TEAM) {
     const [teamIds, projectIds] = await Promise.all([
       getTeamUserIds(user),
       getAccessibleProjectIds(user),
@@ -456,9 +520,14 @@ export async function getAccessibleUserIds(user: SessionUser): Promise<string[]>
 }
 
 export async function assertCanManageUser(actor: SessionUser, targetId: string) {
-  if (canManageUsers(actor)) return;
+  if (await canManageUsers(actor)) return;
 
-  if (actor.systemRole === SystemRole.LEADER) {
+  const canEditUsers = await hasPermission(actor, PermissionResource.USER, PermissionLevel.EDIT);
+  if (!canEditUsers) {
+    throw new ForbiddenError("无权管理该用户");
+  }
+  const scope = await getPermissionScope(actor, PermissionResource.USER);
+  if (scope === PermissionScope.TEAM) {
     const teamIds = await getTeamUserIds(actor);
     if (teamIds.includes(targetId)) return;
   }
@@ -467,9 +536,11 @@ export async function assertCanManageUser(actor: SessionUser, targetId: string) 
 }
 
 export async function assertCanViewTeamAnalytics(user: SessionUser) {
-  if (user.systemRole === SystemRole.SUPER_ADMIN) return;
+  const canReadTeam = await hasPermission(user, PermissionResource.TEAM, PermissionLevel.READ);
+  const scope = await getPermissionScope(user, PermissionResource.TEAM);
+  if (canReadTeam && scope === PermissionScope.ALL) return;
 
-  if (user.systemRole === SystemRole.LEADER) {
+  if (canReadTeam && scope === PermissionScope.TEAM) {
     const teamIds = await getDirectReportIds(user.id);
     if (teamIds.length > 0) return;
   }

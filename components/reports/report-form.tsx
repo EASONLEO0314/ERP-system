@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { Sparkles } from "lucide-react";
+import { WorkScheduleType } from "@prisma/client";
 import { toast } from "sonner";
 import {
   getFillableProjects,
@@ -14,13 +15,21 @@ import {
   type ProxyFillableUser,
   type WorkStatusOption,
 } from "@/lib/actions/reports";
+import { getPlannedProjectIdsForUser } from "@/lib/actions/weekly-plans";
 import { generateReportDraft } from "@/lib/actions/ai";
 import { formatDate } from "@/lib/dates";
 import { buildSelectItems, setSelectValue } from "@/lib/utils";
-import { mapDbItemToInput, validateReportItemsClient } from "@/lib/report-validation";
+import {
+  getHoursConfirmationMessage,
+  mapDbItemToInput,
+  needsHoursConfirmation,
+  sumCountableHours,
+  validateReportItemsClient,
+} from "@/lib/report-validation";
 import {
   ReportItemsEditor,
   createEmptyItem,
+  createItemsFromPlanned,
   draftsToInputs,
   inputsToDrafts,
   type ProjectOption,
@@ -28,6 +37,14 @@ import {
 } from "@/components/reports/report-items-editor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -52,7 +69,10 @@ type ReportFormProps = {
   formConfig: ReportFormConfig;
   userName: string;
   departmentName: string | null;
+  workScheduleType?: WorkScheduleType;
+  standardDailyHours?: number;
   actorUserId: string;
+  initialDate?: string;
 };
 
 export function ReportForm({
@@ -62,18 +82,26 @@ export function ReportForm({
   formConfig,
   userName: initialUserName,
   departmentName: initialDepartmentName,
+  workScheduleType: initialWorkScheduleType = WorkScheduleType.FIXED,
+  standardDailyHours: initialStandardDailyHours = 8,
   actorUserId,
+  initialDate,
 }: ReportFormProps) {
   const today = formatDate(new Date());
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(initialDate ?? today);
   const [targetUserId, setTargetUserId] = useState(actorUserId);
   const [projects, setProjects] = useState(initialProjects);
+  const [plannedProjectIds, setPlannedProjectIds] = useState<string[]>([]);
   const [userName, setUserName] = useState(initialUserName);
   const [departmentName, setDepartmentName] = useState(initialDepartmentName);
+  const [workScheduleType, setWorkScheduleType] = useState(initialWorkScheduleType);
+  const [standardDailyHours, setStandardDailyHours] = useState(initialStandardDailyHours);
   const [items, setItems] = useState<ReportItemDraft[]>([
     createEmptyItem(initialProjects, workStatuses, 0),
   ]);
   const [existingReportId, setExistingReportId] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmMessage, setConfirmMessage] = useState("");
   const [isPending, startTransition] = useTransition();
   const [isCheckingDate, startCheckingDate] = useTransition();
   const [isCopying, startCopying] = useTransition();
@@ -104,6 +132,8 @@ export function ReportForm({
       setProjects(nextProjects);
       setUserName(context.userName);
       setDepartmentName(context.departmentName);
+      setWorkScheduleType(context.workScheduleType);
+      setStandardDailyHours(context.standardDailyHours);
     });
   }, [targetUserId]);
 
@@ -111,7 +141,12 @@ export function ReportForm({
     if (!date || !targetUserId || projects.length === 0) return;
 
     startCheckingDate(async () => {
-      const existing = await getReportByDate(date, targetUserId);
+      const [existing, plannedIds] = await Promise.all([
+        getReportByDate(date, targetUserId),
+        getPlannedProjectIdsForUser(targetUserId, date),
+      ]);
+      setPlannedProjectIds(plannedIds);
+
       if (existing) {
         setExistingReportId(existing.id);
         setItems(
@@ -123,7 +158,11 @@ export function ReportForm({
         );
       } else {
         setExistingReportId(null);
-        setItems([createEmptyItem(projects, workStatuses, 0)]);
+        setItems(
+          plannedIds.length > 0
+            ? createItemsFromPlanned(projects, workStatuses, plannedIds)
+            : [createEmptyItem(projects, workStatuses, 0)],
+        );
       }
     });
   }, [date, targetUserId, projects, workStatuses]);
@@ -153,20 +192,12 @@ export function ReportForm({
     });
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  function performSubmit() {
     const payload = {
       date,
       targetUserId: isProxy ? targetUserId : undefined,
       items: draftsToInputs(items),
     };
-
-    const clientError = validateReportItemsClient(payload.items, workStatuses);
-    if (clientError) {
-      toast.error(clientError);
-      return;
-    }
 
     startTransition(async () => {
       const result = isEditMode
@@ -182,6 +213,28 @@ export function ReportForm({
         }
       }
     });
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const payloadItems = draftsToInputs(items);
+    const clientError = validateReportItemsClient(payloadItems, workStatuses);
+    if (clientError) {
+      toast.error(clientError);
+      return;
+    }
+
+    const countableHours = sumCountableHours(payloadItems, workStatuses);
+    if (
+      needsHoursConfirmation(countableHours, workScheduleType, standardDailyHours)
+    ) {
+      setConfirmMessage(getHoursConfirmationMessage(countableHours, standardDailyHours));
+      setConfirmOpen(true);
+      return;
+    }
+
+    performSubmit();
   }
 
   const proxyUserItems = buildSelectItems([
@@ -202,7 +255,8 @@ export function ReportForm({
   }
 
   return (
-    <Card className="mx-4 max-w-2xl sm:mx-6">
+    <>
+      <Card className="mx-4 max-w-2xl border-l-4 border-l-primary sm:mx-6">
       <CardHeader>
         <CardTitle>
           {isEditMode ? "编辑日报" : isProxy ? "代填日报" : "填写日报"}
@@ -297,9 +351,12 @@ export function ReportForm({
           <ReportItemsEditor
             items={items}
             projects={projects}
+            plannedProjectIds={plannedProjectIds}
             workStatuses={workStatuses}
             userName={userName}
             departmentName={departmentName}
+            standardDailyHours={standardDailyHours}
+            workScheduleType={workScheduleType}
             disabled={isPending || isCheckingDate || isLoadingTarget}
             onChange={setItems}
           />
@@ -314,5 +371,28 @@ export function ReportForm({
         </form>
       </CardContent>
     </Card>
+
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent className="border-l-4 border-l-amber-500 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>工时确认</DialogTitle>
+            <DialogDescription>{confirmMessage}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOpen(false)}>
+              返回修改
+            </Button>
+            <Button
+              onClick={() => {
+                setConfirmOpen(false);
+                performSubmit();
+              }}
+            >
+              确认提交
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
