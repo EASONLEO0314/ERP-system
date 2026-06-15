@@ -1,7 +1,12 @@
+import dynamic from "next/dynamic";
 import { redirect } from "next/navigation";
 import { PermissionLevel, PermissionResource, ProjectStatus, SystemRole } from "@prisma/client";
 import { AppHeader } from "@/components/app-header";
-import { ProjectList } from "@/components/projects/project-manager";
+
+const ProjectList = dynamic(
+  () => import("@/components/projects/project-manager").then(mod => ({ default: mod.ProjectList })),
+  { loading: () => <div className="p-6">加载项目列表...</div> }
+);
 import { getSessionUser } from "@/lib/auth";
 import {
   getProjectCategories,

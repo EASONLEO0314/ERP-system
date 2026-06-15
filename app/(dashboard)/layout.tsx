@@ -41,6 +41,7 @@ export default async function DashboardLayout({
   ]);
   const allowedHrefs = [
     "/",
+    "/messages",
     "/settings",
     canViewAnalytics ? "/analytics" : null,
     canViewProjects ? "/projects" : null,

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { SystemRole } from "@prisma/client";
 import {
   BarChart3,
+  Bell,
   Building2,
   ClipboardCheck,
   ClipboardList,
@@ -25,6 +26,7 @@ import {
 import { cn } from "@/lib/utils";
 import { RoleBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 type NavItem = {
   title: string;
@@ -35,6 +37,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { title: "工作台", href: "/", icon: LayoutDashboard },
+  { title: "消息中心", href: "/messages", icon: Bell },
   { title: "汇总看板", href: "/analytics", icon: BarChart3 },
   { title: "项目管理", href: "/projects", icon: FolderKanban, matchPrefix: true },
   { title: "客户管理", href: "/customers", icon: Building2, matchPrefix: true },
@@ -93,6 +96,11 @@ export function AppSidebar({ role, name, allowedHrefs, todoCount = 0 }: AppSideb
                 >
                   <item.icon className={cn("h-4 w-4", active && "text-primary")} />
                   {item.title}
+                  {item.href === "/messages" && todoCount > 0 && (
+                    <Badge variant="destructive" className="ml-auto h-5 min-w-[20px] px-1 text-xs">
+                      {todoCount}
+                    </Badge>
+                  )}
                 </Button>
               </Link>
             </div>

@@ -1,7 +1,12 @@
+import dynamic from "next/dynamic";
 import { redirect } from "next/navigation";
 import { PermissionLevel, PermissionResource } from "@prisma/client";
 import { AppHeader } from "@/components/app-header";
-import { UserManager } from "@/components/users/user-manager";
+
+const UserManager = dynamic(
+  () => import("@/components/users/user-manager").then(mod => ({ default: mod.UserManager })),
+  { loading: () => <div className="p-6">加载用户列表...</div> }
+);
 import { getSessionUser } from "@/lib/auth";
 import {
   getUsers,

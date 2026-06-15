@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { SystemRole } from "@prisma/client";
 import {
   BarChart3,
+  Bell,
   Building2,
   ClipboardCheck,
   ClipboardList,
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 const items = [
   { title: "首页", href: "/", icon: LayoutDashboard },
+  { title: "消息", href: "/messages", icon: Bell },
   { title: "看板", href: "/analytics", icon: BarChart3 },
   { title: "项目", href: "/projects", icon: FolderKanban },
   { title: "客户", href: "/customers", icon: Building2 },
@@ -61,7 +63,7 @@ export function MobileNav({
               )}
             >
               <item.icon className="mb-1 h-4 w-4" />
-              {item.href === "/" && todoCount > 0 ? (
+              {(item.href === "/" || item.href === "/messages") && todoCount > 0 ? (
                 <span className="absolute top-1 right-2 h-2 w-2 rounded-full bg-amber-500" />
               ) : null}
               {item.title}

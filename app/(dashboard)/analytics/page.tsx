@@ -1,7 +1,15 @@
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { redirect } from "next/navigation";
 import { PermissionLevel, PermissionResource, PermissionScope, ProjectStatus } from "@prisma/client";
-import { AnalyticsDashboard } from "@/components/analytics/analytics-dashboard";
+
+const AnalyticsDashboard = dynamic(
+  () => import("@/components/analytics/analytics-dashboard").then(mod => ({ default: mod.AnalyticsDashboard })),
+  { 
+    loading: () => <div className="p-6">加载图表中...</div>,
+    ssr: false
+  }
+);
 import { AppHeader } from "@/components/app-header";
 import { getSessionUser } from "@/lib/auth";
 import { getAnalyticsData } from "@/lib/actions/analytics";

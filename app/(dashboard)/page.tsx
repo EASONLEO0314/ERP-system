@@ -1,7 +1,15 @@
+import dynamic from "next/dynamic";
 import { redirect } from "next/navigation";
 import { SystemRole } from "@prisma/client";
 import { AppHeader } from "@/components/app-header";
-import { MemberDashboardPreview } from "@/components/insights/member-dashboard-preview";
+
+const MemberDashboardPreview = dynamic(
+  () => import("@/components/insights/member-dashboard-preview").then(mod => ({ default: mod.MemberDashboardPreview })),
+  { 
+    loading: () => <div className="p-4">加载图表...</div>,
+    ssr: false
+  }
+);
 import { WeeklySummaryPanel } from "@/components/reports/weekly-summary-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSessionUser } from "@/lib/auth";
