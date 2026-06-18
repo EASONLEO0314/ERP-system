@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "employeeType" TEXT NOT NULL DEFAULT 'FULL_TIME';

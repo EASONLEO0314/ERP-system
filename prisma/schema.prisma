@@ -1,0 +1,752 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum PermissionLevel {
+  NONE
+  READ
+  EDIT
+  MANAGE
+}
+
+enum PermissionScope {
+  NONE
+  OWN
+  RELATED
+  TEAM
+  ALL
+}
+
+enum SystemRole {
+  MEMBER
+  LEADER
+  SALES
+  SUPER_ADMIN
+}
+
+enum PermissionResource {
+  PROJECT
+  CUSTOMER
+  REPORT
+  ANALYTICS
+  TEAM
+  USER
+  DICTIONARY
+  AUDIT_LOG
+  EXPORT
+  AI
+  PERMISSION_TEMPLATE
+  PROJECT_HEALTH
+  APPROVAL
+}
+
+enum ReviewStatus {
+  PENDING
+  CONFIRMED
+  APPROVED
+}
+
+enum LeaveType {
+  ANNUAL_LEAVE
+  SICK_LEAVE
+  PERSONAL_LEAVE
+  COMPENSATORY_TIME
+}
+
+enum LeaveRecordSource {
+  MANUAL
+  FEISHU_APPROVAL
+  SYSTEM_GENERATED
+}
+
+enum LeaveApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELED
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum ProjectStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+  COMPLETED
+}
+
+enum PhaseStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum EmployeeType {
+  FULL_TIME
+  PART_TIME
+  CONTRACTOR
+  INTERN
+}
+
+enum EmployeePayMode {
+  FULL_TIME_DAILY_8H
+  FULL_TIME_WEEKLY_40H
+  INTERN_HOURLY
+  PART_TIME_HOURLY
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum WorkScheduleType {
+  FIXED
+  FLEXIBLE
+  REMOTE
+}
+
+enum DailyReportItemSource {
+  MANUAL
+  SYSTEM_GENERATED
+  APPROVAL_GENERATED
+  HR_ADJUSTMENT
+}
+
+model User {
+  id                                                   String                     @id @default(cuid())
+  username                                             String                     @unique
+  passwordHash                                         String
+  name                                                 String
+  departmentId                                         String?
+  systemRole                                           SystemRole                 @default(MEMBER)
+  jobLevelId                                           String?
+  status                                               UserStatus                 @default(ACTIVE)
+  workScheduleType                                     WorkScheduleType           @default(FIXED)
+  standardDailyHours                                   Float                      @default(8)
+  createdAt                                            DateTime                   @default(now())
+  updatedAt                                            DateTime                   @updatedAt
+  userCategoryId                                       String?
+  joinedCompanyAt                                      DateTime?
+  previousWorkYears                                    Float?                     @default(0)
+  currentTotalWorkYears                                Float?
+  annualLeaveQuota                                     Int?
+  annualLeaveBalance                                   Float?                     @default(0)
+  employeeType                                         EmployeeType               @default(FULL_TIME)
+  compTimeBalance                                      Float?                     @default(0)
+  aiChatSessions                                       AiChatSession[]
+  aiUsageLogs                                          AiUsageLog[]
+  AuditLog                                             AuditLog[]
+  Customer                                             Customer[]
+  filledReports                                        DailyReport[]              @relation("ReportFiller")
+  reports                                              DailyReport[]              @relation("ReportOwner")
+  ledDepartments                                       Department[]               @relation("DeptLeader")
+  LeaveBalance                                         LeaveBalance[]
+  LeaveGrantRecord                                     LeaveGrantRecord[]
+  LeaveUsageRecord                                     LeaveUsageRecord[]
+  MonthlySummary                                       MonthlySummary[]
+  PermissionTemplateMember                             PermissionTemplateMember[]
+  ledProjects                                          Project[]                  @relation("ProjectLeader")
+  memberships                                          ProjectMember[]
+  projectNotes                                         ProjectMemberNote[]
+  EmployeePayRule                                      EmployeePayRule[]
+  SalaryRuleConfig                                     SalaryRuleConfig[]
+  SickLeaveRuleTemplate                                SickLeaveRuleTemplate[]
+  salaryRecordSnapshots                                SalaryRecordSnapshot[]
+  UserCategory                                         UserCategory?              @relation(fields: [userCategoryId], references: [id])
+  jobLevel                                             JobLevel?                  @relation(fields: [jobLevelId], references: [id])
+  department                                           Department?                @relation(fields: [departmentId], references: [id])
+  reviewedWeeklyHours                                WeeklyHoursReview[]        @relation("WeeklyHoursReview_reviewerIdToUser")
+  weeklyHoursReviews                                 WeeklyHoursReview[]        @relation("WeeklyHoursReview_userIdToUser")
+  WeeklyPlan                                           WeeklyPlan[]
+  WeeklyPlanMemberOverride                             WeeklyPlanMemberOverride[]
+}
+
+model Department {
+  id       String       @id @default(cuid())
+  name     String       @unique
+  parentId String?
+  leaderId String?
+  leader   User?        @relation("DeptLeader", fields: [leaderId], references: [id])
+  parent   Department?  @relation("DeptTree", fields: [parentId], references: [id])
+  children Department[] @relation("DeptTree")
+  users    User[]
+}
+
+model JobLevel {
+  id    String @id @default(cuid())
+  code  String @unique
+  name  String
+  sort  Int    @default(0)
+  users User[]
+}
+
+model WorkStatus {
+  id         String            @id @default(cuid())
+  name       String            @unique
+  countHours Boolean           @default(true)
+  sort       Int               @default(0)
+  items      DailyReportItem[]
+}
+
+model DailyReport {
+  id          String            @id @default(cuid())
+  userId      String
+  reportDate  DateTime
+  filledById  String?
+  submittedAt DateTime          @default(now())
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  filledBy    User?             @relation("ReportFiller", fields: [filledById], references: [id])
+  user        User              @relation("ReportOwner", fields: [userId], references: [id])
+  items       DailyReportItem[]
+
+  @@unique([userId, reportDate])
+  @@index([userId, reportDate])
+}
+
+model DailyReportItem {
+  id           String      @id @default(cuid())
+  reportId     String
+  projectId    String
+  workStatusId String
+  hours        Float       @default(0)
+  content      String
+  source       DailyReportItemSource @default(MANUAL)
+  locked       Boolean     @default(false)
+  lockedReason String?
+  sourceRef    String?
+  workStatus   WorkStatus  @relation(fields: [workStatusId], references: [id])
+  project      Project     @relation(fields: [projectId], references: [id])
+  report       DailyReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@unique([reportId, projectId])
+  @@index([projectId])
+  @@index([source, locked])
+  @@index([sourceRef])
+}
+
+model Project {
+  id               String              @id @default(cuid())
+  name             String
+  description      String?
+  leaderId         String
+  categoryId       String
+  customerId       String?
+  code             String?             @unique
+  status           ProjectStatus          @default(ACTIVE)
+  budgetHours      Float?
+  startDate        DateTime?
+  endDate          DateTime?
+  aiContext        String?
+  riskNotes        String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  reportItems      DailyReportItem[]
+  Customer         Customer?           @relation(fields: [customerId], references: [id])
+  category         ProjectCategory     @relation(fields: [categoryId], references: [id])
+  leader           User                @relation("ProjectLeader", fields: [leaderId], references: [id])
+  members          ProjectMember[]
+  memberNotes      ProjectMemberNote[]
+  phases           ProjectPhase[]
+  SalaryRuleConfig SalaryRuleConfig[]
+  WeeklyPlan       WeeklyPlan[]
+}
+
+model ProjectCategory {
+  id                          String                       @id @default(cuid())
+  name                        String                       @unique
+  templateKey                 String
+  projects                    Project[]
+  ProjectCategoryBusinessRule ProjectCategoryBusinessRule?
+}
+
+model PhaseTemplate {
+  id          String @id @default(cuid())
+  templateKey String
+  phaseCode   String
+  phaseName   String
+  sort        Int
+
+  @@unique([templateKey, phaseCode])
+  @@index([templateKey])
+}
+
+model ProjectPhase {
+  id        String      @id @default(cuid())
+  projectId String
+  phaseCode String
+  phaseName String
+  startDate DateTime?
+  endDate   DateTime?
+  status    PhaseStatus      @default(NOT_STARTED)
+  Milestone Milestone[]
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model ProjectMember {
+  id            String      @id @default(cuid())
+  projectId     String
+  userId        String
+  projectRoleId String
+  projectRole   ProjectRole @relation(fields: [projectRoleId], references: [id])
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project       Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+}
+
+model ProjectRole {
+  id      String          @id @default(cuid())
+  name    String          @unique
+  sort    Int             @default(0)
+  members ProjectMember[]
+}
+
+model ProjectMemberNote {
+  id        String   @id @default(cuid())
+  projectId String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+}
+
+model AiInsight {
+  id          String   @id @default(cuid())
+  scope       String
+  scopeKey    String
+  content     String
+  generatedAt DateTime @default(now())
+  expiresAt   DateTime
+
+  @@unique([scope, scopeKey])
+  @@index([expiresAt])
+}
+
+model AiUsageLog {
+  id     String @id @default(cuid())
+  userId String
+  date   String
+  count  Int    @default(0)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model AiChatSession {
+  id        String          @id @default(cuid())
+  userId    String
+  title     String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  messages  AiChatMessage[]
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model AiChatMessage {
+  id        String        @id @default(cuid())
+  sessionId String
+  role      String
+  content   String
+  createdAt DateTime      @default(now())
+  session   AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+}
+
+model AnnualLeaveRuleConfig {
+  id                String    @id @default(cuid())
+  name              String    @default("Annual leave rule")
+  yearsOfServiceMin Float
+  yearsOfServiceMax Float?
+  annualLeaveDays   Int
+  effectiveFrom     DateTime
+  effectiveTo       DateTime?
+  enabled           Boolean   @default(true)
+  remark            String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([enabled, effectiveFrom, effectiveTo])
+  @@index([yearsOfServiceMin, yearsOfServiceMax])
+}
+
+model SickLeaveRuleTemplate {
+  id            String                 @id @default(cuid())
+  name          String
+  enabled       Boolean                @default(true)
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  remark        String?
+  createdById   String?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  createdBy     User?                  @relation(fields: [createdById], references: [id])
+  segments      SickLeaveRuleSegment[]
+
+  @@index([enabled, effectiveFrom, effectiveTo])
+  @@index([createdById])
+}
+
+model SickLeaveRuleSegment {
+  id              String                @id @default(cuid())
+  templateId      String
+  startDay        Int
+  endDay          Int?
+  payPercentage  Float
+  sort            Int                   @default(0)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  SickLeaveRuleTemplate SickLeaveRuleTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId, sort])
+  @@index([startDay, endDay])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  resource  String
+  action    String
+  recordId  String?
+  before    String?
+  after     String?
+  createdAt DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id])
+
+  @@index([resource, createdAt])
+}
+
+model Customer {
+  id          String    @id @default(cuid())
+  name        String
+  industry    String?
+  contactName String?
+  contactInfo String?
+  ownerId     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  User        User?     @relation(fields: [ownerId], references: [id])
+  Project     Project[]
+}
+
+model LeaveBalance {
+  id           String   @id @default(cuid())
+  userId       String
+  leaveType    LeaveType
+  balanceHours Float    @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  User         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, leaveType])
+  @@index([leaveType])
+}
+
+model LeaveGrantRecord {
+  id             String              @id @default(cuid())
+  userId         String
+  leaveType      LeaveType
+  hours          Float
+  source         LeaveRecordSource
+  approvalStatus LeaveApprovalStatus @default(APPROVED)
+  sourceRef      String?
+  note           String?
+  effectiveAt    DateTime            @default(now())
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  User           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([source, sourceRef])
+  @@index([leaveType, approvalStatus])
+  @@index([userId, effectiveAt])
+}
+
+model LeaveUsageRecord {
+  id             String              @id @default(cuid())
+  userId         String
+  leaveType      LeaveType
+  startTime      DateTime
+  endTime        DateTime
+  hours          Float
+  source         LeaveRecordSource
+  approvalStatus LeaveApprovalStatus @default(PENDING)
+  sourceRef      String?
+  note           String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  User           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([source, sourceRef])
+  @@index([leaveType, approvalStatus])
+  @@index([userId, startTime])
+}
+
+model Milestone {
+  id           String       @id @default(cuid())
+  phaseId      String
+  name         String
+  type         String?
+  dueDate      DateTime?
+  status       MilestoneStatus  @default(PENDING)
+  ProjectPhase ProjectPhase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+
+  @@index([phaseId])
+}
+
+model MonthlySummary {
+  id              String    @id @default(cuid())
+  userId          String
+  month           String
+  totalHours      Float
+  overtimeHours   Float     @default(0)
+  workDays        Int
+  status          ReviewStatus    @default(PENDING)
+  leaderNote      String?
+  employeeAckAt   DateTime?
+  leaderConfirmAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month])
+  @@index([month])
+}
+
+model PermissionRule {
+  id                 String             @id
+  templateId         String
+  resource           PermissionResource
+  level              PermissionLevel    @default(NONE)
+  scope              PermissionScope    @default(NONE)
+  actions            String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime
+  PermissionTemplate PermissionTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, resource])
+  @@index([resource])
+}
+
+model PermissionTemplate {
+  id                       String                     @id
+  key                      String?                    @unique
+  name                     String
+  description              String?
+  isSystem                 Boolean                    @default(false)
+  sort                     Int                        @default(0)
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime
+  PermissionRule           PermissionRule[]
+  PermissionTemplateMember PermissionTemplateMember[]
+
+  @@index([isSystem, sort])
+}
+
+model PermissionTemplateMember {
+  id                 String             @id
+  templateId         String
+  userId             String
+  createdAt          DateTime           @default(now())
+  User               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  PermissionTemplate PermissionTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, userId])
+  @@index([userId])
+}
+
+model ProjectCategoryBusinessRule {
+  id                    String          @id
+  categoryId            String          @unique
+  requiredHoursPerDay   Float?
+  maxOvertimeHours      Float?
+  requiresApproval      Boolean         @default(false)
+  approvalLevel         String?
+  budgetControlEnabled  Boolean         @default(false)
+  hourlyRate            Float?
+  workflowType          String?
+  reportFrequency       String          @default("WEEKLY")
+  allowTimeModification Boolean         @default(true)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime
+  ProjectCategory       ProjectCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+}
+
+model SalaryRuleConfig {
+  id                         String               @id @default(cuid())
+  projectId                  String?
+  userId                     String?
+  hourlyRatePercentage       Float                @default(100.0)
+  annualLeavePayPercentage   Float                @default(100.0)
+  compTimePayPercentage      Float                @default(100.0)
+  personalLeavePayPercentage Float                @default(0.0)
+  standardDailyHours         Float                @default(8.0)
+  effectiveFrom              DateTime
+  effectiveTo                DateTime?
+  createdAt                  DateTime             @default(now())
+  updatedAt                  DateTime             @updatedAt
+  sickLeavePayPercentages    Json                 @default("[]")
+  User                       User?                @relation(fields: [userId], references: [id])
+  Project                    Project?             @relation(fields: [projectId], references: [id])
+
+  @@index([effectiveFrom, effectiveTo])
+  @@index([userId])
+  @@index([projectId])
+}
+
+model EmployeePayRule {
+  id                  String          @id @default(cuid())
+  userId              String
+  employeeType        EmployeeType
+  payMode             EmployeePayMode
+  standardDailyHours  Float           @default(8.0)
+  standardWeeklyHours Float           @default(40.0)
+  effectiveFrom       DateTime
+  enabled             Boolean         @default(true)
+  note                String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  User                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, enabled, effectiveFrom])
+  @@index([employeeType])
+  @@index([payMode])
+}
+
+model SalaryRecordSnapshot {
+  id                 String   @id @default(cuid())
+  userId             String
+  period             String
+  totalHours         Float    @default(0)
+  annualLeaveHours   Float    @default(0)
+  compTimeHours      Float    @default(0)
+  personalLeaveHours Float    @default(0)
+  overtimeHours      Float    @default(0)
+  salaryDetails      Json
+  ruleSnapshot       Json
+  calculatedAt       DateTime @default(now())
+  calculatedBy       String
+  confirmedAt        DateTime?
+  confirmedBy        String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, period])
+  @@index([period])
+  @@index([calculatedAt])
+}
+
+model UserCategory {
+  id                       String                    @id
+  name                     String                    @unique
+  code                     String                    @unique
+  sort                     Int                       @default(0)
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime
+  User                     User[]
+  UserCategoryBusinessRule UserCategoryBusinessRule?
+}
+
+model UserCategoryBusinessRule {
+  id                      String       @id
+  categoryId              String       @unique
+  salaryCalculationMethod String       @default("FIXED_MONTHLY")
+  baseSalary              Float?
+  overtimeRate            Float        @default(1.5)
+  commissionRate          Float?
+  defaultPermissions      String?
+  maxProjectAccessCount   Int?
+  maxConcurrentProjects   Int?
+  workScheduleType        String?
+  standardDailyHours      Float?
+  allowedFeatures         String?
+  restrictedFeatures      String?
+  createdAt               DateTime     @default(now())
+  updatedAt               DateTime
+  UserCategory            UserCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+}
+
+model WeeklyHoursReview {
+  id                                      String    @id @default(cuid())
+  userId                                  String
+  reviewerId                              String
+  weekStart                               DateTime
+  totalHours                              Float
+  expectedHours                           Float
+  overtimeHours                           Float     @default(0)
+  status                                  ReviewStatus    @default(PENDING)
+  leaderNote                              String?
+  employeeNote                            String?
+  confirmedAt                             DateTime?
+  createdAt                               DateTime  @default(now())
+  updatedAt                               DateTime  @updatedAt
+  reviewer                                User      @relation("WeeklyHoursReview_reviewerIdToUser", fields: [reviewerId], references: [id])
+  user                                    User      @relation("WeeklyHoursReview_userIdToUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStart])
+  @@index([reviewerId, weekStart])
+}
+
+model WeeklyPlan {
+  id                       String                     @id @default(cuid())
+  projectId                String
+  weekStart                DateTime
+  note                     String?
+  createdById              String
+  createdAt                DateTime                   @default(now())
+  updatedAt                DateTime                   @updatedAt
+  User                     User                       @relation(fields: [createdById], references: [id])
+  Project                  Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items                    WeeklyPlanItem[]
+  memberOverrides          WeeklyPlanMemberOverride[]
+
+  @@unique([projectId, weekStart])
+  @@index([weekStart])
+}
+
+model WeeklyPlanItem {
+  id           String     @id @default(cuid())
+  weeklyPlanId String
+  sort         Int        @default(0)
+  focusNote    String?
+  WeeklyPlan   WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+
+  @@index([weeklyPlanId])
+}
+
+model WeeklyPlanMemberOverride {
+  id           String     @id @default(cuid())
+  weeklyPlanId String
+  userId       String
+  projectIds   String
+  note         String?
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  WeeklyPlan   WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+
+  @@unique([weeklyPlanId, userId])
+}
