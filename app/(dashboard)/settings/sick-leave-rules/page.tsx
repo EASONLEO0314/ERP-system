@@ -13,13 +13,6 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -35,8 +28,6 @@ import {
   deleteSickLeaveRule,
   getSickLeaveRules,
 } from "@/lib/actions/sick-leave-rules";
-import { getProjects } from "@/lib/actions/projects";
-import { getUsers } from "@/lib/actions/users";
 
 // 定义病假分段规则类型
 type SickLeaveBracket = {
@@ -48,23 +39,17 @@ type SickLeaveBracket = {
 type SickLeaveRule = {
   id: string;
   name: string;
-  userId: string | null;
-  projectId: string | null;
   brackets: SickLeaveBracket[];
   effectiveFrom: Date;
   effectiveTo: Date | null;
   enabled: boolean;
   remark: string | null;
-  userName: string | null;
-  projectName: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
 
 const SickLeaveRuleConfigPage = () => {
   const [rules, setRules] = useState<SickLeaveRule[]>([]);
-  const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
-  const [users, setUsers] = useState<{ id: string; name: string }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingRule, setEditingRule] = useState<SickLeaveRule | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
@@ -89,21 +74,6 @@ const SickLeaveRuleConfigPage = () => {
           toast.error("获取病假分段计薪规则失败：" + rulesResult.message);
         }
 
-        // 加载项目列表
-        const projectsResult = await getProjects();
-        if (Array.isArray(projectsResult)) {
-          setProjects(projectsResult.map(p => ({ id: p.id, name: p.name })));
-        } else {
-          toast.error("获取项目列表失败");
-        }
-
-        // 加载用户列表
-        const usersResult = await getUsers();
-        if (Array.isArray(usersResult)) {
-          setUsers(usersResult.map(u => ({ id: u.id, name: u.name })));
-        } else {
-          toast.error("获取用户列表失败");
-        }
       } catch (error) {
         console.error("加载数据时出错：", error);
         toast.error("加载数据失败");
@@ -158,8 +128,6 @@ const SickLeaveRuleConfigPage = () => {
       const input: z.infer<typeof sickLeaveRuleSchema> = {
         id: formData.get("id") as string || undefined,
         name: (formData.get("name") as string) || "Sick leave template",
-        userId: formData.get("userId") as string || null,
-        projectId: formData.get("projectId") as string || null,
         brackets: newBrackets.map((bracket) => ({
           from: bracket.from,
           percentage: bracket.percentage,
@@ -274,9 +242,7 @@ const SickLeaveRuleConfigPage = () => {
             <Card key={rule.id} className="hover:shadow-md transition-shadow">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">
-                  {rule.userName ? `${rule.userName} 病假规则` :
-                   rule.projectName ? `${rule.projectName} 项目病假规则` :
-                   "全局病假规则"}
+                  {rule.name || "全局病假规则"}
                 </CardTitle>
                 <CardDescription>
                   生效日期: {format(new Date(rule.effectiveFrom), "yyyy-MM-dd")}
@@ -362,44 +328,6 @@ const SickLeaveRuleConfigPage = () => {
                   <option value="true">启用</option>
                   <option value="false">停用</option>
                 </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* 项目选择 */}
-              <div className="space-y-2">
-                <Label htmlFor="projectId">关联项目（可选）</Label>
-                <Select name="projectId" defaultValue={editingRule?.projectId || ""}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="选择项目（不选则为全局或用户规则）" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">全局/用户规则</SelectItem>
-                    {projects.map((project) => (
-                      <SelectItem key={project.id} value={project.id}>
-                        {project.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* 用户选择 */}
-              <div className="space-y-2">
-                <Label htmlFor="userId">关联用户（可选）</Label>
-                <Select name="userId" defaultValue={editingRule?.userId || ""}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="选择用户（不选则为全局规则）" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">全局规则</SelectItem>
-                    {users.map((user) => (
-                      <SelectItem key={user.id} value={user.id}>
-                        {user.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
               </div>
             </div>
 

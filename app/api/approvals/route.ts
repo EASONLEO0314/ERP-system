@@ -1,5 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireSessionUser } from "@/lib/auth";
+import {
+  mergeApprovalProcessRecords,
+  processSyncedApprovals,
+  type SyncedApproval,
+} from "@/lib/feishu-approval-processing";
+
+function isSyncedApproval(value: unknown): value is SyncedApproval {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Record<string, unknown>;
+  return typeof record.type === "string" && typeof record.instance_id === "string";
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -57,8 +68,19 @@ export async function GET(request: NextRequest) {
       ]);
 
     const body = await dataRes.json();
+    const syncedApprovals = Array.isArray(body.data)
+      ? body.data.filter(isSyncedApproval)
+      : [];
+    if (syncedApprovals.length > 0) {
+      await processSyncedApprovals(syncedApprovals);
+    }
+    const data = Array.isArray(body.data)
+      ? await mergeApprovalProcessRecords(syncedApprovals)
+      : body.data;
+
     return NextResponse.json({
       ...body,
+      data,
       stats: {
         total: totalAll,
         pending: totalPending,

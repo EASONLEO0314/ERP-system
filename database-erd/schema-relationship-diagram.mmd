@@ -1,0 +1,564 @@
+erDiagram
+  UserCategory ||--o{ User : "userCategoryId"
+  JobLevel ||--o{ User : "jobLevelId"
+  Department ||--o{ User : "departmentId"
+  User ||--o{ Department : "leaderId"
+  Department ||--o{ Department : "parentId"
+  User ||--o{ DailyReport : "filledById"
+  User ||--o{ DailyReport : "userId"
+  WorkStatus ||--o{ DailyReportItem : "workStatusId"
+  Project ||--o{ DailyReportItem : "projectId"
+  DailyReport ||--o{ DailyReportItem : "reportId"
+  Customer ||--o{ Project : "customerId"
+  ProjectCategory ||--o{ Project : "categoryId"
+  User ||--o{ Project : "leaderId"
+  Project ||--o{ ProjectPhase : "projectId"
+  ProjectRole ||--o{ ProjectMember : "projectRoleId"
+  User ||--o{ ProjectMember : "userId"
+  Project ||--o{ ProjectMember : "projectId"
+  User ||--o{ ProjectMemberNote : "userId"
+  Project ||--o{ ProjectMemberNote : "projectId"
+  User ||--o{ AiUsageLog : "userId"
+  User ||--o{ AiChatSession : "userId"
+  AiChatSession ||--o{ AiChatMessage : "sessionId"
+  User ||--o{ SickLeaveRuleTemplate : "createdById"
+  SickLeaveRuleTemplate ||--o{ SickLeaveRuleSegment : "templateId"
+  User ||--o{ AuditLog : "userId"
+  User ||--o{ Customer : "ownerId"
+  User ||--o{ LeaveBalance : "userId"
+  User ||--o{ LeaveGrantRecord : "userId"
+  User ||--o{ LeaveUsageRecord : "userId"
+  ProjectPhase ||--o{ Milestone : "phaseId"
+  User ||--o{ MonthlySummary : "userId"
+  PermissionTemplate ||--o{ PermissionRule : "templateId"
+  User ||--o{ PermissionTemplateMember : "userId"
+  PermissionTemplate ||--o{ PermissionTemplateMember : "templateId"
+  ProjectCategory ||--o{ ProjectCategoryBusinessRule : "categoryId"
+  User ||--o{ SalaryRuleConfig : "userId"
+  Project ||--o{ SalaryRuleConfig : "projectId"
+  User ||--o{ EmployeePayRule : "userId"
+  User ||--o{ SalaryRecordSnapshot : "userId"
+  UserCategory ||--o{ UserCategoryBusinessRule : "categoryId"
+  User ||--o{ WeeklyHoursReview : "reviewerId"
+  User ||--o{ WeeklyHoursReview : "userId"
+  User ||--o{ WeeklyPlan : "createdById"
+  Project ||--o{ WeeklyPlan : "projectId"
+  WeeklyPlan ||--o{ WeeklyPlanItem : "weeklyPlanId"
+  User ||--o{ WeeklyPlanMemberOverride : "userId"
+  WeeklyPlan ||--o{ WeeklyPlanMemberOverride : "weeklyPlanId"
+  User {
+    String id PK
+    String username UK
+    String passwordHash
+    String name
+    String departmentId
+    SystemRole systemRole
+    String jobLevelId
+    UserStatus status
+    WorkScheduleType workScheduleType
+    Float standardDailyHours
+    DateTime createdAt
+    DateTime updatedAt
+    String userCategoryId
+    DateTime joinedCompanyAt
+    Float previousWorkYears
+    Float currentTotalWorkYears
+    Int annualLeaveQuota
+    Float annualLeaveBalance
+    EmployeeType employeeType
+    Float compTimeBalance
+    AiChatSession aiChatSessions
+    AiUsageLog aiUsageLogs
+    AuditLog AuditLog
+    Customer Customer
+    DailyReport filledReports
+    DailyReport reports
+    Department ledDepartments
+    LeaveBalance LeaveBalance
+    LeaveGrantRecord LeaveGrantRecord
+    LeaveUsageRecord LeaveUsageRecord
+    MonthlySummary MonthlySummary
+    PermissionTemplateMember PermissionTemplateMember
+    Project ledProjects
+    ProjectMember memberships
+    ProjectMemberNote projectNotes
+    EmployeePayRule EmployeePayRule
+    SalaryRuleConfig SalaryRuleConfig
+    SickLeaveRuleTemplate SickLeaveRuleTemplate
+    SalaryRecordSnapshot salaryRecordSnapshots
+    UserCategory UserCategory
+    JobLevel jobLevel
+    Department department
+    WeeklyHoursReview reviewedWeeklyHours
+    WeeklyHoursReview weeklyHoursReviews
+    WeeklyPlan WeeklyPlan
+    WeeklyPlanMemberOverride WeeklyPlanMemberOverride
+  }
+  Department {
+    String id PK
+    String name UK
+    String parentId
+    String leaderId
+    User leader
+    Department parent
+    Department children
+    User users
+  }
+  JobLevel {
+    String id PK
+    String code UK
+    String name
+    Int sort
+    User users
+  }
+  WorkStatus {
+    String id PK
+    String name UK
+    Boolean countHours
+    Int sort
+    DailyReportItem items
+  }
+  DailyReport {
+    String id PK
+    String userId
+    DateTime reportDate
+    String filledById
+    DateTime submittedAt
+    DateTime createdAt
+    DateTime updatedAt
+    User filledBy
+    User user
+    DailyReportItem items
+  }
+  DailyReportItem {
+    String id PK
+    String reportId
+    String projectId
+    String workStatusId
+    Float hours
+    String content
+    DailyReportItemSource source
+    Boolean locked
+    String lockedReason
+    String sourceRef
+    WorkStatus workStatus
+    Project project
+    DailyReport report
+  }
+  Project {
+    String id PK
+    String name
+    String description
+    String leaderId
+    String categoryId
+    String customerId
+    String code UK
+    ProjectStatus status
+    Float budgetHours
+    DateTime startDate
+    DateTime endDate
+    String aiContext
+    String riskNotes
+    DateTime createdAt
+    DateTime updatedAt
+    DailyReportItem reportItems
+    Customer Customer
+    ProjectCategory category
+    User leader
+    ProjectMember members
+    ProjectMemberNote memberNotes
+    ProjectPhase phases
+    SalaryRuleConfig SalaryRuleConfig
+    WeeklyPlan WeeklyPlan
+  }
+  ProjectCategory {
+    String id PK
+    String name UK
+    String templateKey
+    Project projects
+    ProjectCategoryBusinessRule ProjectCategoryBusinessRule
+  }
+  PhaseTemplate {
+    String id PK
+    String templateKey
+    String phaseCode
+    String phaseName
+    Int sort
+  }
+  ProjectPhase {
+    String id PK
+    String projectId
+    String phaseCode
+    String phaseName
+    DateTime startDate
+    DateTime endDate
+    PhaseStatus status
+    Milestone Milestone
+    Project project
+  }
+  ProjectMember {
+    String id PK
+    String projectId
+    String userId
+    String projectRoleId
+    ProjectRole projectRole
+    User user
+    Project project
+  }
+  ProjectRole {
+    String id PK
+    String name UK
+    Int sort
+    ProjectMember members
+  }
+  ProjectMemberNote {
+    String id PK
+    String projectId
+    String userId
+    String content
+    DateTime createdAt
+    User user
+    Project project
+  }
+  AiInsight {
+    String id PK
+    String scope
+    String scopeKey
+    String content
+    DateTime generatedAt
+    DateTime expiresAt
+  }
+  AiUsageLog {
+    String id PK
+    String userId
+    String date
+    Int count
+    User user
+  }
+  AiChatSession {
+    String id PK
+    String userId
+    String title
+    DateTime createdAt
+    DateTime updatedAt
+    AiChatMessage messages
+    User user
+  }
+  AiChatMessage {
+    String id PK
+    String sessionId
+    String role
+    String content
+    DateTime createdAt
+    AiChatSession session
+  }
+  AnnualLeaveRuleConfig {
+    String id PK
+    String name
+    Float yearsOfServiceMin
+    Float yearsOfServiceMax
+    Int annualLeaveDays
+    DateTime effectiveFrom
+    DateTime effectiveTo
+    Boolean enabled
+    String remark
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  SickLeaveRuleTemplate {
+    String id PK
+    String name
+    Boolean enabled
+    DateTime effectiveFrom
+    DateTime effectiveTo
+    String remark
+    String createdById
+    DateTime createdAt
+    DateTime updatedAt
+    User createdBy
+    SickLeaveRuleSegment segments
+  }
+  SickLeaveRuleSegment {
+    String id PK
+    String templateId
+    Int startDay
+    Int endDay
+    Float payPercentage
+    Int sort
+    DateTime createdAt
+    DateTime updatedAt
+    SickLeaveRuleTemplate SickLeaveRuleTemplate
+  }
+  AuditLog {
+    String id PK
+    String userId
+    String resource
+    String action
+    String recordId
+    String before
+    String after
+    DateTime createdAt
+    User User
+  }
+  Customer {
+    String id PK
+    String name
+    String industry
+    String contactName
+    String contactInfo
+    String ownerId
+    DateTime createdAt
+    DateTime updatedAt
+    User User
+    Project Project
+  }
+  LeaveBalance {
+    String id PK
+    String userId
+    LeaveType leaveType
+    Float balanceHours
+    DateTime createdAt
+    DateTime updatedAt
+    User User
+  }
+  LeaveGrantRecord {
+    String id PK
+    String userId
+    LeaveType leaveType
+    Float hours
+    LeaveRecordSource source
+    LeaveApprovalStatus approvalStatus
+    String sourceRef
+    String note
+    DateTime effectiveAt
+    DateTime createdAt
+    DateTime updatedAt
+    User User
+  }
+  LeaveUsageRecord {
+    String id PK
+    String userId
+    LeaveType leaveType
+    DateTime startTime
+    DateTime endTime
+    Float hours
+    LeaveRecordSource source
+    LeaveApprovalStatus approvalStatus
+    String sourceRef
+    String note
+    DateTime createdAt
+    DateTime updatedAt
+    User User
+  }
+  FeishuApprovalProcessRecord {
+    String id PK
+    String approvalType
+    String sourceInstanceId UK
+    String sourceSerialNumber
+    String applicantId
+    String matchedUserId
+    FeishuApprovalProcessStatus processStatus
+    String processError
+    DateTime processedAt
+    String linkedLeaveRecordId
+    String linkedReportItemId
+    String linkedBalanceLedgerId
+    Json rawDetailSnapshot
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Milestone {
+    String id PK
+    String phaseId
+    String name
+    String type
+    DateTime dueDate
+    MilestoneStatus status
+    ProjectPhase ProjectPhase
+  }
+  MonthlySummary {
+    String id PK
+    String userId
+    String month
+    Float totalHours
+    Float overtimeHours
+    Int workDays
+    ReviewStatus status
+    String leaderNote
+    DateTime employeeAckAt
+    DateTime leaderConfirmAt
+    DateTime createdAt
+    DateTime updatedAt
+    User user
+  }
+  PermissionRule {
+    String id PK
+    String templateId
+    PermissionResource resource
+    PermissionLevel level
+    PermissionScope scope
+    String actions
+    DateTime createdAt
+    DateTime updatedAt
+    PermissionTemplate PermissionTemplate
+  }
+  PermissionTemplate {
+    String id PK
+    String key UK
+    String name
+    String description
+    Boolean isSystem
+    Int sort
+    DateTime createdAt
+    DateTime updatedAt
+    PermissionRule PermissionRule
+    PermissionTemplateMember PermissionTemplateMember
+  }
+  PermissionTemplateMember {
+    String id PK
+    String templateId
+    String userId
+    DateTime createdAt
+    User User
+    PermissionTemplate PermissionTemplate
+  }
+  ProjectCategoryBusinessRule {
+    String id PK
+    String categoryId UK
+    Float requiredHoursPerDay
+    Float maxOvertimeHours
+    Boolean requiresApproval
+    String approvalLevel
+    Boolean budgetControlEnabled
+    Float hourlyRate
+    String workflowType
+    String reportFrequency
+    Boolean allowTimeModification
+    DateTime createdAt
+    DateTime updatedAt
+    ProjectCategory ProjectCategory
+  }
+  SalaryRuleConfig {
+    String id PK
+    String projectId
+    String userId
+    Float hourlyRatePercentage
+    Float annualLeavePayPercentage
+    Float compTimePayPercentage
+    Float personalLeavePayPercentage
+    Float standardDailyHours
+    DateTime effectiveFrom
+    DateTime effectiveTo
+    DateTime createdAt
+    DateTime updatedAt
+    Json sickLeavePayPercentages
+    User User
+    Project Project
+  }
+  EmployeePayRule {
+    String id PK
+    String userId
+    EmployeeType employeeType
+    EmployeePayMode payMode
+    Float standardDailyHours
+    Float standardWeeklyHours
+    DateTime effectiveFrom
+    Boolean enabled
+    String note
+    DateTime createdAt
+    DateTime updatedAt
+    User User
+  }
+  SalaryRecordSnapshot {
+    String id PK
+    String userId
+    String period
+    Float totalHours
+    Float annualLeaveHours
+    Float compTimeHours
+    Float personalLeaveHours
+    Float overtimeHours
+    Json salaryDetails
+    Json ruleSnapshot
+    DateTime calculatedAt
+    String calculatedBy
+    DateTime confirmedAt
+    String confirmedBy
+    DateTime createdAt
+    DateTime updatedAt
+    User user
+  }
+  UserCategory {
+    String id PK
+    String name UK
+    String code UK
+    Int sort
+    DateTime createdAt
+    DateTime updatedAt
+    User User
+    UserCategoryBusinessRule UserCategoryBusinessRule
+  }
+  UserCategoryBusinessRule {
+    String id PK
+    String categoryId UK
+    String salaryCalculationMethod
+    Float baseSalary
+    Float overtimeRate
+    Float commissionRate
+    String defaultPermissions
+    Int maxProjectAccessCount
+    Int maxConcurrentProjects
+    String workScheduleType
+    Float standardDailyHours
+    String allowedFeatures
+    String restrictedFeatures
+    DateTime createdAt
+    DateTime updatedAt
+    UserCategory UserCategory
+  }
+  WeeklyHoursReview {
+    String id PK
+    String userId
+    String reviewerId
+    DateTime weekStart
+    Float totalHours
+    Float expectedHours
+    Float overtimeHours
+    ReviewStatus status
+    String leaderNote
+    String employeeNote
+    DateTime confirmedAt
+    DateTime createdAt
+    DateTime updatedAt
+    User reviewer
+    User user
+  }
+  WeeklyPlan {
+    String id PK
+    String projectId
+    DateTime weekStart
+    String note
+    String createdById
+    DateTime createdAt
+    DateTime updatedAt
+    User User
+    Project Project
+    WeeklyPlanItem items
+    WeeklyPlanMemberOverride memberOverrides
+  }
+  WeeklyPlanItem {
+    String id PK
+    String weeklyPlanId
+    Int sort
+    String focusNote
+    WeeklyPlan WeeklyPlan
+  }
+  WeeklyPlanMemberOverride {
+    String id PK
+    String weeklyPlanId
+    String userId
+    String projectIds
+    String note
+    User user
+    WeeklyPlan WeeklyPlan
+  }

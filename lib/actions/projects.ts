@@ -8,10 +8,11 @@ import {
   PhaseStatus,
   Prisma,
   ProjectStatus,
+  SystemRole,
 } from "@prisma/client";
 import { z } from "zod";
 import { requireSessionUser } from "@/lib/auth";
-import { getErrorMessage, NotFoundError, ValidationError } from "@/lib/errors";
+import { ForbiddenError, getErrorMessage, NotFoundError, ValidationError } from "@/lib/errors";
 import {
   assertCanCreateProject,
   assertCanEditProject,
@@ -24,13 +25,17 @@ import {
 } from "@/lib/permissions";
 import { hasPermission } from "@/lib/permission-service";
 import { writeAuditLog } from "@/lib/audit";
-import { createProjectWithPhases } from "@/lib/projects/create-project";
+import { createProjectWithPhases, nextProjectCode } from "@/lib/projects/create-project";
 import { prisma } from "@/lib/prisma";
 import { parseDateString } from "@/lib/dates";
 import {
   buildProjectManagementScope,
   loadProjectManagementSource,
 } from "@/lib/project-management-source";
+import {
+  assertProjectRoleAllowedForProject,
+  getProjectRolesForProjectId,
+} from "@/lib/project-roles";
 import type { ActionResult } from "@/lib/actions/users";
 // 导入业务规则引擎
 import { CategoryBusinessRuleEngine } from "@/lib/business-rules/category-business-rule-engine";
@@ -43,9 +48,17 @@ const createProjectSchema = z.object({
   customerId: z.string().optional().nullable(),
 });
 
+const quickCreateProjectSchema = z.object({
+  categoryId: z.string().min(1, "请选择项目类型"),
+  name: z.string().min(1, "请输入项目名称").max(200, "项目名称不能超过200个字符"),
+  leaderId: z.string().optional().nullable(),
+  customerId: z.string().optional().nullable(),
+  description: z.string().optional().nullable(),
+});
+
 const updateProjectSchema = z.object({
   id: z.string(),
-  name: z.string().min(1, "请输入项目名称").max(200, "项目名称不能超过200个字符").optional(), // 添加项目名称字段
+  name: z.string().min(1, "请输入项目名称").max(200, "项目名称不能超过200个字符").optional(),
   leaderId: z.string().min(1, "请选择负责人").optional(),
   description: z.string().optional(),
   code: z.string().optional(),
@@ -70,6 +83,11 @@ const updateProjectPhaseSchema = z.object({
   endDate: z.string().optional().nullable(),
 });
 
+const archiveProjectSchema = z.object({
+  projectId: z.string().min(1),
+  confirmationName: z.string().min(1, "请输入项目名称确认"),
+});
+
 export type ProjectListFilter = {
   categoryId?: string;
   status?: ProjectStatus;
@@ -77,7 +95,6 @@ export type ProjectListFilter = {
   createdTo?: string;
   page?: number;
   pageSize?: number;
-  // 扩展筛选条件
   leaderId?: string;
   phase?: string;
   subPhase?: string;
@@ -122,9 +139,16 @@ export async function getProjectCategories() {
 
 export async function getProjectRoles() {
   return prisma.projectRole.findMany({
+    where: { enabled: true },
     orderBy: { sort: "asc" },
-    select: { id: true, name: true },
+    select: { id: true, name: true, code: true },
   });
+}
+
+export async function getProjectRolesForProject(projectId: string) {
+  const user = await requireSessionUser();
+  await assertCanViewProject(user, projectId);
+  return getProjectRolesForProjectId(projectId);
 }
 
 export async function createProject(
@@ -143,18 +167,14 @@ export async function createProject(
       where: { id: parsed.data.categoryId },
     });
 
-    // 应用类别业务规则检查
     const requiresApproval = await CategoryBusinessRuleEngine.project.requiresApproval(parsed.data.categoryId);
     if (requiresApproval) {
       console.log(`项目类别 ${category.name} 需要审批`);
-      // 在实际应用中，这里可能会触发审批流程
     }
 
-    // 检查预算控制设置
     const hasBudgetControl = await CategoryBusinessRuleEngine.project.hasBudgetControl(parsed.data.categoryId);
     if (hasBudgetControl) {
       console.log(`项目类别 ${category.name} 启用了预算控制`);
-      // 在实际应用中，这里可能会进行预算验证
     }
 
     if (parsed.data.customerId && category.templateKey === "BUSINESS") {
@@ -180,6 +200,70 @@ export async function createProject(
 
     revalidatePath("/projects");
     return { success: true, message: "项目创建成功" };
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) };
+  }
+}
+
+export async function quickCreateProject(
+  input: z.infer<typeof quickCreateProjectSchema>,
+): Promise<ActionResult> {
+  try {
+    const user = await requireSessionUser();
+    await assertCanCreateProject(user);
+
+    const parsed = quickCreateProjectSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues[0]?.message ?? "输入无效");
+    }
+
+    const name = parsed.data.name.trim();
+    const description = parsed.data.description?.trim() || null;
+    const category = await prisma.projectCategory.findUnique({
+      where: { id: parsed.data.categoryId },
+      select: { id: true, templateKey: true },
+    });
+    if (!category) {
+      throw new ValidationError("项目类型不存在");
+    }
+
+    const duplicate = await prisma.project.findFirst({
+      where: { name },
+      select: { id: true },
+    });
+    if (duplicate) {
+      throw new ValidationError("已存在同名项目");
+    }
+
+    if (parsed.data.customerId && category.templateKey === "BUSINESS") {
+      await assertCustomerVisibleToUser(user, parsed.data.customerId);
+    }
+
+    const code = await nextProjectCode();
+    const project = await prisma.project.create({
+      data: {
+        name,
+        description,
+        code,
+        categoryId: category.id,
+        leaderId: parsed.data.leaderId ?? user.id,
+        customerId:
+          category.templateKey === "BUSINESS" ? parsed.data.customerId ?? null : null,
+        status: ProjectStatus.ACTIVE,
+      },
+      select: { id: true, name: true, code: true, status: true },
+    });
+
+    await writeAuditLog({
+      userId: user.id,
+      resource: "Project",
+      action: "quick_create",
+      recordId: project.id,
+      after: project,
+    });
+
+    revalidatePath("/projects");
+    return { success: true, message: "项目已创建，可进入详情继续完善信息" };
   } catch (error) {
     return { success: false, message: getErrorMessage(error) };
   }
@@ -223,12 +307,10 @@ export async function updateProject(
 
     const categoryChanged = parsed.data.categoryId && parsed.data.categoryId !== existing.categoryId;
 
-    // 如果类别发生变更，应用新的业务规则
     if (categoryChanged) {
       const requiresApproval = await CategoryBusinessRuleEngine.project.requiresApproval(parsed.data.categoryId!);
       if (requiresApproval) {
         console.log(`项目类别变更为 ${parsed.data.categoryId}，需要审批`);
-        // 在实际应用中，这里可能会触发类别变更审批流程
       }
     }
 
@@ -273,6 +355,60 @@ export async function updateProject(
     revalidatePath("/projects");
     revalidatePath(`/projects/${parsed.data.id}`);
     return { success: true, message: "项目更新成功" };
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) };
+  }
+}
+
+export async function archiveProject(
+  input: z.infer<typeof archiveProjectSchema>,
+): Promise<ActionResult> {
+  try {
+    const user = await requireSessionUser();
+    if (user.systemRole !== SystemRole.SUPER_ADMIN) {
+      throw new ForbiddenError("只有超级管理员可以删除项目");
+    }
+
+    const parsed = archiveProjectSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues[0]?.message ?? "输入无效");
+    }
+
+    const project = await prisma.project.findUnique({
+      where: { id: parsed.data.projectId },
+      select: { id: true, name: true, status: true },
+    });
+    if (!project) {
+      throw new NotFoundError("项目不存在");
+    }
+
+    if (parsed.data.confirmationName.trim() !== project.name) {
+      throw new ValidationError("输入的项目名称不匹配");
+    }
+
+    if (project.status === ProjectStatus.ARCHIVED) {
+      return { success: true, message: "项目已归档" };
+    }
+
+    const archived = await prisma.project.update({
+      where: { id: project.id },
+      data: { status: ProjectStatus.ARCHIVED },
+    });
+
+    await writeAuditLog({
+      userId: user.id,
+      resource: "Project",
+      action: "archive",
+      recordId: archived.id,
+      before: { status: project.status },
+      after: { status: archived.status },
+    });
+
+    revalidatePath("/projects");
+    revalidatePath(`/projects/${project.id}`);
+    revalidatePath("/reports/new");
+    revalidatePath("/team");
+    return { success: true, message: "项目已删除，历史数据已保留" };
   } catch (error) {
     return { success: false, message: getErrorMessage(error) };
   }
@@ -351,6 +487,11 @@ export async function addProjectMember(
       throw new ValidationError("该成员已在项目中");
     }
 
+    await assertProjectRoleAllowedForProject(
+      parsed.data.projectId,
+      parsed.data.projectRoleId,
+    );
+
     await prisma.projectMember.create({
       data: {
         projectId: parsed.data.projectId,
@@ -361,6 +502,40 @@ export async function addProjectMember(
 
     revalidatePath(`/projects/${parsed.data.projectId}`);
     return { success: true, message: "成员添加成功" };
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) };
+  }
+}
+
+export async function updateProjectMemberRole(
+  input: z.infer<typeof memberSchema>,
+): Promise<ActionResult> {
+  try {
+    const user = await requireSessionUser();
+    await assertCanManageProjectMembers(user, input.projectId);
+
+    const parsed = memberSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues[0]?.message ?? "输入无效");
+    }
+
+    await assertProjectRoleAllowedForProject(
+      parsed.data.projectId,
+      parsed.data.projectRoleId,
+    );
+
+    await prisma.projectMember.update({
+      where: {
+        projectId_userId: {
+          projectId: parsed.data.projectId,
+          userId: parsed.data.userId,
+        },
+      },
+      data: { projectRoleId: parsed.data.projectRoleId },
+    });
+
+    revalidatePath(`/projects/${parsed.data.projectId}`);
+    return { success: true, message: "成员角色已更新" };
   } catch (error) {
     return { success: false, message: getErrorMessage(error) };
   }
@@ -399,26 +574,15 @@ export async function removeProjectMember(
 export async function getProjects(filter?: ProjectListFilter): Promise<ProjectListResult> {
   const user = await requireSessionUser();
   const projectIds = await getAccessibleProjectIds(user);
-  const projectManagementScope = buildProjectManagementScope(loadProjectManagementSource());
 
   if (projectIds.length === 0) {
     return { projects: [], total: 0, page: filter?.page ?? 1, pageSize: filter?.pageSize ?? 20 };
   }
 
-  const where: {
-    id: { in: string[] };
-    name?: { in: string[] };
-    categoryId?: string;
-    status?: ProjectStatus;
-    createdAt?: { gte?: Date; lte?: Date };
-    leaderId?: string;
-    startDate?: { gte?: Date; lte?: Date };
-    endDate?: { gte?: Date; lte?: Date };
-  } = { id: { in: projectIds } };
-
-  if (projectManagementScope.projectNameIn.length > 0) {
-    where.name = { in: projectManagementScope.projectNameIn };
-  }
+  const where: Prisma.ProjectWhereInput = {
+    id: { in: projectIds },
+    status: { not: ProjectStatus.ARCHIVED },
+  };
 
   if (filter?.categoryId) {
     where.categoryId = filter.categoryId;
@@ -439,7 +603,6 @@ export async function getProjects(filter?: ProjectListFilter): Promise<ProjectLi
     }
   }
 
-  // 处理开始日期筛选
   if (filter?.startDateFrom || filter?.startDateTo) {
     where.startDate = {};
     if (filter.startDateFrom) {
@@ -450,7 +613,6 @@ export async function getProjects(filter?: ProjectListFilter): Promise<ProjectLi
     }
   }
 
-  // 处理结束日期筛选
   if (filter?.endDateFrom || filter?.endDateTo) {
     where.endDate = {};
     if (filter.endDateFrom) {
@@ -464,12 +626,10 @@ export async function getProjects(filter?: ProjectListFilter): Promise<ProjectLi
   const page = filter?.page ?? 1;
   const pageSize = filter?.pageSize ?? 20;
 
-  // 如果需要按阶段筛选，我们还需要检查阶段信息
   let projects: ProjectListItem[] = [];
   let total = 0;
 
   if (filter?.phase || filter?.subPhase) {
-    // 在这种情况下，我们需要连接阶段信息
     const phaseWhere: Prisma.ProjectPhaseWhereInput = { projectId: { in: projectIds } };
     if (filter.phase) {
       phaseWhere.phaseName = { contains: filter.phase };
@@ -522,7 +682,6 @@ export async function getProjects(filter?: ProjectListFilter): Promise<ProjectLi
     ]);
   }
 
-  // 映射结果以包含描述字段
   const mappedProjects = projects.map(project => ({
     id: project.id,
     name: project.name,
@@ -638,14 +797,6 @@ export async function getProjectDetail(projectId: string): Promise<ProjectDetail
   });
 
   if (!project) {
-    throw new NotFoundError("项目不存在");
-  }
-
-  const projectManagementScope = buildProjectManagementScope(loadProjectManagementSource());
-  if (
-    projectManagementScope.projectNameIn.length > 0 &&
-    !projectManagementScope.projectNameIn.includes(project.name)
-  ) {
     throw new NotFoundError("项目不存在");
   }
 

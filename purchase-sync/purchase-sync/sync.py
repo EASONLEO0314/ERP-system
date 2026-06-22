@@ -10,7 +10,13 @@ from lark_oapi.api.contact.v3 import GetUserRequest
 if sys.stdout.encoding != 'utf-8':
     sys.stdout = codecs.getwriter('utf-8')(sys.stdout.buffer, 'strict')
 
-from config import FEISHU_APP_ID, FEISHU_APP_SECRET, PURCHASE_APPROVAL_CODE
+from config import (
+    FEISHU_APP_ID,
+    FEISHU_APP_SECRET,
+    PURCHASE_APPROVAL_CODE,
+    OVERTIME_APPROVAL_CODE,
+    has_feishu_credentials,
+)
 from mapping import MAPPING
 from database import init_db, upsert_approval
 
@@ -429,7 +435,85 @@ def _handle_seal(client, inst):
 
 # ─── 通用同步引擎 ────────────────────────────────────────
 
+def sync_overtime():
+    if not OVERTIME_APPROVAL_CODE:
+        print("[SYNC overtime] OVERTIME_APPROVAL_CODE not configured")
+        return 0
+    return _sync_type("overtime", OVERTIME_APPROVAL_CODE, _handle_overtime)
+
+
+def _to_float(value):
+    if value is None or value == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _handle_overtime(client, inst):
+    detail = {
+        "date_start": None,
+        "date_end": None,
+        "hours": None,
+        "unit": "小时",
+        "reason": None,
+        "convert_to_comp_time": True,
+    }
+    if inst.form:
+        try:
+            fields = json.loads(inst.form) if isinstance(inst.form, str) else inst.form
+        except (json.JSONDecodeError, TypeError):
+            fields = []
+        for field in fields:
+            if not isinstance(field, dict):
+                continue
+            name = str(field.get("name", ""))
+            value = field.get("value", "")
+            ftype = str(field.get("type", ""))
+
+            if isinstance(value, dict):
+                if not detail["date_start"] and value.get("start"):
+                    detail["date_start"] = value.get("start")
+                if not detail["date_end"] and value.get("end"):
+                    detail["date_end"] = value.get("end")
+                if detail["hours"] is None:
+                    detail["hours"] = _to_float(value.get("interval"))
+                if value.get("unit"):
+                    detail["unit"] = value.get("unit")
+                continue
+
+            if "DateInterval" in name or "dateInterval" in ftype:
+                continue
+            if "开始" in name or "start" in name.lower():
+                detail["date_start"] = value
+            elif "结束" in name or "end" in name.lower():
+                detail["date_end"] = value
+            elif "时长" in name or "小时" in name or "hours" in name.lower() or "interval" in name.lower():
+                parsed = _to_float(value)
+                if parsed is not None:
+                    detail["hours"] = parsed
+            elif "原因" in name or "事由" in name or "reason" in name.lower():
+                detail["reason"] = str(value) if value else None
+            elif "调休" in name or "comp" in name.lower():
+                text = str(value).lower()
+                detail["convert_to_comp_time"] = text not in ("false", "否", "不转", "0")
+
+    summary = detail.get("reason") or "加班审批"
+    if detail.get("hours") is not None:
+        summary += f" | {detail['hours']}{detail.get('unit') or '小时'}"
+    return detail, summary
+
+
 def _sync_type(approval_type, approval_code, handler):
+    if not has_feishu_credentials():
+        print("[SYNC] FEISHU_APP_ID or FEISHU_APP_SECRET not configured")
+        return 0
+
+    if not approval_code:
+        print(f"[SYNC {approval_type}] approval_code not configured")
+        return 0
+
     init_db()
     client = get_client()
     now = datetime.now(timezone.utc)
@@ -526,6 +610,7 @@ def sync_all():
         "expense": sync_expense(),
         "payment": sync_payment(),
         "seal": sync_seal(),
+        "overtime": sync_overtime(),
     }
 
 

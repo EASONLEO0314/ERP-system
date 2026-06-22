@@ -308,10 +308,6 @@ async function createProjectWithPhases(params: {
 }
 
 async function seedDemoData() {
-  await prisma.aiChatMessage.deleteMany();
-  await prisma.aiChatSession.deleteMany();
-  await prisma.aiUsageLog.deleteMany();
-  await prisma.aiInsight.deleteMany();
   await prisma.auditLog.deleteMany();
   await prisma.projectMemberNote.deleteMany();
   await prisma.milestone.deleteMany();

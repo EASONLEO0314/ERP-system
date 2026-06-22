@@ -6,9 +6,8 @@ import { getSessionUser } from "@/lib/auth";
 import {
   getProjectDetail,
   getProjectReports,
-  getProjectRoles,
+  getProjectRolesForProject,
 } from "@/lib/actions/projects";
-import { getCachedProjectBrief } from "@/lib/actions/ai";
 import { getCustomersForSelect } from "@/lib/actions/customers";
 import { getLeaders, getMembersForProject } from "@/lib/actions/users";
 import { computeProjectHealth } from "@/lib/insights/project-health";
@@ -37,22 +36,17 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
     hasPermission(user, PermissionResource.PROJECT, PermissionLevel.MANAGE),
   ]);
 
- const [reports, members, leaders, projectRoles, health, cachedBrief, customers, planMembers, fillableProjectsForPlan] =
+ const [reports, members, leaders, projectRoles, health, customers, planMembers, fillableProjectsForPlan] =
    await Promise.all([
      canManage ? getProjectReports(id) : Promise.resolve([]),
      canManage ? getMembersForProject() : Promise.resolve([]),
      canManageAllProjects ? getLeaders() : Promise.resolve([]),
-     canManage ? getProjectRoles() : Promise.resolve([]),
+     canManage ? getProjectRolesForProject(id) : Promise.resolve([]),
      computeProjectHealth(id),
-     getCachedProjectBrief(id),
      canManage ? getCustomersForSelect() : Promise.resolve([]),
      canManage ? getProjectMembersForPlan(id) : Promise.resolve([]),
      canManage ? getLeaderActiveProjectsForPlan() : Promise.resolve([]),
    ]);
-
-  const brief = cachedBrief
-    ? { title: "项目简报", content: cachedBrief }
-    : null;
 
   const planMembersMapped = planMembers.map((m) => ({
     userId: m.id,
@@ -76,7 +70,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         leaders={leaders}
         projectRoles={projectRoles}
         health={health}
-        cachedBrief={brief}
         customers={customers}
         planMembers={planMembersMapped}
         fillableProjectsForPlan={fillableProjectsForPlan}

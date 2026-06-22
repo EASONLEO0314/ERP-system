@@ -31,6 +31,7 @@ const APPROVAL_TYPES: Record<string, string> = {
   purchase: "采购申请",
   home_office: "居家办公",
   leave: "请假申请",
+  overtime: "加班审批",
   invoice: "开票申请",
   expense: "费用报销",
   payment: "付款申请",
@@ -61,6 +62,16 @@ type LeaveDetail = {
   date_interval?: string;
   unit?: string;
   reason?: string;
+};
+
+type OvertimeDetail = {
+  date_start?: string;
+  date_end?: string;
+  hours?: number | string;
+  interval?: number | string;
+  unit?: string;
+  reason?: string;
+  convert_to_comp_time?: boolean;
 };
 
 type InvoiceDetail = {
@@ -123,11 +134,19 @@ type Approval = {
   type: string;
   instance_id: string;
   serial_number: string;
+  applicant_id?: string;
   applicant_name: string;
   status: string;
-  detail: PurchaseDetail | HomeOfficeDetail | LeaveDetail | InvoiceDetail | ExpenseDetail | PaymentDetail | SealDetail;
+  detail: PurchaseDetail | HomeOfficeDetail | LeaveDetail | OvertimeDetail | InvoiceDetail | ExpenseDetail | PaymentDetail | SealDetail;
   current_approver: string;
   created_at: number;
+  businessProcess?: {
+    processStatus: "PENDING" | "PROCESSED" | "FAILED" | "REVOKED" | "IGNORED";
+    processError: string | null;
+    linkedLeaveRecordId: string | null;
+    linkedReportItemId: string | null;
+    linkedBalanceLedgerId: string | null;
+  } | null;
 };
 
 const STATUS_MAP: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
@@ -155,6 +174,14 @@ function parseApprovers(json: string) {
     return json || "-";
   }
 }
+
+const PROCESS_STATUS_LABELS: Record<string, string> = {
+  PENDING: "未处理",
+  PROCESSED: "已处理",
+  FAILED: "处理失败",
+  REVOKED: "已撤回",
+  IGNORED: "已忽略",
+};
 
 type FilterStatus = "" | "PENDING" | "APPROVED" | "REJECTED" | "CANCELED";
 
@@ -210,6 +237,17 @@ export default function ApprovalsPage() {
       else next.add(id);
       return next;
     });
+  }
+
+  async function retryBusinessProcess(approval: Approval) {
+    const res = await fetch("/api/approvals/process", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(approval),
+    });
+    if (res.ok) {
+      fetchApprovals(approvalType, page);
+    }
   }
 
   const filtered = useMemo(() => {
@@ -381,6 +419,7 @@ export default function ApprovalsPage() {
                   const detail = a.detail || {};
                   const isPurchase = a.type === "purchase";
                   const isLeave = a.type === "leave";
+                  const isOvertime = a.type === "overtime";
                   const isInvoice = a.type === "invoice";
                   const isExpense = a.type === "expense";
                   const isPayment = a.type === "payment";
@@ -388,6 +427,7 @@ export default function ApprovalsPage() {
                   const purchaseDetail = detail as PurchaseDetail;
                   const homeDetail = detail as HomeOfficeDetail;
                   const leaveDetail = detail as LeaveDetail;
+                  const overtimeDetail = detail as OvertimeDetail;
                   const invoiceDetail = detail as InvoiceDetail;
                   const expenseDetail = detail as ExpenseDetail;
                   const paymentDetail = detail as PaymentDetail;
@@ -406,6 +446,7 @@ export default function ApprovalsPage() {
                   const leaveDateRange = leaveDetail.date_start && leaveDetail.date_end
                     ? `${fmtDate(leaveDetail.date_start)} ~ ${fmtDate(leaveDetail.date_end)}`
                     : fmtDate(leaveDetail.date_start) || "-";
+                  const overtimeHours = overtimeDetail.hours ?? overtimeDetail.interval ?? "-";
 
                   // invoice 字段
                   const invoiceItems = invoiceDetail.items || [];
@@ -452,7 +493,7 @@ export default function ApprovalsPage() {
                         </TableCell>
                         <TableCell className="font-mono text-xs">{a.serial_number || a.instance_id}</TableCell>
                         <TableCell className="max-w-48 truncate font-medium">
-                          {isPurchase ? purchaseReason : isLeave ? leaveType : isInvoice ? invoiceProject : isExpense ? expenseReason : isPayment ? paymentReason : isSeal ? sealReason : homeReason}
+                          {isPurchase ? purchaseReason : isLeave ? leaveType : isOvertime ? overtimeDetail.reason || "加班审批" : isInvoice ? invoiceProject : isExpense ? expenseReason : isPayment ? paymentReason : isSeal ? sealReason : homeReason}
                         </TableCell>
                         <TableCell>{a.applicant_name}</TableCell>
                         {isPurchase && (
@@ -470,11 +511,14 @@ export default function ApprovalsPage() {
                         {isSeal && (
                           <TableCell className="text-xs">{sealType}</TableCell>
                         )}
-                        {!isPurchase && !isLeave && !isPayment && !isSeal && (
+                        {!isPurchase && !isLeave && !isOvertime && !isPayment && !isSeal && (
                           <TableCell className="text-xs">{fmtDate(homeDetail.date_start)}</TableCell>
                         )}
                         {isLeave && (
                           <TableCell className="text-xs">{leaveDateRange}</TableCell>
+                        )}
+                        {isOvertime && (
+                          <TableCell className="text-xs">{overtimeHours}{overtimeDetail.unit || "h"}</TableCell>
                         )}
                         {isInvoice && (
                           <TableCell className="text-xs">{invoiceDetail.invoice_type || "-"}</TableCell>
@@ -615,6 +659,37 @@ export default function ApprovalsPage() {
                                       <span className="text-muted-foreground">时长：</span>
                                       {leaveDetail.date_interval}{leaveDetail.unit || ""}
                                     </p>
+                                  )}
+                                </div>
+                              )}
+
+                              {(isLeave || isOvertime) && (
+                                <div className="rounded-md border bg-background p-3 text-xs">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="font-medium">业务联动状态</span>
+                                    <Badge variant={a.businessProcess?.processStatus === "FAILED" ? "destructive" : "secondary"}>
+                                      {a.businessProcess ? PROCESS_STATUS_LABELS[a.businessProcess.processStatus] : "未登记"}
+                                    </Badge>
+                                    {a.businessProcess?.linkedLeaveRecordId && <span>已生成假勤记录</span>}
+                                    {a.businessProcess?.linkedReportItemId && <span>已生成日报锁定明细</span>}
+                                    {a.businessProcess?.linkedBalanceLedgerId && <span>已生成调休流水</span>}
+                                    {(!a.businessProcess || a.businessProcess.processStatus === "FAILED") && (
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-7"
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          retryBusinessProcess(a);
+                                        }}
+                                      >
+                                        重试
+                                      </Button>
+                                    )}
+                                  </div>
+                                  {a.businessProcess?.processError && (
+                                    <p className="mt-2 text-destructive">{a.businessProcess.processError}</p>
                                   )}
                                 </div>
                               )}

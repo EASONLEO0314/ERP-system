@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { PermissionLevel, PermissionResource, ProjectStatus, SystemRole } from "@prisma/client";
 import { AppHeader } from "@/components/app-header";
 import { BulkProjectImportDialog } from "@/components/projects/bulk-project-import-dialog";
+import { QuickCreateProjectDialog } from "@/components/projects/quick-create-project-dialog";
 
 const ProjectList = dynamic(
   () => import("@/components/projects/project-manager").then(mod => ({ default: mod.ProjectList })),
@@ -85,7 +86,12 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
     <>
       <AppHeader title="项目管理" description="查看与管理您有权限的项目" />
       {canCreateProjects && (
-        <div className="px-6 pt-4 flex justify-end">
+        <div className="px-6 pt-4 flex justify-end gap-2">
+          <QuickCreateProjectDialog
+            categories={categories}
+            leaders={leaders}
+            customers={customers}
+          />
           <BulkProjectImportDialog />
         </div>
       )}

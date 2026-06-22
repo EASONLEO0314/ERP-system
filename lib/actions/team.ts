@@ -13,6 +13,7 @@ import {
   getDirectReportIds,
 } from "@/lib/permissions";
 import { getPermissionScope, hasPermission } from "@/lib/permission-service";
+import { getDefaultProjectRoleForProject } from "@/lib/project-roles";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/actions/users";
 
@@ -41,13 +42,8 @@ export type DirectReportRow = {
   weekHours: number;
 };
 
-async function getDefaultProjectRoleId() {
-  const role = await prisma.projectRole.findFirst({
-    where: { name: "FDE" },
-    select: { id: true },
-  });
-  if (!role) throw new ValidationError("缺少默认项目角色");
-  return role.id;
+async function getDefaultProjectRoleIdForProject(projectId: string) {
+  return (await getDefaultProjectRoleForProject(projectId)).id;
 }
 
 export async function getDirectReports(): Promise<DirectReportRow[]> {
@@ -218,7 +214,7 @@ export async function assignReportToProject(
       data: {
         projectId: parsed.data.projectId,
         userId: parsed.data.userId,
-        projectRoleId: await getDefaultProjectRoleId(),
+        projectRoleId: await getDefaultProjectRoleIdForProject(parsed.data.projectId),
       },
     });
 

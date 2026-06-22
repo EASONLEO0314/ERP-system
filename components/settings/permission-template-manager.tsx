@@ -75,7 +75,6 @@ const RESOURCE_ACTIONS: Partial<Record<PermissionResource, Array<{ key: string; 
     { key: "member", label: "成员管理" },
   ],
   EXPORT: [{ key: "reports", label: "日报导出" }],
-  AI: [{ key: "use", label: "使用 AI" }],
 };
 
 function emptyRule(resource: PermissionResource): Rule {

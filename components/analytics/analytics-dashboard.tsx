@@ -22,7 +22,6 @@ import {
 } from "recharts";
 import type { TeamWorkloadRow } from "@/lib/insights/team-workload";
 import type { TeamAnalyticsSummary } from "@/lib/reports-aggregation";
-import { AiAssistantSheet } from "@/components/insights/ai-assistant-sheet";
 import { TeamWorkloadPanel } from "@/components/insights/team-workload-panel";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
@@ -256,7 +255,6 @@ export function AnalyticsDashboard({
             导出
           </Button>
         </a>
-        <AiAssistantSheet startDate={startDate} endDate={endDate} />
       </div>
     </div>
   );

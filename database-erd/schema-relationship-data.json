@@ -1,0 +1,4247 @@
+{
+  "models": [
+    {
+      "name": "User",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "username",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "passwordHash",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "departmentId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "systemRole",
+          "type": "SystemRole",
+          "attributes": "@default(MEMBER)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "jobLevelId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "status",
+          "type": "UserStatus",
+          "attributes": "@default(ACTIVE)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "workScheduleType",
+          "type": "WorkScheduleType",
+          "attributes": "@default(FIXED)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "standardDailyHours",
+          "type": "Float",
+          "attributes": "@default(8)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userCategoryId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "joinedCompanyAt",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "previousWorkYears",
+          "type": "Float?",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "currentTotalWorkYears",
+          "type": "Float?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "annualLeaveQuota",
+          "type": "Int?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "annualLeaveBalance",
+          "type": "Float?",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "employeeType",
+          "type": "EmployeeType",
+          "attributes": "@default(FULL_TIME)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "compTimeBalance",
+          "type": "Float?",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "aiChatSessions",
+          "type": "AiChatSession[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "aiUsageLogs",
+          "type": "AiUsageLog[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "AuditLog",
+          "type": "AuditLog[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "Customer",
+          "type": "Customer[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "filledReports",
+          "type": "DailyReport[]",
+          "attributes": "@relation(\"ReportFiller\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "reports",
+          "type": "DailyReport[]",
+          "attributes": "@relation(\"ReportOwner\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "ledDepartments",
+          "type": "Department[]",
+          "attributes": "@relation(\"DeptLeader\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "LeaveBalance",
+          "type": "LeaveBalance[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "LeaveGrantRecord",
+          "type": "LeaveGrantRecord[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "LeaveUsageRecord",
+          "type": "LeaveUsageRecord[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "MonthlySummary",
+          "type": "MonthlySummary[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "PermissionTemplateMember",
+          "type": "PermissionTemplateMember[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "ledProjects",
+          "type": "Project[]",
+          "attributes": "@relation(\"ProjectLeader\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "memberships",
+          "type": "ProjectMember[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectNotes",
+          "type": "ProjectMemberNote[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "EmployeePayRule",
+          "type": "EmployeePayRule[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "SalaryRuleConfig",
+          "type": "SalaryRuleConfig[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "SickLeaveRuleTemplate",
+          "type": "SickLeaveRuleTemplate[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "salaryRecordSnapshots",
+          "type": "SalaryRecordSnapshot[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "UserCategory",
+          "type": "UserCategory?",
+          "attributes": "@relation(fields: [userCategoryId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "jobLevel",
+          "type": "JobLevel?",
+          "attributes": "@relation(fields: [jobLevelId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "department",
+          "type": "Department?",
+          "attributes": "@relation(fields: [departmentId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "reviewedWeeklyHours",
+          "type": "WeeklyHoursReview[]",
+          "attributes": "@relation(\"WeeklyHoursReview_reviewerIdToUser\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "weeklyHoursReviews",
+          "type": "WeeklyHoursReview[]",
+          "attributes": "@relation(\"WeeklyHoursReview_userIdToUser\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "WeeklyPlan",
+          "type": "WeeklyPlan[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "WeeklyPlanMemberOverride",
+          "type": "WeeklyPlanMemberOverride[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "Department",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "parentId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "leaderId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "leader",
+          "type": "User?",
+          "attributes": "@relation(\"DeptLeader\", fields: [leaderId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "parent",
+          "type": "Department?",
+          "attributes": "@relation(\"DeptTree\", fields: [parentId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "children",
+          "type": "Department[]",
+          "attributes": "@relation(\"DeptTree\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "users",
+          "type": "User[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "JobLevel",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "code",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sort",
+          "type": "Int",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "users",
+          "type": "User[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "WorkStatus",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "countHours",
+          "type": "Boolean",
+          "attributes": "@default(true)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sort",
+          "type": "Int",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "items",
+          "type": "DailyReportItem[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "DailyReport",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "reportDate",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "filledById",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "submittedAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "filledBy",
+          "type": "User?",
+          "attributes": "@relation(\"ReportFiller\", fields: [filledById], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "attributes": "@relation(\"ReportOwner\", fields: [userId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "items",
+          "type": "DailyReportItem[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "DailyReportItem",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "reportId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "workStatusId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "hours",
+          "type": "Float",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "content",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "source",
+          "type": "DailyReportItemSource",
+          "attributes": "@default(MANUAL)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "locked",
+          "type": "Boolean",
+          "attributes": "@default(false)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "lockedReason",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sourceRef",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "workStatus",
+          "type": "WorkStatus",
+          "attributes": "@relation(fields: [workStatusId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "project",
+          "type": "Project",
+          "attributes": "@relation(fields: [projectId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "report",
+          "type": "DailyReport",
+          "attributes": "@relation(fields: [reportId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "Project",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "description",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "leaderId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "categoryId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "customerId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "code",
+          "type": "String?",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "status",
+          "type": "ProjectStatus",
+          "attributes": "@default(ACTIVE)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "budgetHours",
+          "type": "Float?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "startDate",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "endDate",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "aiContext",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "riskNotes",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "reportItems",
+          "type": "DailyReportItem[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "Customer",
+          "type": "Customer?",
+          "attributes": "@relation(fields: [customerId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "category",
+          "type": "ProjectCategory",
+          "attributes": "@relation(fields: [categoryId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "leader",
+          "type": "User",
+          "attributes": "@relation(\"ProjectLeader\", fields: [leaderId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "members",
+          "type": "ProjectMember[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "memberNotes",
+          "type": "ProjectMemberNote[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "phases",
+          "type": "ProjectPhase[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "SalaryRuleConfig",
+          "type": "SalaryRuleConfig[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "WeeklyPlan",
+          "type": "WeeklyPlan[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "ProjectCategory",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "templateKey",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projects",
+          "type": "Project[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "ProjectCategoryBusinessRule",
+          "type": "ProjectCategoryBusinessRule?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "PhaseTemplate",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "templateKey",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "phaseCode",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "phaseName",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sort",
+          "type": "Int",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "ProjectPhase",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "phaseCode",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "phaseName",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "startDate",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "endDate",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "status",
+          "type": "PhaseStatus",
+          "attributes": "@default(NOT_STARTED)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "Milestone",
+          "type": "Milestone[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "project",
+          "type": "Project",
+          "attributes": "@relation(fields: [projectId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "ProjectMember",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectRoleId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectRole",
+          "type": "ProjectRole",
+          "attributes": "@relation(fields: [projectRoleId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "project",
+          "type": "Project",
+          "attributes": "@relation(fields: [projectId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "ProjectRole",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "sort",
+          "type": "Int",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "members",
+          "type": "ProjectMember[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "ProjectMemberNote",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "content",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "project",
+          "type": "Project",
+          "attributes": "@relation(fields: [projectId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "AiInsight",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "scope",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "scopeKey",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "content",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "generatedAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "expiresAt",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "AiUsageLog",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "date",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "count",
+          "type": "Int",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "AiChatSession",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "title",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "messages",
+          "type": "AiChatMessage[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "AiChatMessage",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sessionId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "role",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "content",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "session",
+          "type": "AiChatSession",
+          "attributes": "@relation(fields: [sessionId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "AnnualLeaveRuleConfig",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "@default(\"Annual leave rule\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "yearsOfServiceMin",
+          "type": "Float",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "yearsOfServiceMax",
+          "type": "Float?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "annualLeaveDays",
+          "type": "Int",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "effectiveFrom",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "effectiveTo",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "enabled",
+          "type": "Boolean",
+          "attributes": "@default(true)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "remark",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "SickLeaveRuleTemplate",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "enabled",
+          "type": "Boolean",
+          "attributes": "@default(true)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "effectiveFrom",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "effectiveTo",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "remark",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdById",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdBy",
+          "type": "User?",
+          "attributes": "@relation(fields: [createdById], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "segments",
+          "type": "SickLeaveRuleSegment[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "SickLeaveRuleSegment",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "templateId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "startDay",
+          "type": "Int",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "endDay",
+          "type": "Int?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "payPercentage",
+          "type": "Float",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sort",
+          "type": "Int",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "SickLeaveRuleTemplate",
+          "type": "SickLeaveRuleTemplate",
+          "attributes": "@relation(fields: [templateId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "AuditLog",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "resource",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "action",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "recordId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "before",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "after",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "Customer",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "industry",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "contactName",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "contactInfo",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "ownerId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User?",
+          "attributes": "@relation(fields: [ownerId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "Project",
+          "type": "Project[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "LeaveBalance",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "leaveType",
+          "type": "LeaveType",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "balanceHours",
+          "type": "Float",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "LeaveGrantRecord",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "leaveType",
+          "type": "LeaveType",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "hours",
+          "type": "Float",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "source",
+          "type": "LeaveRecordSource",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "approvalStatus",
+          "type": "LeaveApprovalStatus",
+          "attributes": "@default(APPROVED)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sourceRef",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "note",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "effectiveAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "LeaveUsageRecord",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "leaveType",
+          "type": "LeaveType",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "startTime",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "endTime",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "hours",
+          "type": "Float",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "source",
+          "type": "LeaveRecordSource",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "approvalStatus",
+          "type": "LeaveApprovalStatus",
+          "attributes": "@default(PENDING)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sourceRef",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "note",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "FeishuApprovalProcessRecord",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "approvalType",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sourceInstanceId",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "sourceSerialNumber",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "applicantId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "matchedUserId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "processStatus",
+          "type": "FeishuApprovalProcessStatus",
+          "attributes": "@default(PENDING)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "processError",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "processedAt",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "linkedLeaveRecordId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "linkedReportItemId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "linkedBalanceLedgerId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "rawDetailSnapshot",
+          "type": "Json?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "Milestone",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "phaseId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "type",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "dueDate",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "status",
+          "type": "MilestoneStatus",
+          "attributes": "@default(PENDING)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "ProjectPhase",
+          "type": "ProjectPhase",
+          "attributes": "@relation(fields: [phaseId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "MonthlySummary",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "month",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "totalHours",
+          "type": "Float",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "overtimeHours",
+          "type": "Float",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "workDays",
+          "type": "Int",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "status",
+          "type": "ReviewStatus",
+          "attributes": "@default(PENDING)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "leaderNote",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "employeeAckAt",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "leaderConfirmAt",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "PermissionRule",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "templateId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "resource",
+          "type": "PermissionResource",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "level",
+          "type": "PermissionLevel",
+          "attributes": "@default(NONE)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "scope",
+          "type": "PermissionScope",
+          "attributes": "@default(NONE)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "actions",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "PermissionTemplate",
+          "type": "PermissionTemplate",
+          "attributes": "@relation(fields: [templateId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "PermissionTemplate",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "key",
+          "type": "String?",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "description",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "isSystem",
+          "type": "Boolean",
+          "attributes": "@default(false)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sort",
+          "type": "Int",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "PermissionRule",
+          "type": "PermissionRule[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "PermissionTemplateMember",
+          "type": "PermissionTemplateMember[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "PermissionTemplateMember",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "templateId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "PermissionTemplate",
+          "type": "PermissionTemplate",
+          "attributes": "@relation(fields: [templateId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "ProjectCategoryBusinessRule",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "categoryId",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "requiredHoursPerDay",
+          "type": "Float?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "maxOvertimeHours",
+          "type": "Float?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "requiresApproval",
+          "type": "Boolean",
+          "attributes": "@default(false)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "approvalLevel",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "budgetControlEnabled",
+          "type": "Boolean",
+          "attributes": "@default(false)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "hourlyRate",
+          "type": "Float?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "workflowType",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "reportFrequency",
+          "type": "String",
+          "attributes": "@default(\"WEEKLY\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "allowTimeModification",
+          "type": "Boolean",
+          "attributes": "@default(true)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "ProjectCategory",
+          "type": "ProjectCategory",
+          "attributes": "@relation(fields: [categoryId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "SalaryRuleConfig",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "hourlyRatePercentage",
+          "type": "Float",
+          "attributes": "@default(100.0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "annualLeavePayPercentage",
+          "type": "Float",
+          "attributes": "@default(100.0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "compTimePayPercentage",
+          "type": "Float",
+          "attributes": "@default(100.0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "personalLeavePayPercentage",
+          "type": "Float",
+          "attributes": "@default(0.0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "standardDailyHours",
+          "type": "Float",
+          "attributes": "@default(8.0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "effectiveFrom",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "effectiveTo",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sickLeavePayPercentages",
+          "type": "Json",
+          "attributes": "@default(\"[]\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User?",
+          "attributes": "@relation(fields: [userId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "Project",
+          "type": "Project?",
+          "attributes": "@relation(fields: [projectId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "EmployeePayRule",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "employeeType",
+          "type": "EmployeeType",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "payMode",
+          "type": "EmployeePayMode",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "standardDailyHours",
+          "type": "Float",
+          "attributes": "@default(8.0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "standardWeeklyHours",
+          "type": "Float",
+          "attributes": "@default(40.0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "effectiveFrom",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "enabled",
+          "type": "Boolean",
+          "attributes": "@default(true)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "note",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "SalaryRecordSnapshot",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "period",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "totalHours",
+          "type": "Float",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "annualLeaveHours",
+          "type": "Float",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "compTimeHours",
+          "type": "Float",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "personalLeaveHours",
+          "type": "Float",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "overtimeHours",
+          "type": "Float",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "salaryDetails",
+          "type": "Json",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "ruleSnapshot",
+          "type": "Json",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "calculatedAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "calculatedBy",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "confirmedAt",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "confirmedBy",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "UserCategory",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "code",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "sort",
+          "type": "Int",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "UserCategoryBusinessRule",
+          "type": "UserCategoryBusinessRule?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "UserCategoryBusinessRule",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "categoryId",
+          "type": "String",
+          "attributes": "@unique",
+          "isId": false,
+          "isUnique": true,
+          "isRelation": false
+        },
+        {
+          "name": "salaryCalculationMethod",
+          "type": "String",
+          "attributes": "@default(\"FIXED_MONTHLY\")",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "baseSalary",
+          "type": "Float?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "overtimeRate",
+          "type": "Float",
+          "attributes": "@default(1.5)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "commissionRate",
+          "type": "Float?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "defaultPermissions",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "maxProjectAccessCount",
+          "type": "Int?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "maxConcurrentProjects",
+          "type": "Int?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "workScheduleType",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "standardDailyHours",
+          "type": "Float?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "allowedFeatures",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "restrictedFeatures",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "UserCategory",
+          "type": "UserCategory",
+          "attributes": "@relation(fields: [categoryId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "WeeklyHoursReview",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "reviewerId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "weekStart",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "totalHours",
+          "type": "Float",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "expectedHours",
+          "type": "Float",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "overtimeHours",
+          "type": "Float",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "status",
+          "type": "ReviewStatus",
+          "attributes": "@default(PENDING)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "leaderNote",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "employeeNote",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "confirmedAt",
+          "type": "DateTime?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "reviewer",
+          "type": "User",
+          "attributes": "@relation(\"WeeklyHoursReview_reviewerIdToUser\", fields: [reviewerId], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "attributes": "@relation(\"WeeklyHoursReview_userIdToUser\", fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "WeeklyPlan",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "weekStart",
+          "type": "DateTime",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "note",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdById",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "attributes": "@default(now())",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "attributes": "@updatedAt",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "User",
+          "type": "User",
+          "attributes": "@relation(fields: [createdById], references: [id])",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "Project",
+          "type": "Project",
+          "attributes": "@relation(fields: [projectId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "items",
+          "type": "WeeklyPlanItem[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "memberOverrides",
+          "type": "WeeklyPlanMemberOverride[]",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        }
+      ]
+    },
+    {
+      "name": "WeeklyPlanItem",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "weeklyPlanId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "sort",
+          "type": "Int",
+          "attributes": "@default(0)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "focusNote",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "WeeklyPlan",
+          "type": "WeeklyPlan",
+          "attributes": "@relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    },
+    {
+      "name": "WeeklyPlanMemberOverride",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "attributes": "@id @default(cuid())",
+          "isId": true,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "weeklyPlanId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "userId",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "projectIds",
+          "type": "String",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "note",
+          "type": "String?",
+          "attributes": "",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": false
+        },
+        {
+          "name": "user",
+          "type": "User",
+          "attributes": "@relation(fields: [userId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        },
+        {
+          "name": "WeeklyPlan",
+          "type": "WeeklyPlan",
+          "attributes": "@relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)",
+          "isId": false,
+          "isUnique": false,
+          "isRelation": true
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "User",
+      "to": "UserCategory",
+      "field": "UserCategory",
+      "fields": [
+        "userCategoryId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "User",
+      "to": "JobLevel",
+      "field": "jobLevel",
+      "fields": [
+        "jobLevelId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "User",
+      "to": "Department",
+      "field": "department",
+      "fields": [
+        "departmentId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "Department",
+      "to": "User",
+      "field": "leader",
+      "fields": [
+        "leaderId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "Department",
+      "to": "Department",
+      "field": "parent",
+      "fields": [
+        "parentId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "DailyReport",
+      "to": "User",
+      "field": "filledBy",
+      "fields": [
+        "filledById"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "DailyReport",
+      "to": "User",
+      "field": "user",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "DailyReportItem",
+      "to": "WorkStatus",
+      "field": "workStatus",
+      "fields": [
+        "workStatusId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "DailyReportItem",
+      "to": "Project",
+      "field": "project",
+      "fields": [
+        "projectId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "DailyReportItem",
+      "to": "DailyReport",
+      "field": "report",
+      "fields": [
+        "reportId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "Project",
+      "to": "Customer",
+      "field": "Customer",
+      "fields": [
+        "customerId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "Project",
+      "to": "ProjectCategory",
+      "field": "category",
+      "fields": [
+        "categoryId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "Project",
+      "to": "User",
+      "field": "leader",
+      "fields": [
+        "leaderId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "ProjectPhase",
+      "to": "Project",
+      "field": "project",
+      "fields": [
+        "projectId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "ProjectMember",
+      "to": "ProjectRole",
+      "field": "projectRole",
+      "fields": [
+        "projectRoleId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "ProjectMember",
+      "to": "User",
+      "field": "user",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "ProjectMember",
+      "to": "Project",
+      "field": "project",
+      "fields": [
+        "projectId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "ProjectMemberNote",
+      "to": "User",
+      "field": "user",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "ProjectMemberNote",
+      "to": "Project",
+      "field": "project",
+      "fields": [
+        "projectId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "AiUsageLog",
+      "to": "User",
+      "field": "user",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "AiChatSession",
+      "to": "User",
+      "field": "user",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "AiChatMessage",
+      "to": "AiChatSession",
+      "field": "session",
+      "fields": [
+        "sessionId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "SickLeaveRuleTemplate",
+      "to": "User",
+      "field": "createdBy",
+      "fields": [
+        "createdById"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "SickLeaveRuleSegment",
+      "to": "SickLeaveRuleTemplate",
+      "field": "SickLeaveRuleTemplate",
+      "fields": [
+        "templateId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "AuditLog",
+      "to": "User",
+      "field": "User",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "Customer",
+      "to": "User",
+      "field": "User",
+      "fields": [
+        "ownerId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "LeaveBalance",
+      "to": "User",
+      "field": "User",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "LeaveGrantRecord",
+      "to": "User",
+      "field": "User",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "LeaveUsageRecord",
+      "to": "User",
+      "field": "User",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "Milestone",
+      "to": "ProjectPhase",
+      "field": "ProjectPhase",
+      "fields": [
+        "phaseId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "MonthlySummary",
+      "to": "User",
+      "field": "user",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "PermissionRule",
+      "to": "PermissionTemplate",
+      "field": "PermissionTemplate",
+      "fields": [
+        "templateId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "PermissionTemplateMember",
+      "to": "User",
+      "field": "User",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "PermissionTemplateMember",
+      "to": "PermissionTemplate",
+      "field": "PermissionTemplate",
+      "fields": [
+        "templateId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "ProjectCategoryBusinessRule",
+      "to": "ProjectCategory",
+      "field": "ProjectCategory",
+      "fields": [
+        "categoryId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "SalaryRuleConfig",
+      "to": "User",
+      "field": "User",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "SalaryRuleConfig",
+      "to": "Project",
+      "field": "Project",
+      "fields": [
+        "projectId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "EmployeePayRule",
+      "to": "User",
+      "field": "User",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "SalaryRecordSnapshot",
+      "to": "User",
+      "field": "user",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "UserCategoryBusinessRule",
+      "to": "UserCategory",
+      "field": "UserCategory",
+      "fields": [
+        "categoryId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "WeeklyHoursReview",
+      "to": "User",
+      "field": "reviewer",
+      "fields": [
+        "reviewerId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "WeeklyHoursReview",
+      "to": "User",
+      "field": "user",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "WeeklyPlan",
+      "to": "User",
+      "field": "User",
+      "fields": [
+        "createdById"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": null
+    },
+    {
+      "from": "WeeklyPlan",
+      "to": "Project",
+      "field": "Project",
+      "fields": [
+        "projectId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "WeeklyPlanItem",
+      "to": "WeeklyPlan",
+      "field": "WeeklyPlan",
+      "fields": [
+        "weeklyPlanId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "WeeklyPlanMemberOverride",
+      "to": "User",
+      "field": "user",
+      "fields": [
+        "userId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    },
+    {
+      "from": "WeeklyPlanMemberOverride",
+      "to": "WeeklyPlan",
+      "field": "WeeklyPlan",
+      "fields": [
+        "weeklyPlanId"
+      ],
+      "references": [
+        "id"
+      ],
+      "onDelete": "Cascade"
+    }
+  ]
+}

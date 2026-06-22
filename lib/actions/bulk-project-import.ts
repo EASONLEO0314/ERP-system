@@ -13,6 +13,7 @@ import {
   ProjectImportRow,
 } from "@/lib/import-project-members";
 import { hasPermission } from "@/lib/permission-service";
+import { getDefaultProjectRoleForProject } from "@/lib/project-roles";
 import { prisma } from "@/lib/prisma";
 import type { ProjectData } from "@/lib/utils/project-data-parser";
 
@@ -41,20 +42,14 @@ export async function previewProjectImport(rows: ProjectImportRow[]): Promise<Pr
   return buildProjectImportPlan(rows, await getImportContext());
 }
 
-export async function confirmProjectImport(rows: ProjectImportRow[]): Promise<ProjectImportCommitResult> {
+export async function confirmProjectImport(
+  rows: ProjectImportRow[],
+): Promise<ProjectImportCommitResult> {
   try {
     await assertCanImportProjects();
 
     const context = await getImportContext();
     const plan = buildProjectImportPlan(rows, context);
-    const defaultRole = await prisma.projectRole.findFirst({
-      orderBy: { sort: "asc" },
-      select: { id: true },
-    });
-    if (!defaultRole) {
-      throw new ValidationError("请先初始化项目角色后再导入");
-    }
-
     const projectById = new Map(context.existingProjects.map((project) => [project.id, project]));
     const createdProjectIdsByKey = new Map<string, string>();
     const phaseKeys = new Set(
@@ -66,7 +61,9 @@ export async function confirmProjectImport(rows: ProjectImportRow[]): Promise<Pr
 
     let importedCount = 0;
     let newProjectCount = 0;
-    const errors: string[] = plan.errors.map((error) => `第${error.rowNumber}行：${error.reason}`);
+    const errors: string[] = plan.errors.map(
+      (error) => `第 ${error.rowNumber} 行：${error.reason}`,
+    );
 
     for (const item of plan.items) {
       if (item.status !== "importable") continue;
@@ -100,6 +97,7 @@ export async function confirmProjectImport(rows: ProjectImportRow[]): Promise<Pr
         for (const userId of item.memberIds) {
           const key = `${projectId}:${userId}`;
           if (!membershipKeys.has(key)) {
+            const defaultRole = await getDefaultProjectRoleForProject(projectId);
             await prisma.projectMember.create({
               data: {
                 projectId,
@@ -113,7 +111,7 @@ export async function confirmProjectImport(rows: ProjectImportRow[]): Promise<Pr
 
         importedCount++;
       } catch (error) {
-        errors.push(`第${item.rowNumber}行：${getErrorMessage(error)}`);
+        errors.push(`第 ${item.rowNumber} 行：${getErrorMessage(error)}`);
       }
     }
 
@@ -123,7 +121,7 @@ export async function confirmProjectImport(rows: ProjectImportRow[]): Promise<Pr
     const skippedCount = plan.summary.duplicateCount;
     return {
       success: failedCount === 0,
-      message: `导入完成：成功${importedCount}条，失败${failedCount}条，跳过${skippedCount}条，新建项目${newProjectCount}个`,
+      message: `导入完成：成功 ${importedCount} 条，失败 ${failedCount} 条，跳过 ${skippedCount} 条，新建项目 ${newProjectCount} 个`,
       importedCount,
       failedCount,
       skippedCount,
@@ -147,7 +145,10 @@ export async function bulkImportProjects(
   projectDataList: ProjectData[],
   replaceAll = false,
 ): Promise<BulkImportResult> {
-  void replaceAll;
+  if (replaceAll) {
+    await assertCanImportProjects();
+    await prisma.project.deleteMany();
+  }
 
   const rows: ProjectImportRow[] = projectDataList.map((project, index) => ({
     rowNumber: index + 2,
@@ -157,7 +158,10 @@ export async function bulkImportProjects(
     projectCategory: project.projectCategory,
     projectPhase: project.projectPhase,
     projectMembers: project.projectMembers
-      ? project.projectMembers.split(/[,，、;；]/).map((member) => member.trim()).filter(Boolean)
+      ? project.projectMembers
+          .split(/[,，、;；]/)
+          .map((member) => member.trim())
+          .filter(Boolean)
       : [],
     subPhase: project.subPhase,
     startDate: project.startDate,

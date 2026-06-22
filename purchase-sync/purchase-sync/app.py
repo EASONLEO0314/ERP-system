@@ -32,7 +32,7 @@ def startup():
 
 # ─────── API ───────
 
-TYPES = ["purchase", "home_office"]
+TYPES = ["purchase", "home_office", "leave", "overtime", "invoice", "expense", "payment", "seal"]
 
 
 @app.get("/api/approvals")

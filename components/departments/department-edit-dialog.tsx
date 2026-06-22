@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  Form,
   FormControl,
   FormField,
   FormItem,
@@ -29,6 +30,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { updateDepartment } from "@/lib/actions/departments";
+
+const NO_PARENT_VALUE = "__none__";
 
 const departmentFormSchema = z.object({
   name: z.string().min(1, "部门名称不能为空").max(100, "部门名称不能超过100个字符"),
@@ -138,7 +141,7 @@ export function DepartmentEditDialog({
       const result = await updateDepartment({
         id: department.id,
         name: data.name,
-        parentId: data.parentId || null,
+        parentId: data.parentId === NO_PARENT_VALUE ? null : data.parentId || null,
       });
 
       toast[result.success ? "success" : "error"](result.message);
@@ -176,60 +179,64 @@ export function DepartmentEditDialog({
         <DialogHeader>
           <DialogTitle>编辑部门信息</DialogTitle>
         </DialogHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>部门名称 *</FormLabel>
-                <FormControl>
-                  <Input placeholder="请输入部门名称" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="parentId"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>上级部门</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value || ""}
-                >
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>部门名称 *</FormLabel>
                   <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="选择上级部门（可选）" />
-                    </SelectTrigger>
+                    <Input placeholder="请输入部门名称" {...field} />
                   </FormControl>
-                  <SelectContent>
-                    <SelectItem value="">无上级部门</SelectItem>
-                    {renderTreeOptions(departmentTree, department?.id ?? null)}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <div className="flex justify-end space-x-2 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-            >
-              取消
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "保存中..." : "保存"}
-            </Button>
-          </div>
-        </form>
+            <FormField
+              control={form.control}
+              name="parentId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>上级部门</FormLabel>
+                  <Select
+                    onValueChange={(value) => {
+                      field.onChange(value === NO_PARENT_VALUE ? null : value);
+                    }}
+                    value={field.value || NO_PARENT_VALUE}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="选择上级部门（可选）" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value={NO_PARENT_VALUE}>无上级部门</SelectItem>
+                      {renderTreeOptions(departmentTree, department?.id ?? null)}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                disabled={isPending}
+              >
+                取消
+              </Button>
+              <Button type="submit" disabled={isPending}>
+                {isPending ? "保存中..." : "保存"}
+              </Button>
+            </div>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

@@ -11,6 +11,7 @@ import { getErrorMessage, NotFoundError, ValidationError } from "@/lib/errors";
 import { DEFAULT_PERMISSION_TEMPLATES } from "@/lib/permission-template-config";
 import { hasPermission } from "@/lib/permission-service";
 import { assertCanManageUsers, assertCanManageUser } from "@/lib/permissions";
+import { getDefaultProjectRoleForProject } from "@/lib/project-roles";
 import { prisma } from "@/lib/prisma";
 
 const createUserSchema = z.object({
@@ -58,15 +59,6 @@ export type ActionResult = {
   success: boolean;
   message: string;
 };
-
-async function getDefaultProjectRoleId() {
-  const role = await prisma.projectRole.findFirst({
-    where: { name: "FDE" },
-    select: { id: true },
-  });
-  if (!role) throw new ValidationError("缺少默认项目角色 FDE");
-  return role.id;
-}
 
 async function syncDefaultPermissionTemplateForUser(
   userId: string,
@@ -470,7 +462,6 @@ export async function syncUserProjects(
       await assertCanManageUser(user, parsed.data.userId);
     }
 
-    const defaultRoleId = await getDefaultProjectRoleId();
     const current = await prisma.projectMember.findMany({
       where: { userId: parsed.data.userId },
       select: { projectId: true },
@@ -482,13 +473,16 @@ export async function syncUserProjects(
     const toRemove = Array.from(currentIds).filter((id) => !targetIds.has(id));
 
     if (toAdd.length > 0) {
-      await prisma.projectMember.createMany({
-        data: toAdd.map((projectId) => ({
-          projectId,
-          userId: parsed.data.userId,
-          projectRoleId: defaultRoleId,
-        })),
-      });
+      for (const projectId of toAdd) {
+        const defaultRole = await getDefaultProjectRoleForProject(projectId);
+        await prisma.projectMember.create({
+          data: {
+            projectId,
+            userId: parsed.data.userId,
+            projectRoleId: defaultRole.id,
+          },
+        });
+      }
     }
 
     for (const projectId of toRemove) {

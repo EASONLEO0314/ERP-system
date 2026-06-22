@@ -19,7 +19,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "日报管理系统",
+  title: "ERP管理系统",
+  applicationName: "ERP管理系统",
   description: "企业内部日报与项目管理平台",
 };
 

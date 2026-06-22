@@ -1,0 +1,2145 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="3446" viewBox="0 0 1536 3446">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7b8794" />
+    </marker>
+    <style>
+      .background { fill: #2f3030; }
+      .card { fill: #343536; stroke: #4a4d50; stroke-width: 1; }
+      .header { fill: #202123; stroke: #4a4d50; stroke-width: 1; }
+      .table-title { fill: #f4f6f8; font: 600 12px Arial, sans-serif; }
+      .field-name { fill: #d9dee3; font: 10px Consolas, monospace; }
+      .field-type { fill: #b0bac5; font: 10px Consolas, monospace; }
+      .badge { fill: #8ea4b8; font: 700 8px Arial, sans-serif; }
+      .edge { fill: none; stroke: #59616a; stroke-width: 1; opacity: 0.78; }
+      .edge-label { fill: #c3c9d0; font: 8px Consolas, monospace; paint-order: stroke; stroke: #2f3030; stroke-width: 3px; stroke-linejoin: round; }
+      .meta { fill: #aeb6bf; font: 12px Arial, sans-serif; }
+    </style>
+  </defs>
+  <rect class="background" width="100%" height="100%" />
+  <text class="meta" x="48" y="28">ERP database relationship diagram - generated from prisma/schema.prisma on 2026-06-22</text>
+
+        <path class="edge" d="M 438 2899 L 378 2899 L 378 1205 L 318 1205" marker-end="url(#arrow)" />
+        <text class="edge-label" x="378" y="2048">userCategoryId -&gt; id</text>
+
+        <path class="edge" d="M 438 2899 L 378 2899 L 378 334 L 318 334" marker-end="url(#arrow)" />
+        <text class="edge-label" x="378" y="1612.5">jobLevelId -&gt; id</text>
+
+        <path class="edge" d="M 438 2899 L 378 2899 L 378 141 L 318 141" marker-end="url(#arrow)" />
+        <text class="edge-label" x="378" y="1516">departmentId -&gt; id</text>
+
+        <path class="edge" d="M 318 141 L 378 141 L 378 2899 L 438 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="378" y="1516">leaderId -&gt; id</text>
+
+        <path class="edge" d="M 318 141 L 360 141 L 360 141 L 318 141" marker-end="url(#arrow)" />
+        <text class="edge-label" x="183" y="137">parentId -&gt; id</text>
+
+        <path class="edge" d="M 828 1133 L 768 1133 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="2012">filledById -&gt; id</text>
+
+        <path class="edge" d="M 828 1133 L 768 1133 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="2012">userId -&gt; id</text>
+
+        <path class="edge" d="M 1098 1416 L 1140 1416 L 1140 3298 L 1098 3298" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="2353">workStatusId -&gt; id</text>
+
+        <path class="edge" d="M 828 1416 L 768 1416 L 768 909 L 708 909" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="1158.5">projectId -&gt; id</text>
+
+        <path class="edge" d="M 1098 1416 L 1140 1416 L 1140 1133 L 1098 1133" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="1270.5">reportId -&gt; id</text>
+
+        <path class="edge" d="M 708 909 L 750 909 L 750 159 L 708 159" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="530">customerId -&gt; id</text>
+
+        <path class="edge" d="M 708 909 L 750 909 L 750 1246 L 708 1246" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="1073.5">categoryId -&gt; id</text>
+
+        <path class="edge" d="M 708 909 L 750 909 L 750 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="1900">leaderId -&gt; id</text>
+
+        <path class="edge" d="M 708 2180 L 750 2180 L 750 909 L 708 909" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="1540.5">projectId -&gt; id</text>
+
+        <path class="edge" d="M 708 1758 L 750 1758 L 750 2373 L 708 2373" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="2061.5">projectRoleId -&gt; id</text>
+
+        <path class="edge" d="M 708 1758 L 750 1758 L 750 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="2324.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 708 1758 L 750 1758 L 750 909 L 708 909" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="1329.5">projectId -&gt; id</text>
+
+        <path class="edge" d="M 708 1960 L 750 1960 L 750 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="2425.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 708 1960 L 750 1960 L 750 909 L 708 909" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="1430.5">projectId -&gt; id</text>
+
+        <path class="edge" d="M 828 684 L 768 684 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="1787.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 828 316 L 768 316 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="1603.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 1098 123 L 1140 123 L 1140 316 L 1098 316" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="215.5">sessionId -&gt; id</text>
+
+        <path class="edge" d="M 1218 2504 L 963 2504 L 963 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="2697.5">createdById -&gt; id</text>
+
+        <path class="edge" d="M 1488 2248 L 1530 2248 L 1530 2504 L 1488 2504" marker-end="url(#arrow)" />
+        <text class="edge-label" x="1353" y="2372">templateId -&gt; id</text>
+
+        <path class="edge" d="M 828 886 L 768 886 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="1888.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 708 159 L 750 159 L 750 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="1525">ownerId -&gt; id</text>
+
+        <path class="edge" d="M 1218 698 L 963 698 L 963 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="1794.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 1218 945 L 963 945 L 963 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="1918">userId -&gt; id</text>
+
+        <path class="edge" d="M 1218 1246 L 963 1246 L 963 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="2068.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 708 388 L 750 388 L 750 2180 L 708 2180" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="1280">phaseId -&gt; id</text>
+
+        <path class="edge" d="M 828 2072 L 768 2072 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="2481.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 318 536 L 360 536 L 360 783 L 318 783" marker-end="url(#arrow)" />
+        <text class="edge-label" x="183" y="655.5">templateId -&gt; id</text>
+
+        <path class="edge" d="M 318 1003 L 378 1003 L 378 2899 L 438 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="378" y="1947">userId -&gt; id</text>
+
+        <path class="edge" d="M 318 1003 L 360 1003 L 360 783 L 318 783" marker-end="url(#arrow)" />
+        <text class="edge-label" x="183" y="889">templateId -&gt; id</text>
+
+        <path class="edge" d="M 708 1493 L 750 1493 L 750 1246 L 708 1246" marker-end="url(#arrow)" />
+        <text class="edge-label" x="573" y="1365.5">categoryId -&gt; id</text>
+
+        <path class="edge" d="M 1218 1956 L 963 1956 L 963 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="2423.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 1218 1956 L 963 1956 L 963 909 L 708 909" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="1428.5">projectId -&gt; id</text>
+
+        <path class="edge" d="M 1218 451 L 963 451 L 963 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="1671">userId -&gt; id</text>
+
+        <path class="edge" d="M 1218 1592 L 963 1592 L 963 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="2241.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 318 1497 L 360 1497 L 360 1205 L 318 1205" marker-end="url(#arrow)" />
+        <text class="edge-label" x="183" y="1347">categoryId -&gt; id</text>
+
+        <path class="edge" d="M 828 2400 L 768 2400 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="2645.5">reviewerId -&gt; id</text>
+
+        <path class="edge" d="M 828 2400 L 768 2400 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="2645.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 828 2710 L 768 2710 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="2800.5">createdById -&gt; id</text>
+
+        <path class="edge" d="M 828 2710 L 768 2710 L 768 909 L 708 909" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="1805.5">projectId -&gt; id</text>
+
+        <path class="edge" d="M 1098 2930 L 1140 2930 L 1140 2710 L 1098 2710" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="2816">weeklyPlanId -&gt; id</text>
+
+        <path class="edge" d="M 828 3114 L 768 3114 L 768 2899 L 708 2899" marker-end="url(#arrow)" />
+        <text class="edge-label" x="768" y="3002.5">userId -&gt; id</text>
+
+        <path class="edge" d="M 1098 3114 L 1140 3114 L 1140 2710 L 1098 2710" marker-end="url(#arrow)" />
+        <text class="edge-label" x="963" y="2908">weeklyPlanId -&gt; id</text>
+
+        <g class="table">
+          <rect class="card" x="438" y="2464" width="270" height="870" rx="4" />
+          <rect class="header" x="438" y="2464" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="2483">User</text>
+
+            <text class="badge" x="448" y="2514">PK</text>
+            <text class="field-name" x="480" y="2514">id</text>
+            <text class="field-type" x="698" y="2514" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2532">UQ</text>
+            <text class="field-name" x="480" y="2532">username</text>
+            <text class="field-type" x="698" y="2532" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2550"></text>
+            <text class="field-name" x="480" y="2550">passwordHash</text>
+            <text class="field-type" x="698" y="2550" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2568"></text>
+            <text class="field-name" x="480" y="2568">name</text>
+            <text class="field-type" x="698" y="2568" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2586"></text>
+            <text class="field-name" x="480" y="2586">departmentId</text>
+            <text class="field-type" x="698" y="2586" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="2604"></text>
+            <text class="field-name" x="480" y="2604">systemRole</text>
+            <text class="field-type" x="698" y="2604" text-anchor="end">SystemRole</text>
+
+            <text class="badge" x="448" y="2622"></text>
+            <text class="field-name" x="480" y="2622">jobLevelId</text>
+            <text class="field-type" x="698" y="2622" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="2640"></text>
+            <text class="field-name" x="480" y="2640">status</text>
+            <text class="field-type" x="698" y="2640" text-anchor="end">UserStatus</text>
+
+            <text class="badge" x="448" y="2658"></text>
+            <text class="field-name" x="480" y="2658">workScheduleType</text>
+            <text class="field-type" x="698" y="2658" text-anchor="end">WorkScheduleType</text>
+
+            <text class="badge" x="448" y="2676"></text>
+            <text class="field-name" x="480" y="2676">standardDailyHours</text>
+            <text class="field-type" x="698" y="2676" text-anchor="end">Float</text>
+
+            <text class="badge" x="448" y="2694"></text>
+            <text class="field-name" x="480" y="2694">createdAt</text>
+            <text class="field-type" x="698" y="2694" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="448" y="2712"></text>
+            <text class="field-name" x="480" y="2712">updatedAt</text>
+            <text class="field-type" x="698" y="2712" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="448" y="2730"></text>
+            <text class="field-name" x="480" y="2730">userCategoryId</text>
+            <text class="field-type" x="698" y="2730" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="2748"></text>
+            <text class="field-name" x="480" y="2748">joinedCompanyAt</text>
+            <text class="field-type" x="698" y="2748" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="448" y="2766"></text>
+            <text class="field-name" x="480" y="2766">previousWorkYears</text>
+            <text class="field-type" x="698" y="2766" text-anchor="end">Float?</text>
+
+            <text class="badge" x="448" y="2784"></text>
+            <text class="field-name" x="480" y="2784">currentTotalWorkYears</text>
+            <text class="field-type" x="698" y="2784" text-anchor="end">Float?</text>
+
+            <text class="badge" x="448" y="2802"></text>
+            <text class="field-name" x="480" y="2802">annualLeaveQuota</text>
+            <text class="field-type" x="698" y="2802" text-anchor="end">Int?</text>
+
+            <text class="badge" x="448" y="2820"></text>
+            <text class="field-name" x="480" y="2820">annualLeaveBalance</text>
+            <text class="field-type" x="698" y="2820" text-anchor="end">Float?</text>
+
+            <text class="badge" x="448" y="2838"></text>
+            <text class="field-name" x="480" y="2838">employeeType</text>
+            <text class="field-type" x="698" y="2838" text-anchor="end">EmployeeType</text>
+
+            <text class="badge" x="448" y="2856"></text>
+            <text class="field-name" x="480" y="2856">compTimeBalance</text>
+            <text class="field-type" x="698" y="2856" text-anchor="end">Float?</text>
+
+            <text class="badge" x="448" y="2874"></text>
+            <text class="field-name" x="480" y="2874">aiChatSessions</text>
+            <text class="field-type" x="698" y="2874" text-anchor="end">AiChatSession[]</text>
+
+            <text class="badge" x="448" y="2892"></text>
+            <text class="field-name" x="480" y="2892">aiUsageLogs</text>
+            <text class="field-type" x="698" y="2892" text-anchor="end">AiUsageLog[]</text>
+
+            <text class="badge" x="448" y="2910"></text>
+            <text class="field-name" x="480" y="2910">AuditLog</text>
+            <text class="field-type" x="698" y="2910" text-anchor="end">AuditLog[]</text>
+
+            <text class="badge" x="448" y="2928"></text>
+            <text class="field-name" x="480" y="2928">Customer</text>
+            <text class="field-type" x="698" y="2928" text-anchor="end">Customer[]</text>
+
+            <text class="badge" x="448" y="2946"></text>
+            <text class="field-name" x="480" y="2946">filledReports</text>
+            <text class="field-type" x="698" y="2946" text-anchor="end">DailyReport[]</text>
+
+            <text class="badge" x="448" y="2964"></text>
+            <text class="field-name" x="480" y="2964">reports</text>
+            <text class="field-type" x="698" y="2964" text-anchor="end">DailyReport[]</text>
+
+            <text class="badge" x="448" y="2982"></text>
+            <text class="field-name" x="480" y="2982">ledDepartments</text>
+            <text class="field-type" x="698" y="2982" text-anchor="end">Department[]</text>
+
+            <text class="badge" x="448" y="3000"></text>
+            <text class="field-name" x="480" y="3000">LeaveBalance</text>
+            <text class="field-type" x="698" y="3000" text-anchor="end">LeaveBalance[]</text>
+
+            <text class="badge" x="448" y="3018"></text>
+            <text class="field-name" x="480" y="3018">LeaveGrantRecord</text>
+            <text class="field-type" x="698" y="3018" text-anchor="end">LeaveGrantRecord[]</text>
+
+            <text class="badge" x="448" y="3036"></text>
+            <text class="field-name" x="480" y="3036">LeaveUsageRecord</text>
+            <text class="field-type" x="698" y="3036" text-anchor="end">LeaveUsageRecord[]</text>
+
+            <text class="badge" x="448" y="3054"></text>
+            <text class="field-name" x="480" y="3054">MonthlySummary</text>
+            <text class="field-type" x="698" y="3054" text-anchor="end">MonthlySummary[]</text>
+
+            <text class="badge" x="448" y="3072"></text>
+            <text class="field-name" x="480" y="3072">PermissionTemplateMember</text>
+            <text class="field-type" x="698" y="3072" text-anchor="end">PermissionTemplateMember[]</text>
+
+            <text class="badge" x="448" y="3090"></text>
+            <text class="field-name" x="480" y="3090">ledProjects</text>
+            <text class="field-type" x="698" y="3090" text-anchor="end">Project[]</text>
+
+            <text class="badge" x="448" y="3108"></text>
+            <text class="field-name" x="480" y="3108">memberships</text>
+            <text class="field-type" x="698" y="3108" text-anchor="end">ProjectMember[]</text>
+
+            <text class="badge" x="448" y="3126"></text>
+            <text class="field-name" x="480" y="3126">projectNotes</text>
+            <text class="field-type" x="698" y="3126" text-anchor="end">ProjectMemberNote[]</text>
+
+            <text class="badge" x="448" y="3144"></text>
+            <text class="field-name" x="480" y="3144">EmployeePayRule</text>
+            <text class="field-type" x="698" y="3144" text-anchor="end">EmployeePayRule[]</text>
+
+            <text class="badge" x="448" y="3162"></text>
+            <text class="field-name" x="480" y="3162">SalaryRuleConfig</text>
+            <text class="field-type" x="698" y="3162" text-anchor="end">SalaryRuleConfig[]</text>
+
+            <text class="badge" x="448" y="3180"></text>
+            <text class="field-name" x="480" y="3180">SickLeaveRuleTemplate</text>
+            <text class="field-type" x="698" y="3180" text-anchor="end">SickLeaveRuleTemplate[]</text>
+
+            <text class="badge" x="448" y="3198"></text>
+            <text class="field-name" x="480" y="3198">salaryRecordSnapshots</text>
+            <text class="field-type" x="698" y="3198" text-anchor="end">SalaryRecordSnapshot[]</text>
+
+            <text class="badge" x="448" y="3216">FK</text>
+            <text class="field-name" x="480" y="3216">UserCategory</text>
+            <text class="field-type" x="698" y="3216" text-anchor="end">UserCategory?</text>
+
+            <text class="badge" x="448" y="3234">FK</text>
+            <text class="field-name" x="480" y="3234">jobLevel</text>
+            <text class="field-type" x="698" y="3234" text-anchor="end">JobLevel?</text>
+
+            <text class="badge" x="448" y="3252">FK</text>
+            <text class="field-name" x="480" y="3252">department</text>
+            <text class="field-type" x="698" y="3252" text-anchor="end">Department?</text>
+
+            <text class="badge" x="448" y="3270"></text>
+            <text class="field-name" x="480" y="3270">reviewedWeeklyHours</text>
+            <text class="field-type" x="698" y="3270" text-anchor="end">WeeklyHoursReview[]</text>
+
+            <text class="badge" x="448" y="3288"></text>
+            <text class="field-name" x="480" y="3288">weeklyHoursReviews</text>
+            <text class="field-type" x="698" y="3288" text-anchor="end">WeeklyHoursReview[]</text>
+
+            <text class="badge" x="448" y="3306"></text>
+            <text class="field-name" x="480" y="3306">WeeklyPlan</text>
+            <text class="field-type" x="698" y="3306" text-anchor="end">WeeklyPlan[]</text>
+
+            <text class="badge" x="448" y="3324"></text>
+            <text class="field-name" x="480" y="3324">WeeklyPlanMemberOverride</text>
+            <text class="field-type" x="698" y="3324" text-anchor="end">WeeklyPlanMemberOverride[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="48" y="48" width="270" height="186" rx="4" />
+          <rect class="header" x="48" y="48" width="270" height="28" rx="4" />
+          <text class="table-title" x="60" y="67">Department</text>
+
+            <text class="badge" x="58" y="98">PK</text>
+            <text class="field-name" x="90" y="98">id</text>
+            <text class="field-type" x="308" y="98" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="116">UQ</text>
+            <text class="field-name" x="90" y="116">name</text>
+            <text class="field-type" x="308" y="116" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="134"></text>
+            <text class="field-name" x="90" y="134">parentId</text>
+            <text class="field-type" x="308" y="134" text-anchor="end">String?</text>
+
+            <text class="badge" x="58" y="152"></text>
+            <text class="field-name" x="90" y="152">leaderId</text>
+            <text class="field-type" x="308" y="152" text-anchor="end">String?</text>
+
+            <text class="badge" x="58" y="170">FK</text>
+            <text class="field-name" x="90" y="170">leader</text>
+            <text class="field-type" x="308" y="170" text-anchor="end">User?</text>
+
+            <text class="badge" x="58" y="188">FK</text>
+            <text class="field-name" x="90" y="188">parent</text>
+            <text class="field-type" x="308" y="188" text-anchor="end">Department?</text>
+
+            <text class="badge" x="58" y="206"></text>
+            <text class="field-name" x="90" y="206">children</text>
+            <text class="field-type" x="308" y="206" text-anchor="end">Department[]</text>
+
+            <text class="badge" x="58" y="224"></text>
+            <text class="field-name" x="90" y="224">users</text>
+            <text class="field-type" x="308" y="224" text-anchor="end">User[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="48" y="268" width="270" height="132" rx="4" />
+          <rect class="header" x="48" y="268" width="270" height="28" rx="4" />
+          <text class="table-title" x="60" y="287">JobLevel</text>
+
+            <text class="badge" x="58" y="318">PK</text>
+            <text class="field-name" x="90" y="318">id</text>
+            <text class="field-type" x="308" y="318" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="336">UQ</text>
+            <text class="field-name" x="90" y="336">code</text>
+            <text class="field-type" x="308" y="336" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="354"></text>
+            <text class="field-name" x="90" y="354">name</text>
+            <text class="field-type" x="308" y="354" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="372"></text>
+            <text class="field-name" x="90" y="372">sort</text>
+            <text class="field-type" x="308" y="372" text-anchor="end">Int</text>
+
+            <text class="badge" x="58" y="390"></text>
+            <text class="field-name" x="90" y="390">users</text>
+            <text class="field-type" x="308" y="390" text-anchor="end">User[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="3232" width="270" height="132" rx="4" />
+          <rect class="header" x="828" y="3232" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="3251">WorkStatus</text>
+
+            <text class="badge" x="838" y="3282">PK</text>
+            <text class="field-name" x="870" y="3282">id</text>
+            <text class="field-type" x="1088" y="3282" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="3300">UQ</text>
+            <text class="field-name" x="870" y="3300">name</text>
+            <text class="field-type" x="1088" y="3300" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="3318"></text>
+            <text class="field-name" x="870" y="3318">countHours</text>
+            <text class="field-type" x="1088" y="3318" text-anchor="end">Boolean</text>
+
+            <text class="badge" x="838" y="3336"></text>
+            <text class="field-name" x="870" y="3336">sort</text>
+            <text class="field-type" x="1088" y="3336" text-anchor="end">Int</text>
+
+            <text class="badge" x="838" y="3354"></text>
+            <text class="field-name" x="870" y="3354">items</text>
+            <text class="field-type" x="1088" y="3354" text-anchor="end">DailyReportItem[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="1022" width="270" height="222" rx="4" />
+          <rect class="header" x="828" y="1022" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="1041">DailyReport</text>
+
+            <text class="badge" x="838" y="1072">PK</text>
+            <text class="field-name" x="870" y="1072">id</text>
+            <text class="field-type" x="1088" y="1072" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1090"></text>
+            <text class="field-name" x="870" y="1090">userId</text>
+            <text class="field-type" x="1088" y="1090" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1108"></text>
+            <text class="field-name" x="870" y="1108">reportDate</text>
+            <text class="field-type" x="1088" y="1108" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="1126"></text>
+            <text class="field-name" x="870" y="1126">filledById</text>
+            <text class="field-type" x="1088" y="1126" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1144"></text>
+            <text class="field-name" x="870" y="1144">submittedAt</text>
+            <text class="field-type" x="1088" y="1144" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="1162"></text>
+            <text class="field-name" x="870" y="1162">createdAt</text>
+            <text class="field-type" x="1088" y="1162" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="1180"></text>
+            <text class="field-name" x="870" y="1180">updatedAt</text>
+            <text class="field-type" x="1088" y="1180" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="1198">FK</text>
+            <text class="field-name" x="870" y="1198">filledBy</text>
+            <text class="field-type" x="1088" y="1198" text-anchor="end">User?</text>
+
+            <text class="badge" x="838" y="1216">FK</text>
+            <text class="field-name" x="870" y="1216">user</text>
+            <text class="field-type" x="1088" y="1216" text-anchor="end">User</text>
+
+            <text class="badge" x="838" y="1234"></text>
+            <text class="field-name" x="870" y="1234">items</text>
+            <text class="field-type" x="1088" y="1234" text-anchor="end">DailyReportItem[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="1278" width="270" height="276" rx="4" />
+          <rect class="header" x="828" y="1278" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="1297">DailyReportItem</text>
+
+            <text class="badge" x="838" y="1328">PK</text>
+            <text class="field-name" x="870" y="1328">id</text>
+            <text class="field-type" x="1088" y="1328" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1346"></text>
+            <text class="field-name" x="870" y="1346">reportId</text>
+            <text class="field-type" x="1088" y="1346" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1364"></text>
+            <text class="field-name" x="870" y="1364">projectId</text>
+            <text class="field-type" x="1088" y="1364" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1382"></text>
+            <text class="field-name" x="870" y="1382">workStatusId</text>
+            <text class="field-type" x="1088" y="1382" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1400"></text>
+            <text class="field-name" x="870" y="1400">hours</text>
+            <text class="field-type" x="1088" y="1400" text-anchor="end">Float</text>
+
+            <text class="badge" x="838" y="1418"></text>
+            <text class="field-name" x="870" y="1418">content</text>
+            <text class="field-type" x="1088" y="1418" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1436"></text>
+            <text class="field-name" x="870" y="1436">source</text>
+            <text class="field-type" x="1088" y="1436" text-anchor="end">DailyReportItemSource</text>
+
+            <text class="badge" x="838" y="1454"></text>
+            <text class="field-name" x="870" y="1454">locked</text>
+            <text class="field-type" x="1088" y="1454" text-anchor="end">Boolean</text>
+
+            <text class="badge" x="838" y="1472"></text>
+            <text class="field-name" x="870" y="1472">lockedReason</text>
+            <text class="field-type" x="1088" y="1472" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1490"></text>
+            <text class="field-name" x="870" y="1490">sourceRef</text>
+            <text class="field-type" x="1088" y="1490" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1508">FK</text>
+            <text class="field-name" x="870" y="1508">workStatus</text>
+            <text class="field-type" x="1088" y="1508" text-anchor="end">WorkStatus</text>
+
+            <text class="badge" x="838" y="1526">FK</text>
+            <text class="field-name" x="870" y="1526">project</text>
+            <text class="field-type" x="1088" y="1526" text-anchor="end">Project</text>
+
+            <text class="badge" x="838" y="1544">FK</text>
+            <text class="field-name" x="870" y="1544">report</text>
+            <text class="field-type" x="1088" y="1544" text-anchor="end">DailyReport</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="672" width="270" height="474" rx="4" />
+          <rect class="header" x="438" y="672" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="691">Project</text>
+
+            <text class="badge" x="448" y="722">PK</text>
+            <text class="field-name" x="480" y="722">id</text>
+            <text class="field-type" x="698" y="722" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="740"></text>
+            <text class="field-name" x="480" y="740">name</text>
+            <text class="field-type" x="698" y="740" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="758"></text>
+            <text class="field-name" x="480" y="758">description</text>
+            <text class="field-type" x="698" y="758" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="776"></text>
+            <text class="field-name" x="480" y="776">leaderId</text>
+            <text class="field-type" x="698" y="776" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="794"></text>
+            <text class="field-name" x="480" y="794">categoryId</text>
+            <text class="field-type" x="698" y="794" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="812"></text>
+            <text class="field-name" x="480" y="812">customerId</text>
+            <text class="field-type" x="698" y="812" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="830">UQ</text>
+            <text class="field-name" x="480" y="830">code</text>
+            <text class="field-type" x="698" y="830" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="848"></text>
+            <text class="field-name" x="480" y="848">status</text>
+            <text class="field-type" x="698" y="848" text-anchor="end">ProjectStatus</text>
+
+            <text class="badge" x="448" y="866"></text>
+            <text class="field-name" x="480" y="866">budgetHours</text>
+            <text class="field-type" x="698" y="866" text-anchor="end">Float?</text>
+
+            <text class="badge" x="448" y="884"></text>
+            <text class="field-name" x="480" y="884">startDate</text>
+            <text class="field-type" x="698" y="884" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="448" y="902"></text>
+            <text class="field-name" x="480" y="902">endDate</text>
+            <text class="field-type" x="698" y="902" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="448" y="920"></text>
+            <text class="field-name" x="480" y="920">aiContext</text>
+            <text class="field-type" x="698" y="920" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="938"></text>
+            <text class="field-name" x="480" y="938">riskNotes</text>
+            <text class="field-type" x="698" y="938" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="956"></text>
+            <text class="field-name" x="480" y="956">createdAt</text>
+            <text class="field-type" x="698" y="956" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="448" y="974"></text>
+            <text class="field-name" x="480" y="974">updatedAt</text>
+            <text class="field-type" x="698" y="974" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="448" y="992"></text>
+            <text class="field-name" x="480" y="992">reportItems</text>
+            <text class="field-type" x="698" y="992" text-anchor="end">DailyReportItem[]</text>
+
+            <text class="badge" x="448" y="1010">FK</text>
+            <text class="field-name" x="480" y="1010">Customer</text>
+            <text class="field-type" x="698" y="1010" text-anchor="end">Customer?</text>
+
+            <text class="badge" x="448" y="1028">FK</text>
+            <text class="field-name" x="480" y="1028">category</text>
+            <text class="field-type" x="698" y="1028" text-anchor="end">ProjectCategory</text>
+
+            <text class="badge" x="448" y="1046">FK</text>
+            <text class="field-name" x="480" y="1046">leader</text>
+            <text class="field-type" x="698" y="1046" text-anchor="end">User</text>
+
+            <text class="badge" x="448" y="1064"></text>
+            <text class="field-name" x="480" y="1064">members</text>
+            <text class="field-type" x="698" y="1064" text-anchor="end">ProjectMember[]</text>
+
+            <text class="badge" x="448" y="1082"></text>
+            <text class="field-name" x="480" y="1082">memberNotes</text>
+            <text class="field-type" x="698" y="1082" text-anchor="end">ProjectMemberNote[]</text>
+
+            <text class="badge" x="448" y="1100"></text>
+            <text class="field-name" x="480" y="1100">phases</text>
+            <text class="field-type" x="698" y="1100" text-anchor="end">ProjectPhase[]</text>
+
+            <text class="badge" x="448" y="1118"></text>
+            <text class="field-name" x="480" y="1118">SalaryRuleConfig</text>
+            <text class="field-type" x="698" y="1118" text-anchor="end">SalaryRuleConfig[]</text>
+
+            <text class="badge" x="448" y="1136"></text>
+            <text class="field-name" x="480" y="1136">WeeklyPlan</text>
+            <text class="field-type" x="698" y="1136" text-anchor="end">WeeklyPlan[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="1180" width="270" height="132" rx="4" />
+          <rect class="header" x="438" y="1180" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="1199">ProjectCategory</text>
+
+            <text class="badge" x="448" y="1230">PK</text>
+            <text class="field-name" x="480" y="1230">id</text>
+            <text class="field-type" x="698" y="1230" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1248">UQ</text>
+            <text class="field-name" x="480" y="1248">name</text>
+            <text class="field-type" x="698" y="1248" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1266"></text>
+            <text class="field-name" x="480" y="1266">templateKey</text>
+            <text class="field-type" x="698" y="1266" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1284"></text>
+            <text class="field-name" x="480" y="1284">projects</text>
+            <text class="field-type" x="698" y="1284" text-anchor="end">Project[]</text>
+
+            <text class="badge" x="448" y="1302"></text>
+            <text class="field-name" x="480" y="1302">ProjectCategoryBusinessRule</text>
+            <text class="field-type" x="698" y="1302" text-anchor="end">ProjectCategoryBusinessRule?</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="506" width="270" height="132" rx="4" />
+          <rect class="header" x="438" y="506" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="525">PhaseTemplate</text>
+
+            <text class="badge" x="448" y="556">PK</text>
+            <text class="field-name" x="480" y="556">id</text>
+            <text class="field-type" x="698" y="556" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="574"></text>
+            <text class="field-name" x="480" y="574">templateKey</text>
+            <text class="field-type" x="698" y="574" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="592"></text>
+            <text class="field-name" x="480" y="592">phaseCode</text>
+            <text class="field-type" x="698" y="592" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="610"></text>
+            <text class="field-name" x="480" y="610">phaseName</text>
+            <text class="field-type" x="698" y="610" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="628"></text>
+            <text class="field-name" x="480" y="628">sort</text>
+            <text class="field-type" x="698" y="628" text-anchor="end">Int</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="2078" width="270" height="204" rx="4" />
+          <rect class="header" x="438" y="2078" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="2097">ProjectPhase</text>
+
+            <text class="badge" x="448" y="2128">PK</text>
+            <text class="field-name" x="480" y="2128">id</text>
+            <text class="field-type" x="698" y="2128" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2146"></text>
+            <text class="field-name" x="480" y="2146">projectId</text>
+            <text class="field-type" x="698" y="2146" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2164"></text>
+            <text class="field-name" x="480" y="2164">phaseCode</text>
+            <text class="field-type" x="698" y="2164" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2182"></text>
+            <text class="field-name" x="480" y="2182">phaseName</text>
+            <text class="field-type" x="698" y="2182" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2200"></text>
+            <text class="field-name" x="480" y="2200">startDate</text>
+            <text class="field-type" x="698" y="2200" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="448" y="2218"></text>
+            <text class="field-name" x="480" y="2218">endDate</text>
+            <text class="field-type" x="698" y="2218" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="448" y="2236"></text>
+            <text class="field-name" x="480" y="2236">status</text>
+            <text class="field-type" x="698" y="2236" text-anchor="end">PhaseStatus</text>
+
+            <text class="badge" x="448" y="2254"></text>
+            <text class="field-name" x="480" y="2254">Milestone</text>
+            <text class="field-type" x="698" y="2254" text-anchor="end">Milestone[]</text>
+
+            <text class="badge" x="448" y="2272">FK</text>
+            <text class="field-name" x="480" y="2272">project</text>
+            <text class="field-type" x="698" y="2272" text-anchor="end">Project</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="1674" width="270" height="168" rx="4" />
+          <rect class="header" x="438" y="1674" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="1693">ProjectMember</text>
+
+            <text class="badge" x="448" y="1724">PK</text>
+            <text class="field-name" x="480" y="1724">id</text>
+            <text class="field-type" x="698" y="1724" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1742"></text>
+            <text class="field-name" x="480" y="1742">projectId</text>
+            <text class="field-type" x="698" y="1742" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1760"></text>
+            <text class="field-name" x="480" y="1760">userId</text>
+            <text class="field-type" x="698" y="1760" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1778"></text>
+            <text class="field-name" x="480" y="1778">projectRoleId</text>
+            <text class="field-type" x="698" y="1778" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1796">FK</text>
+            <text class="field-name" x="480" y="1796">projectRole</text>
+            <text class="field-type" x="698" y="1796" text-anchor="end">ProjectRole</text>
+
+            <text class="badge" x="448" y="1814">FK</text>
+            <text class="field-name" x="480" y="1814">user</text>
+            <text class="field-type" x="698" y="1814" text-anchor="end">User</text>
+
+            <text class="badge" x="448" y="1832">FK</text>
+            <text class="field-name" x="480" y="1832">project</text>
+            <text class="field-type" x="698" y="1832" text-anchor="end">Project</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="2316" width="270" height="114" rx="4" />
+          <rect class="header" x="438" y="2316" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="2335">ProjectRole</text>
+
+            <text class="badge" x="448" y="2366">PK</text>
+            <text class="field-name" x="480" y="2366">id</text>
+            <text class="field-type" x="698" y="2366" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2384">UQ</text>
+            <text class="field-name" x="480" y="2384">name</text>
+            <text class="field-type" x="698" y="2384" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="2402"></text>
+            <text class="field-name" x="480" y="2402">sort</text>
+            <text class="field-type" x="698" y="2402" text-anchor="end">Int</text>
+
+            <text class="badge" x="448" y="2420"></text>
+            <text class="field-name" x="480" y="2420">members</text>
+            <text class="field-type" x="698" y="2420" text-anchor="end">ProjectMember[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="1876" width="270" height="168" rx="4" />
+          <rect class="header" x="438" y="1876" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="1895">ProjectMemberNote</text>
+
+            <text class="badge" x="448" y="1926">PK</text>
+            <text class="field-name" x="480" y="1926">id</text>
+            <text class="field-type" x="698" y="1926" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1944"></text>
+            <text class="field-name" x="480" y="1944">projectId</text>
+            <text class="field-type" x="698" y="1944" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1962"></text>
+            <text class="field-name" x="480" y="1962">userId</text>
+            <text class="field-type" x="698" y="1962" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1980"></text>
+            <text class="field-name" x="480" y="1980">content</text>
+            <text class="field-type" x="698" y="1980" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1998"></text>
+            <text class="field-name" x="480" y="1998">createdAt</text>
+            <text class="field-type" x="698" y="1998" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="448" y="2016">FK</text>
+            <text class="field-name" x="480" y="2016">user</text>
+            <text class="field-type" x="698" y="2016" text-anchor="end">User</text>
+
+            <text class="badge" x="448" y="2034">FK</text>
+            <text class="field-name" x="480" y="2034">project</text>
+            <text class="field-type" x="698" y="2034" text-anchor="end">Project</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="434" width="270" height="150" rx="4" />
+          <rect class="header" x="828" y="434" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="453">AiInsight</text>
+
+            <text class="badge" x="838" y="484">PK</text>
+            <text class="field-name" x="870" y="484">id</text>
+            <text class="field-type" x="1088" y="484" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="502"></text>
+            <text class="field-name" x="870" y="502">scope</text>
+            <text class="field-type" x="1088" y="502" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="520"></text>
+            <text class="field-name" x="870" y="520">scopeKey</text>
+            <text class="field-type" x="1088" y="520" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="538"></text>
+            <text class="field-name" x="870" y="538">content</text>
+            <text class="field-type" x="1088" y="538" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="556"></text>
+            <text class="field-name" x="870" y="556">generatedAt</text>
+            <text class="field-type" x="1088" y="556" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="574"></text>
+            <text class="field-name" x="870" y="574">expiresAt</text>
+            <text class="field-type" x="1088" y="574" text-anchor="end">DateTime</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="618" width="270" height="132" rx="4" />
+          <rect class="header" x="828" y="618" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="637">AiUsageLog</text>
+
+            <text class="badge" x="838" y="668">PK</text>
+            <text class="field-name" x="870" y="668">id</text>
+            <text class="field-type" x="1088" y="668" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="686"></text>
+            <text class="field-name" x="870" y="686">userId</text>
+            <text class="field-type" x="1088" y="686" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="704"></text>
+            <text class="field-name" x="870" y="704">date</text>
+            <text class="field-type" x="1088" y="704" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="722"></text>
+            <text class="field-name" x="870" y="722">count</text>
+            <text class="field-type" x="1088" y="722" text-anchor="end">Int</text>
+
+            <text class="badge" x="838" y="740">FK</text>
+            <text class="field-name" x="870" y="740">user</text>
+            <text class="field-type" x="1088" y="740" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="232" width="270" height="168" rx="4" />
+          <rect class="header" x="828" y="232" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="251">AiChatSession</text>
+
+            <text class="badge" x="838" y="282">PK</text>
+            <text class="field-name" x="870" y="282">id</text>
+            <text class="field-type" x="1088" y="282" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="300"></text>
+            <text class="field-name" x="870" y="300">userId</text>
+            <text class="field-type" x="1088" y="300" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="318"></text>
+            <text class="field-name" x="870" y="318">title</text>
+            <text class="field-type" x="1088" y="318" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="336"></text>
+            <text class="field-name" x="870" y="336">createdAt</text>
+            <text class="field-type" x="1088" y="336" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="354"></text>
+            <text class="field-name" x="870" y="354">updatedAt</text>
+            <text class="field-type" x="1088" y="354" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="372"></text>
+            <text class="field-name" x="870" y="372">messages</text>
+            <text class="field-type" x="1088" y="372" text-anchor="end">AiChatMessage[]</text>
+
+            <text class="badge" x="838" y="390">FK</text>
+            <text class="field-name" x="870" y="390">user</text>
+            <text class="field-type" x="1088" y="390" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="48" width="270" height="150" rx="4" />
+          <rect class="header" x="828" y="48" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="67">AiChatMessage</text>
+
+            <text class="badge" x="838" y="98">PK</text>
+            <text class="field-name" x="870" y="98">id</text>
+            <text class="field-type" x="1088" y="98" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="116"></text>
+            <text class="field-name" x="870" y="116">sessionId</text>
+            <text class="field-type" x="1088" y="116" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="134"></text>
+            <text class="field-name" x="870" y="134">role</text>
+            <text class="field-type" x="1088" y="134" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="152"></text>
+            <text class="field-name" x="870" y="152">content</text>
+            <text class="field-type" x="1088" y="152" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="170"></text>
+            <text class="field-name" x="870" y="170">createdAt</text>
+            <text class="field-type" x="1088" y="170" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="188">FK</text>
+            <text class="field-name" x="870" y="188">session</text>
+            <text class="field-type" x="1088" y="188" text-anchor="end">AiChatSession</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="1218" y="48" width="270" height="240" rx="4" />
+          <rect class="header" x="1218" y="48" width="270" height="28" rx="4" />
+          <text class="table-title" x="1230" y="67">AnnualLeaveRuleConfig</text>
+
+            <text class="badge" x="1228" y="98">PK</text>
+            <text class="field-name" x="1260" y="98">id</text>
+            <text class="field-type" x="1478" y="98" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="116"></text>
+            <text class="field-name" x="1260" y="116">name</text>
+            <text class="field-type" x="1478" y="116" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="134"></text>
+            <text class="field-name" x="1260" y="134">yearsOfServiceMin</text>
+            <text class="field-type" x="1478" y="134" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="152"></text>
+            <text class="field-name" x="1260" y="152">yearsOfServiceMax</text>
+            <text class="field-type" x="1478" y="152" text-anchor="end">Float?</text>
+
+            <text class="badge" x="1228" y="170"></text>
+            <text class="field-name" x="1260" y="170">annualLeaveDays</text>
+            <text class="field-type" x="1478" y="170" text-anchor="end">Int</text>
+
+            <text class="badge" x="1228" y="188"></text>
+            <text class="field-name" x="1260" y="188">effectiveFrom</text>
+            <text class="field-type" x="1478" y="188" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="206"></text>
+            <text class="field-name" x="1260" y="206">effectiveTo</text>
+            <text class="field-type" x="1478" y="206" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="1228" y="224"></text>
+            <text class="field-name" x="1260" y="224">enabled</text>
+            <text class="field-type" x="1478" y="224" text-anchor="end">Boolean</text>
+
+            <text class="badge" x="1228" y="242"></text>
+            <text class="field-name" x="1260" y="242">remark</text>
+            <text class="field-type" x="1478" y="242" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="260"></text>
+            <text class="field-name" x="1260" y="260">createdAt</text>
+            <text class="field-type" x="1478" y="260" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="278"></text>
+            <text class="field-name" x="1260" y="278">updatedAt</text>
+            <text class="field-type" x="1478" y="278" text-anchor="end">DateTime</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="1218" y="2384" width="270" height="240" rx="4" />
+          <rect class="header" x="1218" y="2384" width="270" height="28" rx="4" />
+          <text class="table-title" x="1230" y="2403">SickLeaveRuleTemplate</text>
+
+            <text class="badge" x="1228" y="2434">PK</text>
+            <text class="field-name" x="1260" y="2434">id</text>
+            <text class="field-type" x="1478" y="2434" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="2452"></text>
+            <text class="field-name" x="1260" y="2452">name</text>
+            <text class="field-type" x="1478" y="2452" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="2470"></text>
+            <text class="field-name" x="1260" y="2470">enabled</text>
+            <text class="field-type" x="1478" y="2470" text-anchor="end">Boolean</text>
+
+            <text class="badge" x="1228" y="2488"></text>
+            <text class="field-name" x="1260" y="2488">effectiveFrom</text>
+            <text class="field-type" x="1478" y="2488" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="2506"></text>
+            <text class="field-name" x="1260" y="2506">effectiveTo</text>
+            <text class="field-type" x="1478" y="2506" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="1228" y="2524"></text>
+            <text class="field-name" x="1260" y="2524">remark</text>
+            <text class="field-type" x="1478" y="2524" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="2542"></text>
+            <text class="field-name" x="1260" y="2542">createdById</text>
+            <text class="field-type" x="1478" y="2542" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="2560"></text>
+            <text class="field-name" x="1260" y="2560">createdAt</text>
+            <text class="field-type" x="1478" y="2560" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="2578"></text>
+            <text class="field-name" x="1260" y="2578">updatedAt</text>
+            <text class="field-type" x="1478" y="2578" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="2596">FK</text>
+            <text class="field-name" x="1260" y="2596">createdBy</text>
+            <text class="field-type" x="1478" y="2596" text-anchor="end">User?</text>
+
+            <text class="badge" x="1228" y="2614"></text>
+            <text class="field-name" x="1260" y="2614">segments</text>
+            <text class="field-type" x="1478" y="2614" text-anchor="end">SickLeaveRuleSegment[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="1218" y="2146" width="270" height="204" rx="4" />
+          <rect class="header" x="1218" y="2146" width="270" height="28" rx="4" />
+          <text class="table-title" x="1230" y="2165">SickLeaveRuleSegment</text>
+
+            <text class="badge" x="1228" y="2196">PK</text>
+            <text class="field-name" x="1260" y="2196">id</text>
+            <text class="field-type" x="1478" y="2196" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="2214"></text>
+            <text class="field-name" x="1260" y="2214">templateId</text>
+            <text class="field-type" x="1478" y="2214" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="2232"></text>
+            <text class="field-name" x="1260" y="2232">startDay</text>
+            <text class="field-type" x="1478" y="2232" text-anchor="end">Int</text>
+
+            <text class="badge" x="1228" y="2250"></text>
+            <text class="field-name" x="1260" y="2250">endDay</text>
+            <text class="field-type" x="1478" y="2250" text-anchor="end">Int?</text>
+
+            <text class="badge" x="1228" y="2268"></text>
+            <text class="field-name" x="1260" y="2268">payPercentage</text>
+            <text class="field-type" x="1478" y="2268" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="2286"></text>
+            <text class="field-name" x="1260" y="2286">sort</text>
+            <text class="field-type" x="1478" y="2286" text-anchor="end">Int</text>
+
+            <text class="badge" x="1228" y="2304"></text>
+            <text class="field-name" x="1260" y="2304">createdAt</text>
+            <text class="field-type" x="1478" y="2304" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="2322"></text>
+            <text class="field-name" x="1260" y="2322">updatedAt</text>
+            <text class="field-type" x="1478" y="2322" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="2340">FK</text>
+            <text class="field-name" x="1260" y="2340">SickLeaveRuleTemplate</text>
+            <text class="field-type" x="1478" y="2340" text-anchor="end">SickLeaveRuleTemplate</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="784" width="270" height="204" rx="4" />
+          <rect class="header" x="828" y="784" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="803">AuditLog</text>
+
+            <text class="badge" x="838" y="834">PK</text>
+            <text class="field-name" x="870" y="834">id</text>
+            <text class="field-type" x="1088" y="834" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="852"></text>
+            <text class="field-name" x="870" y="852">userId</text>
+            <text class="field-type" x="1088" y="852" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="870"></text>
+            <text class="field-name" x="870" y="870">resource</text>
+            <text class="field-type" x="1088" y="870" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="888"></text>
+            <text class="field-name" x="870" y="888">action</text>
+            <text class="field-type" x="1088" y="888" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="906"></text>
+            <text class="field-name" x="870" y="906">recordId</text>
+            <text class="field-type" x="1088" y="906" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="924"></text>
+            <text class="field-name" x="870" y="924">before</text>
+            <text class="field-type" x="1088" y="924" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="942"></text>
+            <text class="field-name" x="870" y="942">after</text>
+            <text class="field-type" x="1088" y="942" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="960"></text>
+            <text class="field-name" x="870" y="960">createdAt</text>
+            <text class="field-type" x="1088" y="960" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="978">FK</text>
+            <text class="field-name" x="870" y="978">User</text>
+            <text class="field-type" x="1088" y="978" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="48" width="270" height="222" rx="4" />
+          <rect class="header" x="438" y="48" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="67">Customer</text>
+
+            <text class="badge" x="448" y="98">PK</text>
+            <text class="field-name" x="480" y="98">id</text>
+            <text class="field-type" x="698" y="98" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="116"></text>
+            <text class="field-name" x="480" y="116">name</text>
+            <text class="field-type" x="698" y="116" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="134"></text>
+            <text class="field-name" x="480" y="134">industry</text>
+            <text class="field-type" x="698" y="134" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="152"></text>
+            <text class="field-name" x="480" y="152">contactName</text>
+            <text class="field-type" x="698" y="152" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="170"></text>
+            <text class="field-name" x="480" y="170">contactInfo</text>
+            <text class="field-type" x="698" y="170" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="188"></text>
+            <text class="field-name" x="480" y="188">ownerId</text>
+            <text class="field-type" x="698" y="188" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="206"></text>
+            <text class="field-name" x="480" y="206">createdAt</text>
+            <text class="field-type" x="698" y="206" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="448" y="224"></text>
+            <text class="field-name" x="480" y="224">updatedAt</text>
+            <text class="field-type" x="698" y="224" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="448" y="242">FK</text>
+            <text class="field-name" x="480" y="242">User</text>
+            <text class="field-type" x="698" y="242" text-anchor="end">User?</text>
+
+            <text class="badge" x="448" y="260"></text>
+            <text class="field-name" x="480" y="260">Project</text>
+            <text class="field-type" x="698" y="260" text-anchor="end">Project[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="1218" y="614" width="270" height="168" rx="4" />
+          <rect class="header" x="1218" y="614" width="270" height="28" rx="4" />
+          <text class="table-title" x="1230" y="633">LeaveBalance</text>
+
+            <text class="badge" x="1228" y="664">PK</text>
+            <text class="field-name" x="1260" y="664">id</text>
+            <text class="field-type" x="1478" y="664" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="682"></text>
+            <text class="field-name" x="1260" y="682">userId</text>
+            <text class="field-type" x="1478" y="682" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="700"></text>
+            <text class="field-name" x="1260" y="700">leaveType</text>
+            <text class="field-type" x="1478" y="700" text-anchor="end">LeaveType</text>
+
+            <text class="badge" x="1228" y="718"></text>
+            <text class="field-name" x="1260" y="718">balanceHours</text>
+            <text class="field-type" x="1478" y="718" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="736"></text>
+            <text class="field-name" x="1260" y="736">createdAt</text>
+            <text class="field-type" x="1478" y="736" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="754"></text>
+            <text class="field-name" x="1260" y="754">updatedAt</text>
+            <text class="field-type" x="1478" y="754" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="772">FK</text>
+            <text class="field-name" x="1260" y="772">User</text>
+            <text class="field-type" x="1478" y="772" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="1218" y="816" width="270" height="258" rx="4" />
+          <rect class="header" x="1218" y="816" width="270" height="28" rx="4" />
+          <text class="table-title" x="1230" y="835">LeaveGrantRecord</text>
+
+            <text class="badge" x="1228" y="866">PK</text>
+            <text class="field-name" x="1260" y="866">id</text>
+            <text class="field-type" x="1478" y="866" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="884"></text>
+            <text class="field-name" x="1260" y="884">userId</text>
+            <text class="field-type" x="1478" y="884" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="902"></text>
+            <text class="field-name" x="1260" y="902">leaveType</text>
+            <text class="field-type" x="1478" y="902" text-anchor="end">LeaveType</text>
+
+            <text class="badge" x="1228" y="920"></text>
+            <text class="field-name" x="1260" y="920">hours</text>
+            <text class="field-type" x="1478" y="920" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="938"></text>
+            <text class="field-name" x="1260" y="938">source</text>
+            <text class="field-type" x="1478" y="938" text-anchor="end">LeaveRecordSource</text>
+
+            <text class="badge" x="1228" y="956"></text>
+            <text class="field-name" x="1260" y="956">approvalStatus</text>
+            <text class="field-type" x="1478" y="956" text-anchor="end">LeaveApprovalStatus</text>
+
+            <text class="badge" x="1228" y="974"></text>
+            <text class="field-name" x="1260" y="974">sourceRef</text>
+            <text class="field-type" x="1478" y="974" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="992"></text>
+            <text class="field-name" x="1260" y="992">note</text>
+            <text class="field-type" x="1478" y="992" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="1010"></text>
+            <text class="field-name" x="1260" y="1010">effectiveAt</text>
+            <text class="field-type" x="1478" y="1010" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1028"></text>
+            <text class="field-name" x="1260" y="1028">createdAt</text>
+            <text class="field-type" x="1478" y="1028" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1046"></text>
+            <text class="field-name" x="1260" y="1046">updatedAt</text>
+            <text class="field-type" x="1478" y="1046" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1064">FK</text>
+            <text class="field-name" x="1260" y="1064">User</text>
+            <text class="field-type" x="1478" y="1064" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="1218" y="1108" width="270" height="276" rx="4" />
+          <rect class="header" x="1218" y="1108" width="270" height="28" rx="4" />
+          <text class="table-title" x="1230" y="1127">LeaveUsageRecord</text>
+
+            <text class="badge" x="1228" y="1158">PK</text>
+            <text class="field-name" x="1260" y="1158">id</text>
+            <text class="field-type" x="1478" y="1158" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="1176"></text>
+            <text class="field-name" x="1260" y="1176">userId</text>
+            <text class="field-type" x="1478" y="1176" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="1194"></text>
+            <text class="field-name" x="1260" y="1194">leaveType</text>
+            <text class="field-type" x="1478" y="1194" text-anchor="end">LeaveType</text>
+
+            <text class="badge" x="1228" y="1212"></text>
+            <text class="field-name" x="1260" y="1212">startTime</text>
+            <text class="field-type" x="1478" y="1212" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1230"></text>
+            <text class="field-name" x="1260" y="1230">endTime</text>
+            <text class="field-type" x="1478" y="1230" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1248"></text>
+            <text class="field-name" x="1260" y="1248">hours</text>
+            <text class="field-type" x="1478" y="1248" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1266"></text>
+            <text class="field-name" x="1260" y="1266">source</text>
+            <text class="field-type" x="1478" y="1266" text-anchor="end">LeaveRecordSource</text>
+
+            <text class="badge" x="1228" y="1284"></text>
+            <text class="field-name" x="1260" y="1284">approvalStatus</text>
+            <text class="field-type" x="1478" y="1284" text-anchor="end">LeaveApprovalStatus</text>
+
+            <text class="badge" x="1228" y="1302"></text>
+            <text class="field-name" x="1260" y="1302">sourceRef</text>
+            <text class="field-type" x="1478" y="1302" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="1320"></text>
+            <text class="field-name" x="1260" y="1320">note</text>
+            <text class="field-type" x="1478" y="1320" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="1338"></text>
+            <text class="field-name" x="1260" y="1338">createdAt</text>
+            <text class="field-type" x="1478" y="1338" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1356"></text>
+            <text class="field-name" x="1260" y="1356">updatedAt</text>
+            <text class="field-type" x="1478" y="1356" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1374">FK</text>
+            <text class="field-name" x="1260" y="1374">User</text>
+            <text class="field-type" x="1478" y="1374" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="1588" width="270" height="312" rx="4" />
+          <rect class="header" x="828" y="1588" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="1607">FeishuApprovalProcessRecord</text>
+
+            <text class="badge" x="838" y="1638">PK</text>
+            <text class="field-name" x="870" y="1638">id</text>
+            <text class="field-type" x="1088" y="1638" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1656"></text>
+            <text class="field-name" x="870" y="1656">approvalType</text>
+            <text class="field-type" x="1088" y="1656" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1674">UQ</text>
+            <text class="field-name" x="870" y="1674">sourceInstanceId</text>
+            <text class="field-type" x="1088" y="1674" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="1692"></text>
+            <text class="field-name" x="870" y="1692">sourceSerialNumber</text>
+            <text class="field-type" x="1088" y="1692" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1710"></text>
+            <text class="field-name" x="870" y="1710">applicantId</text>
+            <text class="field-type" x="1088" y="1710" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1728"></text>
+            <text class="field-name" x="870" y="1728">matchedUserId</text>
+            <text class="field-type" x="1088" y="1728" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1746"></text>
+            <text class="field-name" x="870" y="1746">processStatus</text>
+            <text class="field-type" x="1088" y="1746" text-anchor="end">FeishuApprovalProcessStatus</text>
+
+            <text class="badge" x="838" y="1764"></text>
+            <text class="field-name" x="870" y="1764">processError</text>
+            <text class="field-type" x="1088" y="1764" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1782"></text>
+            <text class="field-name" x="870" y="1782">processedAt</text>
+            <text class="field-type" x="1088" y="1782" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="838" y="1800"></text>
+            <text class="field-name" x="870" y="1800">linkedLeaveRecordId</text>
+            <text class="field-type" x="1088" y="1800" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1818"></text>
+            <text class="field-name" x="870" y="1818">linkedReportItemId</text>
+            <text class="field-type" x="1088" y="1818" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1836"></text>
+            <text class="field-name" x="870" y="1836">linkedBalanceLedgerId</text>
+            <text class="field-type" x="1088" y="1836" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="1854"></text>
+            <text class="field-name" x="870" y="1854">rawDetailSnapshot</text>
+            <text class="field-type" x="1088" y="1854" text-anchor="end">Json?</text>
+
+            <text class="badge" x="838" y="1872"></text>
+            <text class="field-name" x="870" y="1872">createdAt</text>
+            <text class="field-type" x="1088" y="1872" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="1890"></text>
+            <text class="field-name" x="870" y="1890">updatedAt</text>
+            <text class="field-type" x="1088" y="1890" text-anchor="end">DateTime</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="304" width="270" height="168" rx="4" />
+          <rect class="header" x="438" y="304" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="323">Milestone</text>
+
+            <text class="badge" x="448" y="354">PK</text>
+            <text class="field-name" x="480" y="354">id</text>
+            <text class="field-type" x="698" y="354" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="372"></text>
+            <text class="field-name" x="480" y="372">phaseId</text>
+            <text class="field-type" x="698" y="372" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="390"></text>
+            <text class="field-name" x="480" y="390">name</text>
+            <text class="field-type" x="698" y="390" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="408"></text>
+            <text class="field-name" x="480" y="408">type</text>
+            <text class="field-type" x="698" y="408" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="426"></text>
+            <text class="field-name" x="480" y="426">dueDate</text>
+            <text class="field-type" x="698" y="426" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="448" y="444"></text>
+            <text class="field-name" x="480" y="444">status</text>
+            <text class="field-type" x="698" y="444" text-anchor="end">MilestoneStatus</text>
+
+            <text class="badge" x="448" y="462">FK</text>
+            <text class="field-name" x="480" y="462">ProjectPhase</text>
+            <text class="field-type" x="698" y="462" text-anchor="end">ProjectPhase</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="1934" width="270" height="276" rx="4" />
+          <rect class="header" x="828" y="1934" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="1953">MonthlySummary</text>
+
+            <text class="badge" x="838" y="1984">PK</text>
+            <text class="field-name" x="870" y="1984">id</text>
+            <text class="field-type" x="1088" y="1984" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2002"></text>
+            <text class="field-name" x="870" y="2002">userId</text>
+            <text class="field-type" x="1088" y="2002" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2020"></text>
+            <text class="field-name" x="870" y="2020">month</text>
+            <text class="field-type" x="1088" y="2020" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2038"></text>
+            <text class="field-name" x="870" y="2038">totalHours</text>
+            <text class="field-type" x="1088" y="2038" text-anchor="end">Float</text>
+
+            <text class="badge" x="838" y="2056"></text>
+            <text class="field-name" x="870" y="2056">overtimeHours</text>
+            <text class="field-type" x="1088" y="2056" text-anchor="end">Float</text>
+
+            <text class="badge" x="838" y="2074"></text>
+            <text class="field-name" x="870" y="2074">workDays</text>
+            <text class="field-type" x="1088" y="2074" text-anchor="end">Int</text>
+
+            <text class="badge" x="838" y="2092"></text>
+            <text class="field-name" x="870" y="2092">status</text>
+            <text class="field-type" x="1088" y="2092" text-anchor="end">ReviewStatus</text>
+
+            <text class="badge" x="838" y="2110"></text>
+            <text class="field-name" x="870" y="2110">leaderNote</text>
+            <text class="field-type" x="1088" y="2110" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="2128"></text>
+            <text class="field-name" x="870" y="2128">employeeAckAt</text>
+            <text class="field-type" x="1088" y="2128" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="838" y="2146"></text>
+            <text class="field-name" x="870" y="2146">leaderConfirmAt</text>
+            <text class="field-type" x="1088" y="2146" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="838" y="2164"></text>
+            <text class="field-name" x="870" y="2164">createdAt</text>
+            <text class="field-type" x="1088" y="2164" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="2182"></text>
+            <text class="field-name" x="870" y="2182">updatedAt</text>
+            <text class="field-type" x="1088" y="2182" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="2200">FK</text>
+            <text class="field-name" x="870" y="2200">user</text>
+            <text class="field-type" x="1088" y="2200" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="48" y="434" width="270" height="204" rx="4" />
+          <rect class="header" x="48" y="434" width="270" height="28" rx="4" />
+          <text class="table-title" x="60" y="453">PermissionRule</text>
+
+            <text class="badge" x="58" y="484">PK</text>
+            <text class="field-name" x="90" y="484">id</text>
+            <text class="field-type" x="308" y="484" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="502"></text>
+            <text class="field-name" x="90" y="502">templateId</text>
+            <text class="field-type" x="308" y="502" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="520"></text>
+            <text class="field-name" x="90" y="520">resource</text>
+            <text class="field-type" x="308" y="520" text-anchor="end">PermissionResource</text>
+
+            <text class="badge" x="58" y="538"></text>
+            <text class="field-name" x="90" y="538">level</text>
+            <text class="field-type" x="308" y="538" text-anchor="end">PermissionLevel</text>
+
+            <text class="badge" x="58" y="556"></text>
+            <text class="field-name" x="90" y="556">scope</text>
+            <text class="field-type" x="308" y="556" text-anchor="end">PermissionScope</text>
+
+            <text class="badge" x="58" y="574"></text>
+            <text class="field-name" x="90" y="574">actions</text>
+            <text class="field-type" x="308" y="574" text-anchor="end">String?</text>
+
+            <text class="badge" x="58" y="592"></text>
+            <text class="field-name" x="90" y="592">createdAt</text>
+            <text class="field-type" x="308" y="592" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="58" y="610"></text>
+            <text class="field-name" x="90" y="610">updatedAt</text>
+            <text class="field-type" x="308" y="610" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="58" y="628">FK</text>
+            <text class="field-name" x="90" y="628">PermissionTemplate</text>
+            <text class="field-type" x="308" y="628" text-anchor="end">PermissionTemplate</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="48" y="672" width="270" height="222" rx="4" />
+          <rect class="header" x="48" y="672" width="270" height="28" rx="4" />
+          <text class="table-title" x="60" y="691">PermissionTemplate</text>
+
+            <text class="badge" x="58" y="722">PK</text>
+            <text class="field-name" x="90" y="722">id</text>
+            <text class="field-type" x="308" y="722" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="740">UQ</text>
+            <text class="field-name" x="90" y="740">key</text>
+            <text class="field-type" x="308" y="740" text-anchor="end">String?</text>
+
+            <text class="badge" x="58" y="758"></text>
+            <text class="field-name" x="90" y="758">name</text>
+            <text class="field-type" x="308" y="758" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="776"></text>
+            <text class="field-name" x="90" y="776">description</text>
+            <text class="field-type" x="308" y="776" text-anchor="end">String?</text>
+
+            <text class="badge" x="58" y="794"></text>
+            <text class="field-name" x="90" y="794">isSystem</text>
+            <text class="field-type" x="308" y="794" text-anchor="end">Boolean</text>
+
+            <text class="badge" x="58" y="812"></text>
+            <text class="field-name" x="90" y="812">sort</text>
+            <text class="field-type" x="308" y="812" text-anchor="end">Int</text>
+
+            <text class="badge" x="58" y="830"></text>
+            <text class="field-name" x="90" y="830">createdAt</text>
+            <text class="field-type" x="308" y="830" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="58" y="848"></text>
+            <text class="field-name" x="90" y="848">updatedAt</text>
+            <text class="field-type" x="308" y="848" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="58" y="866"></text>
+            <text class="field-name" x="90" y="866">PermissionRule</text>
+            <text class="field-type" x="308" y="866" text-anchor="end">PermissionRule[]</text>
+
+            <text class="badge" x="58" y="884"></text>
+            <text class="field-name" x="90" y="884">PermissionTemplateMember</text>
+            <text class="field-type" x="308" y="884" text-anchor="end">PermissionTemplateMember[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="48" y="928" width="270" height="150" rx="4" />
+          <rect class="header" x="48" y="928" width="270" height="28" rx="4" />
+          <text class="table-title" x="60" y="947">PermissionTemplateMember</text>
+
+            <text class="badge" x="58" y="978">PK</text>
+            <text class="field-name" x="90" y="978">id</text>
+            <text class="field-type" x="308" y="978" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="996"></text>
+            <text class="field-name" x="90" y="996">templateId</text>
+            <text class="field-type" x="308" y="996" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="1014"></text>
+            <text class="field-name" x="90" y="1014">userId</text>
+            <text class="field-type" x="308" y="1014" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="1032"></text>
+            <text class="field-name" x="90" y="1032">createdAt</text>
+            <text class="field-type" x="308" y="1032" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="58" y="1050">FK</text>
+            <text class="field-name" x="90" y="1050">User</text>
+            <text class="field-type" x="308" y="1050" text-anchor="end">User</text>
+
+            <text class="badge" x="58" y="1068">FK</text>
+            <text class="field-name" x="90" y="1068">PermissionTemplate</text>
+            <text class="field-type" x="308" y="1068" text-anchor="end">PermissionTemplate</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="438" y="1346" width="270" height="294" rx="4" />
+          <rect class="header" x="438" y="1346" width="270" height="28" rx="4" />
+          <text class="table-title" x="450" y="1365">ProjectCategoryBusinessRule</text>
+
+            <text class="badge" x="448" y="1396">PK</text>
+            <text class="field-name" x="480" y="1396">id</text>
+            <text class="field-type" x="698" y="1396" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1414">UQ</text>
+            <text class="field-name" x="480" y="1414">categoryId</text>
+            <text class="field-type" x="698" y="1414" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1432"></text>
+            <text class="field-name" x="480" y="1432">requiredHoursPerDay</text>
+            <text class="field-type" x="698" y="1432" text-anchor="end">Float?</text>
+
+            <text class="badge" x="448" y="1450"></text>
+            <text class="field-name" x="480" y="1450">maxOvertimeHours</text>
+            <text class="field-type" x="698" y="1450" text-anchor="end">Float?</text>
+
+            <text class="badge" x="448" y="1468"></text>
+            <text class="field-name" x="480" y="1468">requiresApproval</text>
+            <text class="field-type" x="698" y="1468" text-anchor="end">Boolean</text>
+
+            <text class="badge" x="448" y="1486"></text>
+            <text class="field-name" x="480" y="1486">approvalLevel</text>
+            <text class="field-type" x="698" y="1486" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="1504"></text>
+            <text class="field-name" x="480" y="1504">budgetControlEnabled</text>
+            <text class="field-type" x="698" y="1504" text-anchor="end">Boolean</text>
+
+            <text class="badge" x="448" y="1522"></text>
+            <text class="field-name" x="480" y="1522">hourlyRate</text>
+            <text class="field-type" x="698" y="1522" text-anchor="end">Float?</text>
+
+            <text class="badge" x="448" y="1540"></text>
+            <text class="field-name" x="480" y="1540">workflowType</text>
+            <text class="field-type" x="698" y="1540" text-anchor="end">String?</text>
+
+            <text class="badge" x="448" y="1558"></text>
+            <text class="field-name" x="480" y="1558">reportFrequency</text>
+            <text class="field-type" x="698" y="1558" text-anchor="end">String</text>
+
+            <text class="badge" x="448" y="1576"></text>
+            <text class="field-name" x="480" y="1576">allowTimeModification</text>
+            <text class="field-type" x="698" y="1576" text-anchor="end">Boolean</text>
+
+            <text class="badge" x="448" y="1594"></text>
+            <text class="field-name" x="480" y="1594">createdAt</text>
+            <text class="field-type" x="698" y="1594" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="448" y="1612"></text>
+            <text class="field-name" x="480" y="1612">updatedAt</text>
+            <text class="field-type" x="698" y="1612" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="448" y="1630">FK</text>
+            <text class="field-name" x="480" y="1630">ProjectCategory</text>
+            <text class="field-type" x="698" y="1630" text-anchor="end">ProjectCategory</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="1218" y="1800" width="270" height="312" rx="4" />
+          <rect class="header" x="1218" y="1800" width="270" height="28" rx="4" />
+          <text class="table-title" x="1230" y="1819">SalaryRuleConfig</text>
+
+            <text class="badge" x="1228" y="1850">PK</text>
+            <text class="field-name" x="1260" y="1850">id</text>
+            <text class="field-type" x="1478" y="1850" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="1868"></text>
+            <text class="field-name" x="1260" y="1868">projectId</text>
+            <text class="field-type" x="1478" y="1868" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="1886"></text>
+            <text class="field-name" x="1260" y="1886">userId</text>
+            <text class="field-type" x="1478" y="1886" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="1904"></text>
+            <text class="field-name" x="1260" y="1904">hourlyRatePercentage</text>
+            <text class="field-type" x="1478" y="1904" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1922"></text>
+            <text class="field-name" x="1260" y="1922">annualLeavePayPercentage</text>
+            <text class="field-type" x="1478" y="1922" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1940"></text>
+            <text class="field-name" x="1260" y="1940">compTimePayPercentage</text>
+            <text class="field-type" x="1478" y="1940" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1958"></text>
+            <text class="field-name" x="1260" y="1958">personalLeavePayPercentage</text>
+            <text class="field-type" x="1478" y="1958" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1976"></text>
+            <text class="field-name" x="1260" y="1976">standardDailyHours</text>
+            <text class="field-type" x="1478" y="1976" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1994"></text>
+            <text class="field-name" x="1260" y="1994">effectiveFrom</text>
+            <text class="field-type" x="1478" y="1994" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="2012"></text>
+            <text class="field-name" x="1260" y="2012">effectiveTo</text>
+            <text class="field-type" x="1478" y="2012" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="1228" y="2030"></text>
+            <text class="field-name" x="1260" y="2030">createdAt</text>
+            <text class="field-type" x="1478" y="2030" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="2048"></text>
+            <text class="field-name" x="1260" y="2048">updatedAt</text>
+            <text class="field-type" x="1478" y="2048" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="2066"></text>
+            <text class="field-name" x="1260" y="2066">sickLeavePayPercentages</text>
+            <text class="field-type" x="1478" y="2066" text-anchor="end">Json</text>
+
+            <text class="badge" x="1228" y="2084">FK</text>
+            <text class="field-name" x="1260" y="2084">User</text>
+            <text class="field-type" x="1478" y="2084" text-anchor="end">User?</text>
+
+            <text class="badge" x="1228" y="2102">FK</text>
+            <text class="field-name" x="1260" y="2102">Project</text>
+            <text class="field-type" x="1478" y="2102" text-anchor="end">Project?</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="1218" y="322" width="270" height="258" rx="4" />
+          <rect class="header" x="1218" y="322" width="270" height="28" rx="4" />
+          <text class="table-title" x="1230" y="341">EmployeePayRule</text>
+
+            <text class="badge" x="1228" y="372">PK</text>
+            <text class="field-name" x="1260" y="372">id</text>
+            <text class="field-type" x="1478" y="372" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="390"></text>
+            <text class="field-name" x="1260" y="390">userId</text>
+            <text class="field-type" x="1478" y="390" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="408"></text>
+            <text class="field-name" x="1260" y="408">employeeType</text>
+            <text class="field-type" x="1478" y="408" text-anchor="end">EmployeeType</text>
+
+            <text class="badge" x="1228" y="426"></text>
+            <text class="field-name" x="1260" y="426">payMode</text>
+            <text class="field-type" x="1478" y="426" text-anchor="end">EmployeePayMode</text>
+
+            <text class="badge" x="1228" y="444"></text>
+            <text class="field-name" x="1260" y="444">standardDailyHours</text>
+            <text class="field-type" x="1478" y="444" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="462"></text>
+            <text class="field-name" x="1260" y="462">standardWeeklyHours</text>
+            <text class="field-type" x="1478" y="462" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="480"></text>
+            <text class="field-name" x="1260" y="480">effectiveFrom</text>
+            <text class="field-type" x="1478" y="480" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="498"></text>
+            <text class="field-name" x="1260" y="498">enabled</text>
+            <text class="field-type" x="1478" y="498" text-anchor="end">Boolean</text>
+
+            <text class="badge" x="1228" y="516"></text>
+            <text class="field-name" x="1260" y="516">note</text>
+            <text class="field-type" x="1478" y="516" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="534"></text>
+            <text class="field-name" x="1260" y="534">createdAt</text>
+            <text class="field-type" x="1478" y="534" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="552"></text>
+            <text class="field-name" x="1260" y="552">updatedAt</text>
+            <text class="field-type" x="1478" y="552" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="570">FK</text>
+            <text class="field-name" x="1260" y="570">User</text>
+            <text class="field-type" x="1478" y="570" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="1218" y="1418" width="270" height="348" rx="4" />
+          <rect class="header" x="1218" y="1418" width="270" height="28" rx="4" />
+          <text class="table-title" x="1230" y="1437">SalaryRecordSnapshot</text>
+
+            <text class="badge" x="1228" y="1468">PK</text>
+            <text class="field-name" x="1260" y="1468">id</text>
+            <text class="field-type" x="1478" y="1468" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="1486"></text>
+            <text class="field-name" x="1260" y="1486">userId</text>
+            <text class="field-type" x="1478" y="1486" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="1504"></text>
+            <text class="field-name" x="1260" y="1504">period</text>
+            <text class="field-type" x="1478" y="1504" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="1522"></text>
+            <text class="field-name" x="1260" y="1522">totalHours</text>
+            <text class="field-type" x="1478" y="1522" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1540"></text>
+            <text class="field-name" x="1260" y="1540">annualLeaveHours</text>
+            <text class="field-type" x="1478" y="1540" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1558"></text>
+            <text class="field-name" x="1260" y="1558">compTimeHours</text>
+            <text class="field-type" x="1478" y="1558" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1576"></text>
+            <text class="field-name" x="1260" y="1576">personalLeaveHours</text>
+            <text class="field-type" x="1478" y="1576" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1594"></text>
+            <text class="field-name" x="1260" y="1594">overtimeHours</text>
+            <text class="field-type" x="1478" y="1594" text-anchor="end">Float</text>
+
+            <text class="badge" x="1228" y="1612"></text>
+            <text class="field-name" x="1260" y="1612">salaryDetails</text>
+            <text class="field-type" x="1478" y="1612" text-anchor="end">Json</text>
+
+            <text class="badge" x="1228" y="1630"></text>
+            <text class="field-name" x="1260" y="1630">ruleSnapshot</text>
+            <text class="field-type" x="1478" y="1630" text-anchor="end">Json</text>
+
+            <text class="badge" x="1228" y="1648"></text>
+            <text class="field-name" x="1260" y="1648">calculatedAt</text>
+            <text class="field-type" x="1478" y="1648" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1666"></text>
+            <text class="field-name" x="1260" y="1666">calculatedBy</text>
+            <text class="field-type" x="1478" y="1666" text-anchor="end">String</text>
+
+            <text class="badge" x="1228" y="1684"></text>
+            <text class="field-name" x="1260" y="1684">confirmedAt</text>
+            <text class="field-type" x="1478" y="1684" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="1228" y="1702"></text>
+            <text class="field-name" x="1260" y="1702">confirmedBy</text>
+            <text class="field-type" x="1478" y="1702" text-anchor="end">String?</text>
+
+            <text class="badge" x="1228" y="1720"></text>
+            <text class="field-name" x="1260" y="1720">createdAt</text>
+            <text class="field-type" x="1478" y="1720" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1738"></text>
+            <text class="field-name" x="1260" y="1738">updatedAt</text>
+            <text class="field-type" x="1478" y="1738" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="1228" y="1756">FK</text>
+            <text class="field-name" x="1260" y="1756">user</text>
+            <text class="field-type" x="1478" y="1756" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="48" y="1112" width="270" height="186" rx="4" />
+          <rect class="header" x="48" y="1112" width="270" height="28" rx="4" />
+          <text class="table-title" x="60" y="1131">UserCategory</text>
+
+            <text class="badge" x="58" y="1162">PK</text>
+            <text class="field-name" x="90" y="1162">id</text>
+            <text class="field-type" x="308" y="1162" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="1180">UQ</text>
+            <text class="field-name" x="90" y="1180">name</text>
+            <text class="field-type" x="308" y="1180" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="1198">UQ</text>
+            <text class="field-name" x="90" y="1198">code</text>
+            <text class="field-type" x="308" y="1198" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="1216"></text>
+            <text class="field-name" x="90" y="1216">sort</text>
+            <text class="field-type" x="308" y="1216" text-anchor="end">Int</text>
+
+            <text class="badge" x="58" y="1234"></text>
+            <text class="field-name" x="90" y="1234">createdAt</text>
+            <text class="field-type" x="308" y="1234" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="58" y="1252"></text>
+            <text class="field-name" x="90" y="1252">updatedAt</text>
+            <text class="field-type" x="308" y="1252" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="58" y="1270"></text>
+            <text class="field-name" x="90" y="1270">User</text>
+            <text class="field-type" x="308" y="1270" text-anchor="end">User[]</text>
+
+            <text class="badge" x="58" y="1288"></text>
+            <text class="field-name" x="90" y="1288">UserCategoryBusinessRule</text>
+            <text class="field-type" x="308" y="1288" text-anchor="end">UserCategoryBusinessRule?</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="48" y="1332" width="270" height="330" rx="4" />
+          <rect class="header" x="48" y="1332" width="270" height="28" rx="4" />
+          <text class="table-title" x="60" y="1351">UserCategoryBusinessRule</text>
+
+            <text class="badge" x="58" y="1382">PK</text>
+            <text class="field-name" x="90" y="1382">id</text>
+            <text class="field-type" x="308" y="1382" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="1400">UQ</text>
+            <text class="field-name" x="90" y="1400">categoryId</text>
+            <text class="field-type" x="308" y="1400" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="1418"></text>
+            <text class="field-name" x="90" y="1418">salaryCalculationMethod</text>
+            <text class="field-type" x="308" y="1418" text-anchor="end">String</text>
+
+            <text class="badge" x="58" y="1436"></text>
+            <text class="field-name" x="90" y="1436">baseSalary</text>
+            <text class="field-type" x="308" y="1436" text-anchor="end">Float?</text>
+
+            <text class="badge" x="58" y="1454"></text>
+            <text class="field-name" x="90" y="1454">overtimeRate</text>
+            <text class="field-type" x="308" y="1454" text-anchor="end">Float</text>
+
+            <text class="badge" x="58" y="1472"></text>
+            <text class="field-name" x="90" y="1472">commissionRate</text>
+            <text class="field-type" x="308" y="1472" text-anchor="end">Float?</text>
+
+            <text class="badge" x="58" y="1490"></text>
+            <text class="field-name" x="90" y="1490">defaultPermissions</text>
+            <text class="field-type" x="308" y="1490" text-anchor="end">String?</text>
+
+            <text class="badge" x="58" y="1508"></text>
+            <text class="field-name" x="90" y="1508">maxProjectAccessCount</text>
+            <text class="field-type" x="308" y="1508" text-anchor="end">Int?</text>
+
+            <text class="badge" x="58" y="1526"></text>
+            <text class="field-name" x="90" y="1526">maxConcurrentProjects</text>
+            <text class="field-type" x="308" y="1526" text-anchor="end">Int?</text>
+
+            <text class="badge" x="58" y="1544"></text>
+            <text class="field-name" x="90" y="1544">workScheduleType</text>
+            <text class="field-type" x="308" y="1544" text-anchor="end">String?</text>
+
+            <text class="badge" x="58" y="1562"></text>
+            <text class="field-name" x="90" y="1562">standardDailyHours</text>
+            <text class="field-type" x="308" y="1562" text-anchor="end">Float?</text>
+
+            <text class="badge" x="58" y="1580"></text>
+            <text class="field-name" x="90" y="1580">allowedFeatures</text>
+            <text class="field-type" x="308" y="1580" text-anchor="end">String?</text>
+
+            <text class="badge" x="58" y="1598"></text>
+            <text class="field-name" x="90" y="1598">restrictedFeatures</text>
+            <text class="field-type" x="308" y="1598" text-anchor="end">String?</text>
+
+            <text class="badge" x="58" y="1616"></text>
+            <text class="field-name" x="90" y="1616">createdAt</text>
+            <text class="field-type" x="308" y="1616" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="58" y="1634"></text>
+            <text class="field-name" x="90" y="1634">updatedAt</text>
+            <text class="field-type" x="308" y="1634" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="58" y="1652">FK</text>
+            <text class="field-name" x="90" y="1652">UserCategory</text>
+            <text class="field-type" x="308" y="1652" text-anchor="end">UserCategory</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="2244" width="270" height="312" rx="4" />
+          <rect class="header" x="828" y="2244" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="2263">WeeklyHoursReview</text>
+
+            <text class="badge" x="838" y="2294">PK</text>
+            <text class="field-name" x="870" y="2294">id</text>
+            <text class="field-type" x="1088" y="2294" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2312"></text>
+            <text class="field-name" x="870" y="2312">userId</text>
+            <text class="field-type" x="1088" y="2312" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2330"></text>
+            <text class="field-name" x="870" y="2330">reviewerId</text>
+            <text class="field-type" x="1088" y="2330" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2348"></text>
+            <text class="field-name" x="870" y="2348">weekStart</text>
+            <text class="field-type" x="1088" y="2348" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="2366"></text>
+            <text class="field-name" x="870" y="2366">totalHours</text>
+            <text class="field-type" x="1088" y="2366" text-anchor="end">Float</text>
+
+            <text class="badge" x="838" y="2384"></text>
+            <text class="field-name" x="870" y="2384">expectedHours</text>
+            <text class="field-type" x="1088" y="2384" text-anchor="end">Float</text>
+
+            <text class="badge" x="838" y="2402"></text>
+            <text class="field-name" x="870" y="2402">overtimeHours</text>
+            <text class="field-type" x="1088" y="2402" text-anchor="end">Float</text>
+
+            <text class="badge" x="838" y="2420"></text>
+            <text class="field-name" x="870" y="2420">status</text>
+            <text class="field-type" x="1088" y="2420" text-anchor="end">ReviewStatus</text>
+
+            <text class="badge" x="838" y="2438"></text>
+            <text class="field-name" x="870" y="2438">leaderNote</text>
+            <text class="field-type" x="1088" y="2438" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="2456"></text>
+            <text class="field-name" x="870" y="2456">employeeNote</text>
+            <text class="field-type" x="1088" y="2456" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="2474"></text>
+            <text class="field-name" x="870" y="2474">confirmedAt</text>
+            <text class="field-type" x="1088" y="2474" text-anchor="end">DateTime?</text>
+
+            <text class="badge" x="838" y="2492"></text>
+            <text class="field-name" x="870" y="2492">createdAt</text>
+            <text class="field-type" x="1088" y="2492" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="2510"></text>
+            <text class="field-name" x="870" y="2510">updatedAt</text>
+            <text class="field-type" x="1088" y="2510" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="2528">FK</text>
+            <text class="field-name" x="870" y="2528">reviewer</text>
+            <text class="field-type" x="1088" y="2528" text-anchor="end">User</text>
+
+            <text class="badge" x="838" y="2546">FK</text>
+            <text class="field-name" x="870" y="2546">user</text>
+            <text class="field-type" x="1088" y="2546" text-anchor="end">User</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="2590" width="270" height="240" rx="4" />
+          <rect class="header" x="828" y="2590" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="2609">WeeklyPlan</text>
+
+            <text class="badge" x="838" y="2640">PK</text>
+            <text class="field-name" x="870" y="2640">id</text>
+            <text class="field-type" x="1088" y="2640" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2658"></text>
+            <text class="field-name" x="870" y="2658">projectId</text>
+            <text class="field-type" x="1088" y="2658" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2676"></text>
+            <text class="field-name" x="870" y="2676">weekStart</text>
+            <text class="field-type" x="1088" y="2676" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="2694"></text>
+            <text class="field-name" x="870" y="2694">note</text>
+            <text class="field-type" x="1088" y="2694" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="2712"></text>
+            <text class="field-name" x="870" y="2712">createdById</text>
+            <text class="field-type" x="1088" y="2712" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2730"></text>
+            <text class="field-name" x="870" y="2730">createdAt</text>
+            <text class="field-type" x="1088" y="2730" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="2748"></text>
+            <text class="field-name" x="870" y="2748">updatedAt</text>
+            <text class="field-type" x="1088" y="2748" text-anchor="end">DateTime</text>
+
+            <text class="badge" x="838" y="2766">FK</text>
+            <text class="field-name" x="870" y="2766">User</text>
+            <text class="field-type" x="1088" y="2766" text-anchor="end">User</text>
+
+            <text class="badge" x="838" y="2784">FK</text>
+            <text class="field-name" x="870" y="2784">Project</text>
+            <text class="field-type" x="1088" y="2784" text-anchor="end">Project</text>
+
+            <text class="badge" x="838" y="2802"></text>
+            <text class="field-name" x="870" y="2802">items</text>
+            <text class="field-type" x="1088" y="2802" text-anchor="end">WeeklyPlanItem[]</text>
+
+            <text class="badge" x="838" y="2820"></text>
+            <text class="field-name" x="870" y="2820">memberOverrides</text>
+            <text class="field-type" x="1088" y="2820" text-anchor="end">WeeklyPlanMemberOverride[]</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="2864" width="270" height="132" rx="4" />
+          <rect class="header" x="828" y="2864" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="2883">WeeklyPlanItem</text>
+
+            <text class="badge" x="838" y="2914">PK</text>
+            <text class="field-name" x="870" y="2914">id</text>
+            <text class="field-type" x="1088" y="2914" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2932"></text>
+            <text class="field-name" x="870" y="2932">weeklyPlanId</text>
+            <text class="field-type" x="1088" y="2932" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="2950"></text>
+            <text class="field-name" x="870" y="2950">sort</text>
+            <text class="field-type" x="1088" y="2950" text-anchor="end">Int</text>
+
+            <text class="badge" x="838" y="2968"></text>
+            <text class="field-name" x="870" y="2968">focusNote</text>
+            <text class="field-type" x="1088" y="2968" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="2986">FK</text>
+            <text class="field-name" x="870" y="2986">WeeklyPlan</text>
+            <text class="field-type" x="1088" y="2986" text-anchor="end">WeeklyPlan</text>
+        </g>
+
+        <g class="table">
+          <rect class="card" x="828" y="3030" width="270" height="168" rx="4" />
+          <rect class="header" x="828" y="3030" width="270" height="28" rx="4" />
+          <text class="table-title" x="840" y="3049">WeeklyPlanMemberOverride</text>
+
+            <text class="badge" x="838" y="3080">PK</text>
+            <text class="field-name" x="870" y="3080">id</text>
+            <text class="field-type" x="1088" y="3080" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="3098"></text>
+            <text class="field-name" x="870" y="3098">weeklyPlanId</text>
+            <text class="field-type" x="1088" y="3098" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="3116"></text>
+            <text class="field-name" x="870" y="3116">userId</text>
+            <text class="field-type" x="1088" y="3116" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="3134"></text>
+            <text class="field-name" x="870" y="3134">projectIds</text>
+            <text class="field-type" x="1088" y="3134" text-anchor="end">String</text>
+
+            <text class="badge" x="838" y="3152"></text>
+            <text class="field-name" x="870" y="3152">note</text>
+            <text class="field-type" x="1088" y="3152" text-anchor="end">String?</text>
+
+            <text class="badge" x="838" y="3170">FK</text>
+            <text class="field-name" x="870" y="3170">user</text>
+            <text class="field-type" x="1088" y="3170" text-anchor="end">User</text>
+
+            <text class="badge" x="838" y="3188">FK</text>
+            <text class="field-name" x="870" y="3188">WeeklyPlan</text>
+            <text class="field-type" x="1088" y="3188" text-anchor="end">WeeklyPlan</text>
+        </g>
+</svg>

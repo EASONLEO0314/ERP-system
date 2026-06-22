@@ -39,7 +39,6 @@ enum PermissionResource {
   DICTIONARY
   AUDIT_LOG
   EXPORT
-  AI
   PERMISSION_TEMPLATE
   PROJECT_HEALTH
   APPROVAL
@@ -69,6 +68,14 @@ enum LeaveApprovalStatus {
   APPROVED
   REJECTED
   CANCELED
+}
+
+enum FeishuApprovalProcessStatus {
+  PENDING
+  PROCESSED
+  FAILED
+  REVOKED
+  IGNORED
 }
 
 enum MilestoneStatus {
@@ -146,8 +153,6 @@ model User {
   annualLeaveBalance                                   Float?                     @default(0)
   employeeType                                         EmployeeType               @default(FULL_TIME)
   compTimeBalance                                      Float?                     @default(0)
-  aiChatSessions                                       AiChatSession[]
-  aiUsageLogs                                          AiUsageLog[]
   AuditLog                                             AuditLog[]
   Customer                                             Customer[]
   filledReports                                        DailyReport[]              @relation("ReportFiller")
@@ -271,6 +276,7 @@ model ProjectCategory {
   templateKey                 String
   projects                    Project[]
   ProjectCategoryBusinessRule ProjectCategoryBusinessRule?
+  ProjectRoleCategory         ProjectRoleCategory[]
 }
 
 model PhaseTemplate {
@@ -311,10 +317,47 @@ model ProjectMember {
 }
 
 model ProjectRole {
-  id      String          @id @default(cuid())
-  name    String          @unique
-  sort    Int             @default(0)
-  members ProjectMember[]
+  id                            String                          @id @default(cuid())
+  name                          String                          @unique
+  code                          String?                         @unique
+  enabled                       Boolean                         @default(true)
+  isDefault                     Boolean                         @default(false)
+  sort                          Int                             @default(0)
+  remark                        String?
+  createdAt                     DateTime                        @default(now())
+  updatedAt                     DateTime                        @updatedAt
+  members                       ProjectMember[]
+  ProjectRoleCategory           ProjectRoleCategory[]
+  ProjectRolePermissionTemplate ProjectRolePermissionTemplate[]
+}
+
+model ProjectRoleCategory {
+  id            String          @id @default(cuid())
+  projectRoleId String
+  categoryId    String
+  isDefault     Boolean         @default(false)
+  sort          Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  ProjectRole   ProjectRole     @relation(fields: [projectRoleId], references: [id], onDelete: Cascade)
+  ProjectCategory ProjectCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([projectRoleId, categoryId])
+  @@index([categoryId, isDefault])
+  @@index([projectRoleId])
+}
+
+model ProjectRolePermissionTemplate {
+  id                   String             @id @default(cuid())
+  projectRoleId        String
+  permissionTemplateId String
+  createdAt            DateTime           @default(now())
+  ProjectRole          ProjectRole        @relation(fields: [projectRoleId], references: [id], onDelete: Cascade)
+  PermissionTemplate   PermissionTemplate @relation(fields: [permissionTemplateId], references: [id], onDelete: Cascade)
+
+  @@unique([projectRoleId, permissionTemplateId])
+  @@index([permissionTemplateId])
+  @@index([projectRoleId])
 }
 
 model ProjectMemberNote {
@@ -327,51 +370,6 @@ model ProjectMemberNote {
   project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId, createdAt])
-}
-
-model AiInsight {
-  id          String   @id @default(cuid())
-  scope       String
-  scopeKey    String
-  content     String
-  generatedAt DateTime @default(now())
-  expiresAt   DateTime
-
-  @@unique([scope, scopeKey])
-  @@index([expiresAt])
-}
-
-model AiUsageLog {
-  id     String @id @default(cuid())
-  userId String
-  date   String
-  count  Int    @default(0)
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, date])
-}
-
-model AiChatSession {
-  id        String          @id @default(cuid())
-  userId    String
-  title     String?
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
-  messages  AiChatMessage[]
-  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, updatedAt])
-}
-
-model AiChatMessage {
-  id        String        @id @default(cuid())
-  sessionId String
-  role      String
-  content   String
-  createdAt DateTime      @default(now())
-  session   AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-
-  @@index([sessionId, createdAt])
 }
 
 model AnnualLeaveRuleConfig {
@@ -502,6 +500,28 @@ model LeaveUsageRecord {
   @@index([userId, startTime])
 }
 
+model FeishuApprovalProcessRecord {
+  id                    String                      @id @default(cuid())
+  approvalType          String
+  sourceInstanceId      String                      @unique
+  sourceSerialNumber    String?
+  applicantId           String?
+  matchedUserId         String?
+  processStatus         FeishuApprovalProcessStatus @default(PENDING)
+  processError          String?
+  processedAt           DateTime?
+  linkedLeaveRecordId   String?
+  linkedReportItemId    String?
+  linkedBalanceLedgerId String?
+  rawDetailSnapshot     Json?
+  createdAt             DateTime                    @default(now())
+  updatedAt             DateTime                    @updatedAt
+
+  @@index([approvalType, processStatus])
+  @@index([matchedUserId])
+  @@index([sourceSerialNumber])
+}
+
 model Milestone {
   id           String       @id @default(cuid())
   phaseId      String
@@ -559,6 +579,7 @@ model PermissionTemplate {
   updatedAt                DateTime
   PermissionRule           PermissionRule[]
   PermissionTemplateMember PermissionTemplateMember[]
+  ProjectRolePermissionTemplate ProjectRolePermissionTemplate[]
 
   @@index([isSystem, sort])
 }

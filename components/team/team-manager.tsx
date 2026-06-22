@@ -256,7 +256,6 @@ export function TeamManager({ reports, projects, departments }: TeamManagerProps
                                   style={getProjectColorStyle(p.name)}
                                 >
                                   {p.name}
-                                  <span className="ml-1 opacity-70">({p.projectRole})</span>
                                 </span>
                               ))
                             ) : (
@@ -333,7 +332,6 @@ export function TeamManager({ reports, projects, departments }: TeamManagerProps
                           style={getProjectColorStyle(p.name)}
                         >
                           {p.name}
-                          <span className="ml-1 opacity-70">({p.projectRole})</span>
                         </span>
                       ))
                     ) : (

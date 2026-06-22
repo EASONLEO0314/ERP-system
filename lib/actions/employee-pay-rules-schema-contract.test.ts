@@ -12,7 +12,7 @@ const client = readFileSync(
   "components/settings/employee-pay-rules-client.tsx",
   "utf8",
 );
-const sidebar = readFileSync("components/app-sidebar.tsx", "utf8");
+const navigation = readFileSync("lib/navigation.ts", "utf8");
 const layout = readFileSync("app/(dashboard)/layout.tsx", "utf8");
 
 assert.match(schema, /enum EmployeePayMode\s*\{[\s\S]*FULL_TIME_DAILY_8H/);
@@ -42,7 +42,7 @@ assert.match(client, /EmployeePayMode/);
 assert.match(page, /超级管理员/);
 assert.match(client, /默认规则/);
 
-assert.match(sidebar, /\/settings\/employee-pay-rules/);
+assert.match(navigation, /\/settings\/employee-pay-rules/);
 assert.match(layout, /\/settings\/employee-pay-rules/);
 assert.match(layout, /SystemRole\.SUPER_ADMIN/);
 

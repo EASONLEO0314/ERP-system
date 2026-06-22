@@ -2,11 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { ProjectStatus, SystemRole } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -28,13 +38,19 @@ import { buildSelectItems, mergeSelectItems, setSelectValue } from "@/lib/utils"
 import { getProjectColorStyle } from "@/lib/project-colors";
 import { formatDate } from "@/lib/dates";
 import { ProjectEditDialog } from "@/components/projects/project-edit-dialog";
+import {
+  addProjectMember,
+  archiveProject,
+  removeProjectMember,
+  updateProjectMemberRole,
+} from "@/lib/actions/projects";
 import type { ProjectListFilter, ProjectDetailData } from "@/lib/actions/projects";
 import type { ProjectHealthResult } from "@/lib/insights/project-health";
 
 type LeaderOption = { id: string; name: string; username: string };
 type CategoryOption = { id: string; name: string; templateKey: string };
 type CustomerOption = { id: string; name: string };
-type ProjectRoleOption = { id: string; name: string };
+type ProjectRoleOption = { id: string; name: string; code?: string | null; categoryDefault?: boolean };
 
 type ProjectRow = {
   id: string;
@@ -286,7 +302,6 @@ type ProjectDetailViewProps = {
   leaders: LeaderOption[];
   projectRoles: ProjectRoleOption[];
   health: ProjectHealthResult | null;
-  cachedBrief: { title: string; content: string } | null;
   customers: CustomerOption[];
   planMembers: Array<{ userId: string; name: string }>;
   fillableProjectsForPlan: Array<{ id: string; name: string }>;
@@ -294,12 +309,58 @@ type ProjectDetailViewProps = {
 
 export function ProjectDetailView({
   project,
+  availableMembers,
   systemRole,
+  projectRoles,
 }: ProjectDetailViewProps) {
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
+  const [memberUserId, setMemberUserId] = useState("");
+  const [memberRoleId, setMemberRoleId] = useState("");
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [confirmationName, setConfirmationName] = useState("");
+  const [isPending, startTransition] = useTransition();
 
-  const canEdit = systemRole === SystemRole.SUPER_ADMIN || systemRole === SystemRole.LEADER;
+  const isArchived = project.status === ProjectStatus.ARCHIVED;
+  const canEdit =
+    !isArchived && (systemRole === SystemRole.SUPER_ADMIN || systemRole === SystemRole.LEADER);
+  const canArchive = systemRole === SystemRole.SUPER_ADMIN && !isArchived;
+  const memberItems = buildSelectItems(
+    availableMembers.map((member) => [member.id, member.name] as [string, string]),
+  );
+  const roleItems = buildSelectItems(
+    projectRoles.map((role) => [
+      role.id,
+      `${role.name}${role.categoryDefault ? "（默认）" : ""}`,
+    ] as [string, string]),
+  );
+
+  function runMemberAction(action: () => Promise<{ success: boolean; message: string }>) {
+    startTransition(async () => {
+      const result = await action();
+      toast[result.success ? "success" : "error"](result.message);
+      if (result.success) {
+        setMemberUserId("");
+        setMemberRoleId("");
+        router.refresh();
+      }
+    });
+  }
+
+  function handleArchiveProject() {
+    startTransition(async () => {
+      const result = await archiveProject({
+        projectId: project.id,
+        confirmationName,
+      });
+      toast[result.success ? "success" : "error"](result.message);
+      if (result.success) {
+        setArchiveOpen(false);
+        setConfirmationName("");
+        router.push("/projects");
+      }
+    });
+  }
 
   return (
     <div className="p-6 space-y-6">
@@ -320,6 +381,11 @@ export function ProjectDetailView({
           )}
         </CardHeader>
         <CardContent className="space-y-3">
+          {isArchived ? (
+            <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              项目已归档/已删除，不会出现在正常业务列表、日报填写和团队项目分配中；历史日报和统计数据会保留。
+            </div>
+          ) : null}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div>
               <span className="text-muted-foreground">状态</span>
@@ -403,19 +469,126 @@ export function ProjectDetailView({
             项目成员 ({project.members.length})
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          {canEdit ? (
+            <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+              <Select
+                value={memberUserId}
+                items={memberItems}
+                onValueChange={setSelectValue(setMemberUserId)}
+              >
+                <SelectTrigger className="w-full">
+                  <LabeledSelectValue items={memberItems} placeholder="选择成员" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableMembers
+                    .filter((member) => !project.members.some((item) => item.userId === member.id))
+                    .map((member) => (
+                      <SelectItem key={member.id} value={member.id}>
+                        {member.name}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              <Select
+                value={memberRoleId}
+                items={roleItems}
+                onValueChange={setSelectValue(setMemberRoleId)}
+              >
+                <SelectTrigger className="w-full">
+                  <LabeledSelectValue items={roleItems} placeholder="选择项目角色" />
+                </SelectTrigger>
+                <SelectContent>
+                  {projectRoles.map((role) => (
+                    <SelectItem key={role.id} value={role.id}>
+                      {role.name}
+                      {role.categoryDefault ? "（默认）" : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                disabled={isPending || !memberUserId || !memberRoleId || projectRoles.length === 0}
+                onClick={() =>
+                  runMemberAction(() =>
+                    addProjectMember({
+                      projectId: project.id,
+                      userId: memberUserId,
+                      projectRoleId: memberRoleId,
+                    }),
+                  )
+                }
+              >
+                添加成员
+              </Button>
+            </div>
+          ) : null}
+
+          {canEdit && projectRoles.length === 0 ? (
+            <p className="text-sm text-destructive">
+              当前项目类型未配置可选项目角色，请先到字典配置维护项目角色。
+            </p>
+          ) : null}
+
           <div className="flex flex-wrap gap-2">
             {project.members.map((m) => (
-              <Badge
+              <span
                 key={m.userId}
-                variant="outline"
-                className="text-sm px-3 py-1"
+                className="inline-flex items-center gap-2 rounded-md border px-3 py-1 text-sm"
               >
                 {m.user.name}
-                <span className="ml-1 text-xs text-muted-foreground">
-                  {m.projectRole.name}
-                </span>
-              </Badge>
+                {canEdit ? (
+                  <Select
+                    value={m.projectRole.id}
+                    onValueChange={(value) => {
+                      if (!value) return;
+                      runMemberAction(() =>
+                        updateProjectMemberRole({
+                          projectId: project.id,
+                          userId: m.userId,
+                          projectRoleId: value,
+                        }),
+                      );
+                    }}
+                  >
+                    <SelectTrigger className="h-7 w-[160px]">
+                      <span className="truncate text-xs">{m.projectRole.name}</span>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {projectRoles.some((role) => role.id === m.projectRole.id) ? null : (
+                        <SelectItem value={m.projectRole.id}>
+                          {m.projectRole.name}（不适用于当前项目类型）
+                        </SelectItem>
+                      )}
+                      {projectRoles.map((role) => (
+                        <SelectItem key={role.id} value={role.id}>
+                          {role.name}
+                          {role.categoryDefault ? "（默认）" : ""}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <span className="text-xs text-muted-foreground">{m.projectRole.name}</span>
+                )}
+                {canEdit ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={isPending}
+                    onClick={() =>
+                      runMemberAction(() =>
+                        removeProjectMember({
+                          projectId: project.id,
+                          userId: m.userId,
+                        }),
+                      )
+                    }
+                  >
+                    移除
+                  </Button>
+                ) : null}
+              </span>
             ))}
           </div>
         </CardContent>
@@ -435,6 +608,67 @@ export function ProjectDetailView({
         categories={[{ id: project.category.id, name: project.category.name }]}
         onSuccess={() => router.refresh()}
       />
+
+      {systemRole === SystemRole.SUPER_ADMIN ? (
+        <Card className="border-destructive/40">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base text-destructive">危险操作</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1 text-sm">
+              <p className="font-medium">删除项目</p>
+              <p className="text-muted-foreground">
+                删除后项目不会出现在正常业务列表中，历史日报、项目成员关系和统计数据会保留。
+              </p>
+            </div>
+            <Button
+              variant="destructive"
+              disabled={!canArchive || isPending}
+              onClick={() => setArchiveOpen(true)}
+            >
+              删除项目
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <Dialog open={archiveOpen} onOpenChange={setArchiveOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>确认删除项目</DialogTitle>
+            <DialogDescription>
+              删除后项目不会出现在正常业务列表中，也不会出现在日报填写、团队项目分配等入口。
+              历史日报、项目成员、客户关联和统计数据会保留。此操作仅超级管理员可执行。
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label>输入项目名称确认</Label>
+            <Input
+              value={confirmationName}
+              onChange={(event) => setConfirmationName(event.target.value)}
+              placeholder={project.name}
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isPending}
+              onClick={() => setArchiveOpen(false)}
+            >
+              取消
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={isPending || confirmationName.trim() !== project.name}
+              onClick={handleArchiveProject}
+            >
+              确认删除
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

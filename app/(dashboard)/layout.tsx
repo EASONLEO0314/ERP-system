@@ -24,6 +24,7 @@ export default async function DashboardLayout({
     canManageDictionaries,
     canViewAuditLog,
     canManagePermissions,
+    canViewApprovals,
     todos,
   ] = await Promise.all([
     hasPermission(user, PermissionResource.ANALYTICS, PermissionLevel.READ),
@@ -35,6 +36,7 @@ export default async function DashboardLayout({
     hasPermission(user, PermissionResource.DICTIONARY, PermissionLevel.MANAGE),
     hasPermission(user, PermissionResource.AUDIT_LOG, PermissionLevel.READ),
     hasPermission(user, PermissionResource.PERMISSION_TEMPLATE, PermissionLevel.MANAGE),
+    hasPermission(user, PermissionResource.APPROVAL, PermissionLevel.READ),
     getLoginTodos(),
   ]);
   const todoCount = todos.length;
@@ -47,11 +49,15 @@ export default async function DashboardLayout({
     canViewCustomers ? "/customers" : null,
     canFillReports ? "/reports/new" : null,
     canFillReports ? "/reports/mine" : null,
+    canFillReports ? "/reports/mine/weekly-confirmation" : null,
     canViewTeam ? "/team" : null,
     canViewTeam || canViewAnalytics ? "/team/reviews" : null,
-    canViewTeam ? "/approvals" : null,
+    canViewApprovals ? "/approvals" : null,
     canManageUsers ? "/users" : null,
     canManageUsers ? "/departments" : null,
+    canManageUsers ? "/salary-calculator" : null,
+    canManageUsers ? "/salary-snapshots" : null,
+    canManageUsers ? "/settings/salary-rules" : null,
     canManageUsers ? "/settings/leave-rules" : null,
     canManageUsers ? "/settings/annual-leave-rules" : null,
     canManageUsers ? "/settings/sick-leave-rules" : null,
@@ -59,6 +65,7 @@ export default async function DashboardLayout({
     canManageDictionaries ? "/settings/dictionaries" : null,
     canViewAuditLog ? "/settings/audit-log" : null,
     canManagePermissions ? "/settings/permissions" : null,
+    canManageUsers ? "/categories" : null,
     user.role === SystemRole.SUPER_ADMIN ? "/settings/employee-pay-rules" : null,
   ].filter((href): href is string => Boolean(href));
 

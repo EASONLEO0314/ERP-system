@@ -13,7 +13,6 @@ export function getProjectSubNav(projectId: string, canManage: boolean): Context
     { id: "phases", title: "阶段里程碑", href: `${base}#phases` },
     { id: "insights", title: "背景与风险", href: `${base}#insights` },
     { id: "notes", title: "成员说明", href: `${base}#notes` },
-    { id: "ai-brief", title: "AI 简报", href: `${base}#ai-brief` },
   ];
 
   if (canManage) {

@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const sidebar = readFileSync("components/app-sidebar.tsx", "utf8");
+const navigation = readFileSync("lib/navigation.ts", "utf8");
 const layout = readFileSync("app/(dashboard)/layout.tsx", "utf8");
 const page = readFileSync("app/(dashboard)/settings/leave-rules/page.tsx", "utf8");
 
-assert.match(sidebar, /title:\s*"假勤管理"/);
-assert.match(sidebar, /href:\s*"\/settings\/leave-rules"/);
-assert.match(sidebar, /relatedHrefs/);
-assert.doesNotMatch(sidebar, /title:\s*"年假规则"/);
-assert.doesNotMatch(sidebar, /title:\s*"病假规则"/);
+assert.match(navigation, /title:\s*"假勤管理"/);
+assert.match(navigation, /href:\s*"\/settings\/leave-rules"/);
+assert.match(navigation, /href:\s*"\/settings\/annual-leave-rules"/);
+assert.match(navigation, /href:\s*"\/settings\/sick-leave-rules"/);
+assert.match(navigation, /href:\s*"\/hr\/annual-leave-management"/);
+assert.match(navigation, /relatedHrefs/);
 
 assert.match(layout, /canManageUsers \? "\/settings\/leave-rules"/);
 assert.match(layout, /canManageUsers \? "\/settings\/annual-leave-rules"/);

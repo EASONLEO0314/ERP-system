@@ -115,13 +115,6 @@ export type ReportCategory = (typeof REPORT_CATEGORY_OPTIONS)[number];
 export type ReportWorkStatus = (typeof REPORT_WORK_STATUS_OPTIONS)[number];
 export type ReportItemPhase = (typeof REPORT_ITEM_PHASE_OPTIONS)[number];
 
-/** DeepSeek API */
-export const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY ?? "";
-export const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL ?? "deepseek-chat";
-export const DEEPSEEK_BASE_URL = process.env.DEEPSEEK_BASE_URL ?? "https://api.deepseek.com/v1";
-export const AI_DAILY_LIMIT_PER_USER = Number(process.env.AI_DAILY_LIMIT_PER_USER ?? 10);
-export const AI_INSIGHT_TTL_HOURS = Number(process.env.AI_INSIGHT_TTL_HOURS ?? 24);
-
 export const WORKLOAD_STATUS_LABELS = {
   idle: "疑似空闲",
   low: "偏低",

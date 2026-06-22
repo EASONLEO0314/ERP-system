@@ -63,7 +63,7 @@ export function LoginForm() {
     <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>登录系统</CardTitle>
+          <CardTitle>ERP管理系统</CardTitle>
           <CardDescription>企业内部日报与项目管理平台</CardDescription>
         </CardHeader>
         <CardContent>

@@ -35,7 +35,7 @@ export const PERMISSION_SCOPE_LABELS: Record<PermissionScope, string> = {
   [PermissionScope.ALL]: "全部记录",
 };
 
-export const PERMISSION_RESOURCE_LABELS: Record<PermissionResource, string> = {
+export const PERMISSION_RESOURCE_LABELS: Partial<Record<PermissionResource, string>> = {
   [PermissionResource.PROJECT]: "项目",
   [PermissionResource.CUSTOMER]: "客户",
   [PermissionResource.REPORT]: "日报",
@@ -45,7 +45,6 @@ export const PERMISSION_RESOURCE_LABELS: Record<PermissionResource, string> = {
   [PermissionResource.DICTIONARY]: "字典",
   [PermissionResource.AUDIT_LOG]: "操作日志",
   [PermissionResource.EXPORT]: "Excel 导出",
-  [PermissionResource.AI]: "AI 功能",
   [PermissionResource.PERMISSION_TEMPLATE]: "权限模板",
  [PermissionResource.PROJECT_HEALTH]: "项目健康",
   [PermissionResource.APPROVAL]: "审批中心",
@@ -79,7 +78,6 @@ export const PERMISSION_RESOURCE_GROUPS = [
     key: "other",
     label: "其他功能权限",
     resources: [
-      PermissionResource.AI,
       PermissionResource.PERMISSION_TEMPLATE,
     ],
   },
@@ -118,7 +116,6 @@ export const DEFAULT_PERMISSION_TEMPLATES: DefaultPermissionTemplateSeed[] = [
       { resource: PermissionResource.DICTIONARY, level: PermissionLevel.MANAGE, scope: PermissionScope.ALL, actions: ["edit"] },
       { resource: PermissionResource.AUDIT_LOG, level: PermissionLevel.READ, scope: PermissionScope.ALL, actions: ["view"] },
       { resource: PermissionResource.EXPORT, level: PermissionLevel.MANAGE, scope: PermissionScope.ALL, actions: ["reports"] },
-      { resource: PermissionResource.AI, level: PermissionLevel.MANAGE, scope: PermissionScope.ALL, actions: ["use"] },
       { resource: PermissionResource.PERMISSION_TEMPLATE, level: PermissionLevel.MANAGE, scope: PermissionScope.ALL, actions: ["create", "edit", "delete", "member"] },
       { resource: PermissionResource.PROJECT_HEALTH, level: PermissionLevel.MANAGE, scope: PermissionScope.ALL, actions: ["view"] },
       { resource: PermissionResource.APPROVAL, level: PermissionLevel.READ, scope: PermissionScope.ALL, actions: ["view"] },
@@ -138,7 +135,6 @@ export const DEFAULT_PERMISSION_TEMPLATES: DefaultPermissionTemplateSeed[] = [
       { resource: PermissionResource.TEAM, level: PermissionLevel.READ, scope: PermissionScope.TEAM, actions: ["view"] },
       { resource: PermissionResource.USER, level: PermissionLevel.EDIT, scope: PermissionScope.TEAM, actions: ["edit"] },
       { resource: PermissionResource.EXPORT, level: PermissionLevel.READ, scope: PermissionScope.TEAM, actions: ["reports"] },
-      { resource: PermissionResource.AI, level: PermissionLevel.READ, scope: PermissionScope.RELATED, actions: ["use"] },
       { resource: PermissionResource.PROJECT_HEALTH, level: PermissionLevel.READ, scope: PermissionScope.RELATED, actions: ["view"] },
       { resource: PermissionResource.APPROVAL, level: PermissionLevel.READ, scope: PermissionScope.TEAM, actions: ["view"] },
     ],
@@ -152,7 +148,6 @@ export const DEFAULT_PERMISSION_TEMPLATES: DefaultPermissionTemplateSeed[] = [
     rules: [
       { resource: PermissionResource.PROJECT, level: PermissionLevel.READ, scope: PermissionScope.RELATED, actions: ["view"] },
       { resource: PermissionResource.REPORT, level: PermissionLevel.EDIT, scope: PermissionScope.OWN, actions: ["fill"] },
-      { resource: PermissionResource.AI, level: PermissionLevel.READ, scope: PermissionScope.OWN, actions: ["use"] },
     ],
   },
   {
@@ -165,7 +160,6 @@ export const DEFAULT_PERMISSION_TEMPLATES: DefaultPermissionTemplateSeed[] = [
       { resource: PermissionResource.PROJECT, level: PermissionLevel.READ, scope: PermissionScope.RELATED, actions: ["view"] },
       { resource: PermissionResource.CUSTOMER, level: PermissionLevel.EDIT, scope: PermissionScope.OWN, actions: ["create", "edit"] },
       { resource: PermissionResource.REPORT, level: PermissionLevel.EDIT, scope: PermissionScope.OWN, actions: ["fill"] },
-      { resource: PermissionResource.AI, level: PermissionLevel.READ, scope: PermissionScope.OWN, actions: ["use"] },
     ],
   },
 ];

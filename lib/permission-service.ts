@@ -14,6 +14,13 @@ import {
 import { prisma } from "@/lib/prisma";
 import type { SessionUser } from "@/lib/permissions";
 
+type PermissionRuleLike = {
+  resource: PermissionResource;
+  level: PermissionLevel;
+  scope: PermissionScope;
+  actions: string | null;
+};
+
 export type EffectivePermissionRule = {
   resource: PermissionResource;
   level: PermissionLevel;
@@ -49,6 +56,23 @@ function fallbackRulesForRole(systemRole: SystemRole): EffectivePermissions {
   return result;
 }
 
+function mergePermissionRule(result: EffectivePermissions, rule: PermissionRuleLike) {
+  const existing = result[rule.resource];
+  const actions = new Set([
+    ...(existing?.actions ?? []),
+    ...decodePermissionActions(rule.actions),
+  ]);
+  const scopes = new Set([...(existing?.scopes ?? []), rule.scope]);
+
+  result[rule.resource] = {
+    resource: rule.resource,
+    level: existing ? betterLevel(existing.level, rule.level) : rule.level,
+    scope: existing ? betterScope(existing.scope, rule.scope) : rule.scope,
+    scopes: Array.from(scopes),
+    actions: Array.from(actions),
+  };
+}
+
 export async function getUserPermissions(userId: string): Promise<EffectivePermissions> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -63,12 +87,34 @@ export async function getUserPermissions(userId: string): Promise<EffectivePermi
           },
         },
       },
+      memberships: {
+        include: {
+          projectRole: {
+            include: {
+              ProjectRolePermissionTemplate: {
+                include: {
+                  PermissionTemplate: {
+                    include: {
+                      PermissionRule: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     },
   });
 
   if (!user) return {};
 
-  if (user.PermissionTemplateMember.length === 0) {
+  const hasUserTemplates = user.PermissionTemplateMember.length > 0;
+  const hasProjectRoleTemplates = user.memberships.some(
+    (membership) => membership.projectRole.ProjectRolePermissionTemplate.length > 0,
+  );
+
+  if (!hasUserTemplates && !hasProjectRoleTemplates) {
     return fallbackRulesForRole(user.systemRole);
   }
 
@@ -76,20 +122,15 @@ export async function getUserPermissions(userId: string): Promise<EffectivePermi
 
   for (const membership of user.PermissionTemplateMember) {
     for (const rule of membership.PermissionTemplate.PermissionRule) {
-      const existing = result[rule.resource];
-      const actions = new Set([
-        ...(existing?.actions ?? []),
-        ...decodePermissionActions(rule.actions),
-      ]);
-      const scopes = new Set([...(existing?.scopes ?? []), rule.scope]);
+      mergePermissionRule(result, rule);
+    }
+  }
 
-      result[rule.resource] = {
-        resource: rule.resource,
-        level: existing ? betterLevel(existing.level, rule.level) : rule.level,
-        scope: existing ? betterScope(existing.scope, rule.scope) : rule.scope,
-        scopes: Array.from(scopes),
-        actions: Array.from(actions),
-      };
+  for (const membership of user.memberships) {
+    for (const roleTemplate of membership.projectRole.ProjectRolePermissionTemplate) {
+      for (const rule of roleTemplate.PermissionTemplate.PermissionRule) {
+        mergePermissionRule(result, rule);
+      }
     }
   }
 

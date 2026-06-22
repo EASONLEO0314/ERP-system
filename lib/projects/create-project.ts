@@ -1,4 +1,5 @@
 import { PhaseStatus, ProjectStatus } from "@prisma/client";
+import { getDefaultProjectRoleForCategory } from "@/lib/project-roles";
 import { prisma } from "@/lib/prisma";
 
 export async function nextProjectCode(year = new Date().getFullYear()) {
@@ -28,9 +29,7 @@ export async function createProjectWithPhases(input: {
     where: { templateKey: category.templateKey },
     orderBy: { sort: "asc" },
   });
-  const leaderRole = await prisma.projectRole.findUniqueOrThrow({
-    where: { name: "解决方案负责人" },
-  });
+  const leaderRole = await getDefaultProjectRoleForCategory(input.categoryId);
 
   const year = new Date().getFullYear();
   const startDate = new Date(year, 0, 1);
@@ -50,9 +49,9 @@ export async function createProjectWithPhases(input: {
       startDate,
       endDate,
       phases: {
-        create: templates.map((t) => ({
-          phaseCode: t.phaseCode,
-          phaseName: t.phaseName,
+        create: templates.map((template) => ({
+          phaseCode: template.phaseCode,
+          phaseName: template.phaseName,
           startDate,
           endDate,
           status: PhaseStatus.NOT_STARTED,
