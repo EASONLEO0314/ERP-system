@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, ShoppingCart, Home } from "lucide-react";
+import { ChevronDown, ChevronRight, ShoppingCart, Home, FolderKanban } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { reviewProjectStageSubmission } from "@/lib/actions/projects";
 
 const SYNC_API = "/api/approvals";
 
@@ -36,6 +38,7 @@ const APPROVAL_TYPES: Record<string, string> = {
   expense: "费用报销",
   payment: "付款申请",
   seal: "用章用印",
+  project: "项目审批",
 };
 
 type ExpenseItem = {
@@ -118,6 +121,29 @@ type SealDetail = {
   attachments?: string[];
 };
 
+type ProjectApprovalDetail = {
+  project_id?: string;
+  project_name?: string;
+  phase_id?: string;
+  phase_code?: string;
+  phase_name?: string;
+  description?: string | null;
+  reject_reason?: string | null;
+  reviewed_at?: number | null;
+  approver_name?: string | null;
+  attachments?: Array<{
+    id: string;
+    fileName: string;
+    fileUrl: string;
+    storageKey: string | null;
+    downloadUrl: string | null;
+    fileSize: number | null;
+    mimeType: string | null;
+    uploadedAt: string | number | null;
+    uploadedBy: { id: string; name: string } | null;
+  }>;
+};
+
 type PurchaseDetail = {
   expense_items?: ExpenseItem[];
   purchase_item?: string;
@@ -130,14 +156,14 @@ type PurchaseDetail = {
 };
 
 type Approval = {
-  id: number;
+  id: number | string;
   type: string;
   instance_id: string;
   serial_number: string;
   applicant_id?: string;
   applicant_name: string;
   status: string;
-  detail: PurchaseDetail | HomeOfficeDetail | LeaveDetail | OvertimeDetail | InvoiceDetail | ExpenseDetail | PaymentDetail | SealDetail;
+  detail: PurchaseDetail | HomeOfficeDetail | LeaveDetail | OvertimeDetail | InvoiceDetail | ExpenseDetail | PaymentDetail | SealDetail | ProjectApprovalDetail;
   current_approver: string;
   created_at: number;
   businessProcess?: {
@@ -167,6 +193,19 @@ function fmtDate(iso?: string) {
   return iso.slice(0, 10);
 }
 
+function formatFileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function formatAttachmentTime(value: string | number | null | undefined) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return formatTime(date.getTime());
+}
+
 function parseApprovers(json: string) {
   try {
     return JSON.parse(json).join("、");
@@ -190,13 +229,15 @@ export default function ApprovalsPage() {
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
  const [filterStatus, setFilterStatus] = useState<FilterStatus>("");
  const [filterKeyword, setFilterKeyword] = useState("");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const pageSize = 20;
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
+  const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
 
   const fetchApprovals = useCallback(async (type: string, p: number = 1) => {
     try {
@@ -230,13 +271,34 @@ export default function ApprovalsPage() {
     setExpandedIds(new Set());
   }, [approvalType, filterStatus, fetchApprovals]);
 
-  function toggleExpand(id: number) {
+  function toggleExpand(id: number | string) {
     setExpandedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      const key = String(id);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
       return next;
     });
+  }
+
+  async function reviewProjectApproval(approval: Approval, decision: "APPROVED" | "REJECTED") {
+    const id = String(approval.id);
+    try {
+      setReviewingId(id);
+      const result = await reviewProjectStageSubmission({
+        submissionId: id,
+        decision,
+        rejectReason: rejectReasons[id] ?? "",
+      });
+      if (result.success) {
+        setRejectReasons((current) => ({ ...current, [id]: "" }));
+        fetchApprovals(approvalType, page);
+      } else {
+        alert(result.message);
+      }
+    } finally {
+      setReviewingId(null);
+    }
   }
 
   async function retryBusinessProcess(approval: Approval) {
@@ -375,7 +437,7 @@ export default function ApprovalsPage() {
               <TableRow>
                 <TableHead className="w-10" />
                 <TableHead>审批编号</TableHead>
-                <TableHead>{approvalType === "purchase" ? "采购事由" : approvalType === "leave" ? "假期类型" : approvalType === "invoice" ? "项目名称" : approvalType === "expense" ? "报销事由" : approvalType === "payment" ? "付款事由" : approvalType === "seal" ? "用章事由" : "申请原因"}</TableHead>
+                <TableHead>{approvalType === "purchase" ? "采购事由" : approvalType === "leave" ? "假期类型" : approvalType === "invoice" ? "项目名称" : approvalType === "expense" ? "报销事由" : approvalType === "payment" ? "付款事由" : approvalType === "seal" ? "用章事由" : approvalType === "project" ? "项目 / 阶段" : "申请原因"}</TableHead>
                 <TableHead>申请人</TableHead>
                 {approvalType === "purchase" && <TableHead>金额合计</TableHead>}
                 {approvalType === "expense" && <TableHead>金额合计</TableHead>}
@@ -384,6 +446,7 @@ export default function ApprovalsPage() {
                 {approvalType === "home_office" && <TableHead>日期</TableHead>}
                 {approvalType === "leave" && <TableHead>起止日期</TableHead>}
                 {approvalType === "invoice" && <TableHead>发票类型</TableHead>}
+                {approvalType === "project" && <TableHead>阶段</TableHead>}
                 {approvalType === "payment" && <TableHead>最晚付款日</TableHead>}
                 {approvalType === "seal" && <TableHead>文件数量</TableHead>}
                 <TableHead>状态</TableHead>
@@ -404,6 +467,8 @@ export default function ApprovalsPage() {
                   <TableCell colSpan={approvalType === "payment" || approvalType === "seal" ? 8 : 7} className="py-10 text-center text-muted-foreground">
                     {approvalType === "purchase" ? (
                       <ShoppingCart className="mx-auto mb-2 h-8 w-8 opacity-30" />
+                    ) : approvalType === "project" ? (
+                      <FolderKanban className="mx-auto mb-2 h-8 w-8 opacity-30" />
                     ) : (
                       <Home className="mx-auto mb-2 h-8 w-8 opacity-30" />
                     )}
@@ -414,7 +479,7 @@ export default function ApprovalsPage() {
 
               {!loading &&
                 filtered.map((a) => {
-                  const expanded = expandedIds.has(a.id);
+                  const expanded = expandedIds.has(String(a.id));
                   const status = STATUS_MAP[a.status] || { label: a.status, variant: "secondary" as const };
                   const detail = a.detail || {};
                   const isPurchase = a.type === "purchase";
@@ -424,6 +489,7 @@ export default function ApprovalsPage() {
                   const isExpense = a.type === "expense";
                   const isPayment = a.type === "payment";
                   const isSeal = a.type === "seal";
+                  const isProject = a.type === "project";
                   const purchaseDetail = detail as PurchaseDetail;
                   const homeDetail = detail as HomeOfficeDetail;
                   const leaveDetail = detail as LeaveDetail;
@@ -432,6 +498,7 @@ export default function ApprovalsPage() {
                   const expenseDetail = detail as ExpenseDetail;
                   const paymentDetail = detail as PaymentDetail;
                   const sealDetail = detail as SealDetail;
+                  const projectDetail = detail as ProjectApprovalDetail;
 
                   // purchase 字段
                   const purchaseReason = purchaseDetail.purchase_reason || "无标题";
@@ -493,7 +560,7 @@ export default function ApprovalsPage() {
                         </TableCell>
                         <TableCell className="font-mono text-xs">{a.serial_number || a.instance_id}</TableCell>
                         <TableCell className="max-w-48 truncate font-medium">
-                          {isPurchase ? purchaseReason : isLeave ? leaveType : isOvertime ? overtimeDetail.reason || "加班审批" : isInvoice ? invoiceProject : isExpense ? expenseReason : isPayment ? paymentReason : isSeal ? sealReason : homeReason}
+                          {isPurchase ? purchaseReason : isLeave ? leaveType : isOvertime ? overtimeDetail.reason || "加班审批" : isInvoice ? invoiceProject : isExpense ? expenseReason : isPayment ? paymentReason : isSeal ? sealReason : isProject ? projectDetail.project_name || "项目审批" : homeReason}
                         </TableCell>
                         <TableCell>{a.applicant_name}</TableCell>
                         {isPurchase && (
@@ -511,7 +578,7 @@ export default function ApprovalsPage() {
                         {isSeal && (
                           <TableCell className="text-xs">{sealType}</TableCell>
                         )}
-                        {!isPurchase && !isLeave && !isOvertime && !isPayment && !isSeal && (
+                        {!isPurchase && !isLeave && !isOvertime && !isPayment && !isSeal && !isProject && (
                           <TableCell className="text-xs">{fmtDate(homeDetail.date_start)}</TableCell>
                         )}
                         {isLeave && (
@@ -522,6 +589,11 @@ export default function ApprovalsPage() {
                         )}
                         {isInvoice && (
                           <TableCell className="text-xs">{invoiceDetail.invoice_type || "-"}</TableCell>
+                        )}
+                        {isProject && (
+                          <TableCell className="text-xs">
+                            {[projectDetail.phase_code, projectDetail.phase_name].filter(Boolean).join(" ")}
+                          </TableCell>
                         )}
                         {isPayment && (
                           <TableCell className="text-xs">{fmtDate(paymentDetail.due_date)}</TableCell>
@@ -563,7 +635,7 @@ export default function ApprovalsPage() {
                                     {expenseDetailItems.length} 项
                                   </p>
                                 )}
-                                {!isPurchase && homeDetail.date_interval != null && (
+                                {!isPurchase && !isProject && homeDetail.date_interval != null && (
                                   <p>
                                     <span className="text-muted-foreground">时长：</span>
                                     {homeDetail.date_interval} 天
@@ -622,7 +694,7 @@ export default function ApprovalsPage() {
                               )}
 
                               {/* 居家办公明细 */}
-                              {!isPurchase && !isLeave && (
+                              {!isPurchase && !isLeave && !isProject && (
                                 <div className="grid gap-1 text-xs sm:grid-cols-2">
                                   {homeDetail.contact_names && homeDetail.contact_names.length > 0 && (
                                     <p>
@@ -642,6 +714,114 @@ export default function ApprovalsPage() {
                                       {fmtDate(homeDetail.date_end)}
                                     </p>
                                   )}
+                                </div>
+                              )}
+
+                              {isProject && (
+                                <div className="space-y-3 rounded-md border bg-background p-3 text-xs">
+                                  <div className="grid gap-1 sm:grid-cols-2">
+                                    <p>
+                                      <span className="text-muted-foreground">项目：</span>
+                                      {projectDetail.project_name || "-"}
+                                    </p>
+                                    <p>
+                                      <span className="text-muted-foreground">阶段：</span>
+                                      {[projectDetail.phase_code, projectDetail.phase_name].filter(Boolean).join(" ") || "-"}
+                                    </p>
+                                    {projectDetail.description ? (
+                                      <p className="sm:col-span-2">
+                                        <span className="text-muted-foreground">提交说明：</span>
+                                        {projectDetail.description}
+                                      </p>
+                                    ) : null}
+                                    {projectDetail.approver_name ? (
+                                      <p>
+                                        <span className="text-muted-foreground">审批人：</span>
+                                        {projectDetail.approver_name}
+                                      </p>
+                                    ) : null}
+                                    {projectDetail.reviewed_at ? (
+                                      <p>
+                                        <span className="text-muted-foreground">审批时间：</span>
+                                        {formatTime(projectDetail.reviewed_at)}
+                                      </p>
+                                    ) : null}
+                                    {projectDetail.reject_reason ? (
+                                      <p className="sm:col-span-2 text-destructive">
+                                        <span>打回原因：</span>
+                                        {projectDetail.reject_reason}
+                                      </p>
+                                    ) : null}
+                                  </div>
+
+                                  {projectDetail.attachments && projectDetail.attachments.length > 0 ? (
+                                    <div className="space-y-2">
+                                      {projectDetail.attachments.map((attachment) => (
+                                        <div
+                                          key={attachment.id}
+                                          className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2"
+                                        >
+                                          <div className="min-w-0">
+                                            <p className="break-words font-medium">
+                                              {attachment.fileName}
+                                              {attachment.fileSize ? ` (${formatFileSize(attachment.fileSize)})` : ""}
+                                            </p>
+                                            <p className="text-muted-foreground">
+                                              上传人：{attachment.uploadedBy?.name ?? "-"}
+                                              {" · "}
+                                              上传时间：{formatAttachmentTime(attachment.uploadedAt)}
+                                            </p>
+                                          </div>
+                                          <a
+                                            href={attachment.downloadUrl ?? attachment.fileUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="text-primary underline-offset-4 hover:underline"
+                                          >
+                                            下载/查看
+                                          </a>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  ) : null}
+
+                                  {a.status === "PENDING" ? (
+                                    <div
+                                      className="space-y-2"
+                                      onClick={(event) => event.stopPropagation()}
+                                    >
+                                      <Textarea
+                                        value={rejectReasons[String(a.id)] ?? ""}
+                                        onChange={(event) =>
+                                          setRejectReasons((current) => ({
+                                            ...current,
+                                            [String(a.id)]: event.target.value,
+                                          }))
+                                        }
+                                        rows={2}
+                                        placeholder="打回时填写原因"
+                                      />
+                                      <div className="flex justify-end gap-2">
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          disabled={reviewingId === String(a.id)}
+                                          onClick={() => reviewProjectApproval(a, "REJECTED")}
+                                        >
+                                          打回
+                                        </Button>
+                                        <Button
+                                          type="button"
+                                          size="sm"
+                                          disabled={reviewingId === String(a.id)}
+                                          onClick={() => reviewProjectApproval(a, "APPROVED")}
+                                        >
+                                          通过
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  ) : null}
                                 </div>
                               )}
 

@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/app-header";
 import { ProjectDetailView } from "@/components/projects/project-manager";
 import { getSessionUser } from "@/lib/auth";
 import {
+  getProjectCategories,
   getProjectDetail,
   getProjectReports,
   getProjectRolesForProject,
@@ -36,7 +37,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
     hasPermission(user, PermissionResource.PROJECT, PermissionLevel.MANAGE),
   ]);
 
- const [reports, members, leaders, projectRoles, health, customers, planMembers, fillableProjectsForPlan] =
+ const [reports, members, leaders, projectRoles, health, customers, planMembers, fillableProjectsForPlan, categories] =
    await Promise.all([
      canManage ? getProjectReports(id) : Promise.resolve([]),
      canManage ? getMembersForProject() : Promise.resolve([]),
@@ -46,6 +47,15 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
      canManage ? getCustomersForSelect() : Promise.resolve([]),
      canManage ? getProjectMembersForPlan(id) : Promise.resolve([]),
      canManage ? getLeaderActiveProjectsForPlan() : Promise.resolve([]),
+     canManage
+       ? getProjectCategories()
+       : Promise.resolve([
+           {
+             id: project.category.id,
+             name: project.category.name,
+             templateKey: project.category.templateKey,
+           },
+         ]),
    ]);
 
   const planMembersMapped = planMembers.map((m) => ({
@@ -58,6 +68,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
       <AppHeader title="项目详情" description={project.name} />
       <ProjectDetailView
         project={project}
+        currentUserId={user.id}
         reports={reports}
         availableMembers={members}
         systemRole={
@@ -73,6 +84,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         customers={customers}
         planMembers={planMembersMapped}
         fillableProjectsForPlan={fillableProjectsForPlan}
+        categories={categories}
       />
     </>
   );

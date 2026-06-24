@@ -15,6 +15,7 @@ import {
 import { hasPermission } from "@/lib/permission-service";
 import { getDefaultProjectRoleForProject } from "@/lib/project-roles";
 import { prisma } from "@/lib/prisma";
+import { ensureBusinessProjectStages } from "@/lib/business-project-stages";
 import type { ProjectData } from "@/lib/utils/project-data-parser";
 
 export type BulkImportResult = {
@@ -36,6 +37,11 @@ export type ProjectImportCommitResult = {
 };
 
 type ImportContext = Awaited<ReturnType<typeof getImportContext>>;
+
+const TEMPLATE_KEY_BY_CATEGORY: Record<string, string> = {
+  业务: "BUSINESS",
+  销售: "BUSINESS",
+};
 
 export async function previewProjectImport(rows: ProjectImportRow[]): Promise<ProjectImportPlan> {
   await assertCanImportProjects();
@@ -76,8 +82,10 @@ export async function confirmProjectImport(
           context,
         );
         if (item.willCreateProject) newProjectCount++;
+        const businessStageResult = await ensureBusinessProjectStages(projectId);
+        const isBusinessProject = !businessStageResult.skipped;
 
-        if (item.projectPhase) {
+        if (item.projectPhase && !isBusinessProject) {
           const key = `${projectId}:${item.projectPhase}`;
           if (!phaseKeys.has(key)) {
             await prisma.projectPhase.create({
@@ -261,7 +269,7 @@ async function getOrCreateCategory(categoryName: string | undefined) {
   return prisma.projectCategory.create({
     data: {
       name,
-      templateKey: "DEFAULT",
+      templateKey: TEMPLATE_KEY_BY_CATEGORY[name] ?? "DEFAULT",
     },
   });
 }

@@ -26,9 +26,19 @@ function legacyEmployeePayRule(standardDailyHours: number) {
   };
 }
 
+function legacyWeeklyHoursRule() {
+  return {
+    standardWeeklyHours: 40,
+    source: "DEFAULT" as const,
+    reason: "legacy salary calculator default",
+    overrideId: null,
+  };
+}
+
 function legacyRuleSnapshot(salaryRule: SalaryRuleInput, standardDailyHours: number) {
   return {
     employeePayRule: legacyEmployeePayRule(standardDailyHours),
+    weeklyHoursRule: legacyWeeklyHoursRule(),
     salaryRuleId: null,
     salaryRuleEffectiveFrom: null,
     salaryRuleEffectiveTo: null,
@@ -165,6 +175,8 @@ export class SalaryCalculator {
       salaryHours,
       salaryDays,
       standardDailyHours: salaryRule.standardDailyHours,
+      standardWeeklyHours: 40,
+      weeklyHoursRule: legacyWeeklyHoursRule(),
       netSalary: Number((salaryHours * baseHourlyRate).toFixed(2)),
       ruleEffectiveFrom: null,
       ruleEffectiveTo: null,
@@ -203,6 +215,8 @@ export class SalaryCalculator {
       salaryHours,
       salaryDays,
       standardDailyHours: safeStandardDailyHours,
+      standardWeeklyHours: 40,
+      weeklyHoursRule: legacyWeeklyHoursRule(),
       netSalary: salaryHours,
       ruleEffectiveFrom: null,
       ruleEffectiveTo: null,
@@ -225,6 +239,7 @@ export class SalaryCalculator {
           standardWeeklyHours: 40,
           effectiveFrom: null,
         },
+        weeklyHoursRule: legacyWeeklyHoursRule(),
         salaryRuleId: null,
         salaryRuleEffectiveFrom: null,
         salaryRuleEffectiveTo: null,

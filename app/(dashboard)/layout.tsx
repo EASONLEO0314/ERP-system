@@ -47,6 +47,7 @@ export default async function DashboardLayout({
     canViewAnalytics ? "/analytics" : null,
     canViewProjects ? "/projects" : null,
     canViewCustomers ? "/customers" : null,
+    canViewCustomers ? "/suppliers" : null,
     canFillReports ? "/reports/new" : null,
     canFillReports ? "/reports/mine" : null,
     canFillReports ? "/reports/mine/weekly-confirmation" : null,

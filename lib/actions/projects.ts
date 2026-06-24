@@ -7,6 +7,7 @@ import {
   PermissionResource,
   PhaseStatus,
   Prisma,
+  ProjectStageSubmissionStatus,
   ProjectStatus,
   SystemRole,
 } from "@prisma/client";
@@ -36,6 +37,8 @@ import {
   assertProjectRoleAllowedForProject,
   getProjectRolesForProjectId,
 } from "@/lib/project-roles";
+import { ensureBusinessProjectStages } from "@/lib/business-project-stages";
+import { buildProjectStageAttachmentDownloadUrl } from "@/lib/project-stage-attachments";
 import type { ActionResult } from "@/lib/actions/users";
 // 导入业务规则引擎
 import { CategoryBusinessRuleEngine } from "@/lib/business-rules/category-business-rule-engine";
@@ -46,6 +49,13 @@ const createProjectSchema = z.object({
   description: z.string().optional(),
   leaderId: z.string().min(1, "请选择负责人"),
   customerId: z.string().optional().nullable(),
+  externalProjectName: z.string().optional().nullable(),
+  customerNameSnapshot: z.string().optional().nullable(),
+  customerType: z.string().optional().nullable(),
+  requirementClarity: z.string().optional().nullable(),
+  budgetStatus: z.string().optional().nullable(),
+  salesStage: z.string().optional().nullable(),
+  horizontalStatus: z.string().optional().nullable(),
 });
 
 const quickCreateProjectSchema = z.object({
@@ -54,6 +64,13 @@ const quickCreateProjectSchema = z.object({
   leaderId: z.string().optional().nullable(),
   customerId: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
+  externalProjectName: z.string().optional().nullable(),
+  customerNameSnapshot: z.string().optional().nullable(),
+  customerType: z.string().optional().nullable(),
+  requirementClarity: z.string().optional().nullable(),
+  budgetStatus: z.string().optional().nullable(),
+  salesStage: z.string().optional().nullable(),
+  horizontalStatus: z.string().optional().nullable(),
 });
 
 const updateProjectSchema = z.object({
@@ -68,6 +85,13 @@ const updateProjectSchema = z.object({
   endDate: z.string().optional(),
   customerId: z.string().optional().nullable(),
   categoryId: z.string().optional(), // 添加类别ID字段
+  externalProjectName: z.string().optional().nullable(),
+  customerNameSnapshot: z.string().optional().nullable(),
+  customerType: z.string().optional().nullable(),
+  requirementClarity: z.string().optional().nullable(),
+  budgetStatus: z.string().optional().nullable(),
+  salesStage: z.string().optional().nullable(),
+  horizontalStatus: z.string().optional().nullable(),
 });
 
 const memberSchema = z.object({
@@ -78,15 +102,83 @@ const memberSchema = z.object({
 
 const updateProjectPhaseSchema = z.object({
   phaseId: z.string(),
+  phaseName: z.string().optional(),
+  stageGoal: z.string().optional().nullable(),
+  nextStageGoal: z.string().optional().nullable(),
+  deliverables: z.string().optional().nullable(),
+  arResponsibilities: z.string().optional().nullable(),
+  collaborativeRoles: z.string().optional().nullable(),
+  companyExperienceNotes: z.string().optional().nullable(),
   status: z.nativeEnum(PhaseStatus).optional(),
   startDate: z.string().optional().nullable(),
   endDate: z.string().optional().nullable(),
+});
+
+const projectStageAttachmentSchema = z.object({
+  fileName: z.string().min(1, "附件名称不能为空").max(200, "附件名称不能超过200个字符"),
+  fileUrl: z.string().min(1, "附件链接不能为空").max(1000, "附件链接不能超过1000个字符"),
+  fileSize: z.number().int().positive().optional().nullable(),
+  mimeType: z.string().max(100, "附件类型不能超过100个字符").optional().nullable(),
+});
+
+const submitProjectStageSchema = z.object({
+  phaseId: z.string().min(1, "请选择项目阶段"),
+  description: z.string().max(2000, "提交说明不能超过2000个字符").optional().nullable(),
+  attachments: z.array(projectStageAttachmentSchema).max(10, "最多提交10个附件").optional(),
+});
+
+const reviewProjectStageSubmissionSchema = z.object({
+  submissionId: z.string().min(1, "请选择审批记录"),
+  decision: z.enum(["APPROVED", "REJECTED"]),
+  rejectReason: z.string().max(1000, "打回原因不能超过1000个字符").optional().nullable(),
 });
 
 const archiveProjectSchema = z.object({
   projectId: z.string().min(1),
   confirmationName: z.string().min(1, "请输入项目名称确认"),
 });
+
+function optionalText(value: string | null | undefined) {
+  return value?.trim() || null;
+}
+
+function projectBusinessInfoData(input: {
+  externalProjectName?: string | null;
+  customerNameSnapshot?: string | null;
+  customerType?: string | null;
+  requirementClarity?: string | null;
+  budgetStatus?: string | null;
+  salesStage?: string | null;
+  horizontalStatus?: string | null;
+}) {
+  return {
+    externalProjectName: optionalText(input.externalProjectName),
+    customerNameSnapshot: optionalText(input.customerNameSnapshot),
+    customerType: optionalText(input.customerType),
+    requirementClarity: optionalText(input.requirementClarity),
+    budgetStatus: optionalText(input.budgetStatus),
+    salesStage: optionalText(input.salesStage),
+    horizontalStatus: optionalText(input.horizontalStatus),
+  };
+}
+
+function phaseSortValue(phaseCode: string) {
+  const match = /^S(\d+)$/.exec(phaseCode);
+  return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+}
+
+function getCurrentBusinessStage(
+  phases: Array<{ phaseCode: string; phaseName: string; status: PhaseStatus }>,
+) {
+  const sorted = [...phases].sort((a, b) => phaseSortValue(a.phaseCode) - phaseSortValue(b.phaseCode));
+  return (
+    sorted.find((phase) => phase.status === PhaseStatus.IN_PROGRESS) ??
+    [...sorted].reverse().find((phase) => phase.status === PhaseStatus.DONE) ??
+    sorted.find((phase) => phase.phaseCode === "S1") ??
+    sorted[0] ??
+    null
+  );
+}
 
 export type ProjectListFilter = {
   categoryId?: string;
@@ -102,6 +194,11 @@ export type ProjectListFilter = {
   startDateTo?: string;
   endDateFrom?: string;
   endDateTo?: string;
+  customerType?: string;
+  requirementClarity?: string;
+  budgetStatus?: string;
+  salesStage?: string;
+  horizontalStatus?: string;
 };
 
 export type ProjectListResult = {
@@ -110,10 +207,23 @@ export type ProjectListResult = {
     name: string;
     code: string | null;
     description: string | null; // 添加描述字段
+    externalProjectName: string | null;
+    customerNameSnapshot: string | null;
+    customerType: string | null;
+    requirementClarity: string | null;
+    budgetStatus: string | null;
+    salesStage: string | null;
+    horizontalStatus: string | null;
     status: ProjectStatus;
     category: { id: string; name: string };
     leader: { id: string; name: string };
+    customer: { id: string; name: string } | null;
     _count: { members: number; phases: number; reportItems: number };
+    currentStage: {
+      phaseCode: string;
+      phaseName: string;
+      status: PhaseStatus;
+    } | null;
   }>;
   total: number;
   page: number;
@@ -124,6 +234,10 @@ type ProjectListItem = Prisma.ProjectGetPayload<{
   include: {
     category: { select: { id: true; name: true } };
     leader: { select: { id: true; name: true } };
+    Customer: { select: { id: true; name: true } };
+    phases: {
+      select: { phaseCode: true; phaseName: true; status: true };
+    };
     _count: { select: { members: true; phases: true; reportItems: true } };
   };
 }>;
@@ -190,6 +304,11 @@ export async function createProject(
         category.templateKey === "BUSINESS" ? parsed.data.customerId ?? null : null,
     });
 
+    await prisma.project.update({
+      where: { id: project.id },
+      data: projectBusinessInfoData(parsed.data),
+    });
+
     await writeAuditLog({
       userId: user.id,
       resource: "Project",
@@ -250,9 +369,11 @@ export async function quickCreateProject(
         customerId:
           category.templateKey === "BUSINESS" ? parsed.data.customerId ?? null : null,
         status: ProjectStatus.ACTIVE,
+        ...projectBusinessInfoData(parsed.data),
       },
       select: { id: true, name: true, code: true, status: true },
     });
+    await ensureBusinessProjectStages(project.id);
 
     await writeAuditLog({
       userId: user.id,
@@ -296,6 +417,13 @@ export async function updateProject(
       leaderId?: string;
       customerId?: string | null;
       categoryId?: string; // 添加类别ID字段
+      externalProjectName?: string | null;
+      customerNameSnapshot?: string | null;
+      customerType?: string | null;
+      requirementClarity?: string | null;
+      budgetStatus?: string | null;
+      salesStage?: string | null;
+      horizontalStatus?: string | null;
     } = {
       description: parsed.data.description?.trim() || null,
       code: parsed.data.code?.trim() || null,
@@ -303,6 +431,7 @@ export async function updateProject(
       budgetHours: parsed.data.budgetHours ?? null,
       startDate: parsed.data.startDate ? parseDateString(parsed.data.startDate) : null,
       endDate: parsed.data.endDate ? parseDateString(parsed.data.endDate) : null,
+      ...projectBusinessInfoData(parsed.data),
     };
 
     const categoryChanged = parsed.data.categoryId && parsed.data.categoryId !== existing.categoryId;
@@ -439,6 +568,27 @@ export async function updateProjectPhase(
     await prisma.projectPhase.update({
       where: { id: parsed.data.phaseId },
       data: {
+        ...(parsed.data.phaseName !== undefined
+          ? { phaseName: parsed.data.phaseName.trim() }
+          : {}),
+        ...(parsed.data.stageGoal !== undefined
+          ? { stageGoal: optionalText(parsed.data.stageGoal) }
+          : {}),
+        ...(parsed.data.nextStageGoal !== undefined
+          ? { nextStageGoal: optionalText(parsed.data.nextStageGoal) }
+          : {}),
+        ...(parsed.data.deliverables !== undefined
+          ? { deliverables: optionalText(parsed.data.deliverables) }
+          : {}),
+        ...(parsed.data.arResponsibilities !== undefined
+          ? { arResponsibilities: optionalText(parsed.data.arResponsibilities) }
+          : {}),
+        ...(parsed.data.collaborativeRoles !== undefined
+          ? { collaborativeRoles: optionalText(parsed.data.collaborativeRoles) }
+          : {}),
+        ...(parsed.data.companyExperienceNotes !== undefined
+          ? { companyExperienceNotes: optionalText(parsed.data.companyExperienceNotes) ?? "" }
+          : {}),
         ...(parsed.data.status !== undefined ? { status: parsed.data.status } : {}),
         ...(parsed.data.startDate !== undefined
           ? {
@@ -460,6 +610,352 @@ export async function updateProjectPhase(
   } catch (error) {
     return { success: false, message: getErrorMessage(error) };
   }
+}
+
+export async function submitProjectStageForApproval(
+  input: z.infer<typeof submitProjectStageSchema>,
+): Promise<ActionResult> {
+  try {
+    const user = await requireSessionUser();
+    const parsed = submitProjectStageSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues[0]?.message ?? "输入无效");
+    }
+
+    const phase = await prisma.projectPhase.findUnique({
+      where: { id: parsed.data.phaseId },
+      include: {
+        project: {
+          select: {
+            id: true,
+            name: true,
+            leaderId: true,
+            category: { select: { templateKey: true } },
+            members: { select: { userId: true } },
+          },
+        },
+      },
+    });
+
+    if (!phase) {
+      throw new NotFoundError("阶段不存在");
+    }
+    if (phase.project.category.templateKey !== "BUSINESS") {
+      throw new ValidationError("只有业务类型项目可以提交阶段审批");
+    }
+    if (phase.status !== PhaseStatus.IN_PROGRESS && phase.status !== PhaseStatus.REJECTED) {
+      throw new ValidationError("只有进行中或已打回的阶段可以提交审批");
+    }
+
+    let canEdit = false;
+    try {
+      await assertCanEditProject(user, phase.projectId);
+      canEdit = true;
+    } catch {
+      canEdit = false;
+    }
+    const isProjectMember =
+      phase.project.leaderId === user.id ||
+      phase.project.members.some((member) => member.userId === user.id);
+    if (!canEdit && !isProjectMember) {
+      throw new ForbiddenError("无权提交该项目阶段");
+    }
+
+    const pending = await prisma.projectStageSubmission.findFirst({
+      where: {
+        projectPhaseId: phase.id,
+        status: ProjectStageSubmissionStatus.PENDING,
+      },
+      select: { id: true },
+    });
+    if (pending) {
+      throw new ValidationError("已有待审批记录，不能重复提交");
+    }
+
+    const submission = await prisma.$transaction(async (tx) => {
+      const created = await tx.projectStageSubmission.create({
+        data: {
+          projectId: phase.projectId,
+          projectPhaseId: phase.id,
+          submitterId: user.id,
+          description: optionalText(parsed.data.description),
+          attachments: parsed.data.attachments?.length
+            ? {
+                create: parsed.data.attachments.map((attachment) => ({
+                  fileName: attachment.fileName.trim(),
+                  fileUrl: attachment.fileUrl.trim(),
+                  fileSize: attachment.fileSize ?? null,
+                  mimeType: optionalText(attachment.mimeType),
+                })),
+              }
+            : undefined,
+        },
+        select: { id: true },
+      });
+
+      if (phase.status === PhaseStatus.REJECTED) {
+        await tx.projectPhase.update({
+          where: { id: phase.id },
+          data: { status: PhaseStatus.IN_PROGRESS },
+        });
+      }
+
+      return created;
+    });
+
+    await writeAuditLog({
+      userId: user.id,
+      resource: "ProjectStageSubmission",
+      action: "SUBMIT",
+      recordId: submission.id,
+      after: { projectId: phase.projectId, phaseCode: phase.phaseCode },
+    });
+
+    revalidatePath(`/projects/${phase.projectId}`);
+    revalidatePath("/approvals");
+    return { success: true, message: "阶段已提交审批" };
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) };
+  }
+}
+
+export async function reviewProjectStageSubmission(
+  input: z.infer<typeof reviewProjectStageSubmissionSchema>,
+): Promise<ActionResult> {
+  try {
+    const user = await requireSessionUser();
+    const parsed = reviewProjectStageSubmissionSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues[0]?.message ?? "输入无效");
+    }
+    if (parsed.data.decision === "REJECTED" && !optionalText(parsed.data.rejectReason)) {
+      throw new ValidationError("打回时必须填写原因");
+    }
+
+    const submission = await prisma.projectStageSubmission.findUnique({
+      where: { id: parsed.data.submissionId },
+      include: {
+        project: { select: { id: true, leaderId: true } },
+        projectPhase: { select: { id: true, projectId: true, phaseCode: true } },
+      },
+    });
+
+    if (!submission) {
+      throw new NotFoundError("审批记录不存在");
+    }
+    if (submission.status !== ProjectStageSubmissionStatus.PENDING) {
+      throw new ValidationError("该审批记录已处理");
+    }
+
+    await assertCanEditProject(user, submission.projectId);
+
+    const now = new Date();
+    await prisma.$transaction(async (tx) => {
+      await tx.projectStageSubmission.update({
+        where: { id: submission.id },
+        data: {
+          status:
+            parsed.data.decision === "APPROVED"
+              ? ProjectStageSubmissionStatus.APPROVED
+              : ProjectStageSubmissionStatus.REJECTED,
+          approverId: user.id,
+          reviewedAt: now,
+          rejectReason:
+            parsed.data.decision === "REJECTED"
+              ? optionalText(parsed.data.rejectReason)
+              : null,
+        },
+      });
+
+      if (parsed.data.decision === "REJECTED") {
+        await tx.projectPhase.update({
+          where: { id: submission.projectPhaseId },
+          data: { status: PhaseStatus.REJECTED },
+        });
+        return;
+      }
+
+      await tx.projectPhase.update({
+        where: { id: submission.projectPhaseId },
+        data: { status: PhaseStatus.APPROVED },
+      });
+
+      const nextPhaseCode = nextBusinessPhaseCode(submission.projectPhase.phaseCode);
+      if (nextPhaseCode) {
+        await tx.projectPhase.updateMany({
+          where: {
+            projectId: submission.projectId,
+            phaseCode: nextPhaseCode,
+            status: { in: [PhaseStatus.NOT_STARTED, PhaseStatus.REJECTED] },
+          },
+          data: { status: PhaseStatus.IN_PROGRESS },
+        });
+      }
+    });
+
+    await writeAuditLog({
+      userId: user.id,
+      resource: "ProjectStageSubmission",
+      action: parsed.data.decision,
+      recordId: submission.id,
+      after: {
+        projectId: submission.projectId,
+        phaseCode: submission.projectPhase.phaseCode,
+        rejectReason: parsed.data.rejectReason ?? null,
+      },
+    });
+
+    revalidatePath(`/projects/${submission.projectId}`);
+    revalidatePath("/approvals");
+    return {
+      success: true,
+      message: parsed.data.decision === "APPROVED" ? "阶段审批已通过" : "阶段审批已打回",
+    };
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) };
+  }
+}
+
+export async function getProjectStageSubmissionsForApprovalCenter(input?: {
+  status?: string | null;
+  page?: number;
+  pageSize?: number;
+}) {
+  const user = await requireSessionUser();
+  const page = input?.page && input.page > 0 ? input.page : 1;
+  const pageSize = input?.pageSize && input.pageSize > 0 ? input.pageSize : 20;
+  const statusValues = Object.values(ProjectStageSubmissionStatus);
+  const status = statusValues.includes(input?.status as ProjectStageSubmissionStatus)
+    ? (input?.status as ProjectStageSubmissionStatus)
+    : undefined;
+  if (input?.status && !status) {
+    return {
+      data: [],
+      total: 0,
+      stats: { total: 0, pending: 0, approved: 0, rejected: 0 },
+    };
+  }
+
+  const canManageProjects = await hasPermission(
+    user,
+    PermissionResource.PROJECT,
+    PermissionLevel.MANAGE,
+  );
+
+  const where: Prisma.ProjectStageSubmissionWhereInput = {
+    ...(status ? { status } : {}),
+    ...(canManageProjects
+      ? {}
+      : {
+          project: {
+            OR: [{ leaderId: user.id }, { members: { some: { userId: user.id } } }],
+          },
+        }),
+  };
+
+  const [submissions, total, pending, approved, rejected] = await Promise.all([
+    prisma.projectStageSubmission.findMany({
+      where,
+      orderBy: { submittedAt: "desc" },
+      take: pageSize,
+      skip: (page - 1) * pageSize,
+      include: {
+        project: {
+          select: {
+            id: true,
+            name: true,
+            leader: { select: { id: true, name: true } },
+          },
+        },
+        projectPhase: { select: { id: true, phaseCode: true, phaseName: true } },
+        submitter: { select: { id: true, name: true } },
+        approver: { select: { id: true, name: true } },
+        attachments: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            fileName: true,
+            fileUrl: true,
+            storageKey: true,
+            fileSize: true,
+            mimeType: true,
+            uploadedAt: true,
+            uploadedBy: { select: { id: true, name: true } },
+          },
+        },
+      },
+    }),
+    prisma.projectStageSubmission.count({ where }),
+    prisma.projectStageSubmission.count({
+      where: { ...where, status: ProjectStageSubmissionStatus.PENDING },
+    }),
+    prisma.projectStageSubmission.count({
+      where: { ...where, status: ProjectStageSubmissionStatus.APPROVED },
+    }),
+    prisma.projectStageSubmission.count({
+      where: { ...where, status: ProjectStageSubmissionStatus.REJECTED },
+    }),
+  ]);
+
+  return {
+    data: submissions.map((submission) => ({
+      id: submission.id,
+      type: "project",
+      instance_id: submission.id,
+      serial_number: `${submission.projectPhase.phaseCode}-${submission.id.slice(-6)}`,
+      applicant_id: submission.submitterId,
+      applicant_name: submission.submitter.name,
+      status: submission.status,
+      current_approver: JSON.stringify([submission.project.leader.name]),
+      created_at: submission.submittedAt.getTime(),
+      detail: {
+        project_id: submission.project.id,
+        project_name: submission.project.name,
+        phase_id: submission.projectPhase.id,
+        phase_code: submission.projectPhase.phaseCode,
+        phase_name: submission.projectPhase.phaseName,
+        description: submission.description,
+        reject_reason: submission.rejectReason,
+        reviewed_at: submission.reviewedAt?.getTime() ?? null,
+        approver_name: submission.approver?.name ?? null,
+        attachments: submission.attachments.map(projectStageAttachmentPayload),
+      },
+    })),
+    total,
+    stats: { total, pending, approved, rejected },
+  };
+}
+
+function nextBusinessPhaseCode(phaseCode: string) {
+  const match = /^S(\d+)$/.exec(phaseCode);
+  if (!match) return null;
+  const next = Number(match[1]) + 1;
+  return next <= 12 ? `S${next}` : null;
+}
+
+function projectStageAttachmentPayload(attachment: {
+  id: string;
+  fileName: string;
+  fileUrl: string;
+  storageKey: string | null;
+  fileSize: number | null;
+  mimeType: string | null;
+  uploadedAt: Date | null;
+  uploadedBy: { id: string; name: string } | null;
+}) {
+  return {
+    id: attachment.id,
+    fileName: attachment.fileName,
+    fileUrl: attachment.fileUrl,
+    storageKey: attachment.storageKey,
+    downloadUrl: attachment.storageKey
+      ? buildProjectStageAttachmentDownloadUrl(attachment.id)
+      : null,
+    fileSize: attachment.fileSize,
+    mimeType: attachment.mimeType,
+    uploadedAt: attachment.uploadedAt,
+    uploadedBy: attachment.uploadedBy,
+  };
 }
 
 export async function addProjectMember(
@@ -623,6 +1119,22 @@ export async function getProjects(filter?: ProjectListFilter): Promise<ProjectLi
     }
   }
 
+  if (filter?.customerType) {
+    where.customerType = filter.customerType;
+  }
+  if (filter?.requirementClarity) {
+    where.requirementClarity = filter.requirementClarity;
+  }
+  if (filter?.budgetStatus) {
+    where.budgetStatus = filter.budgetStatus;
+  }
+  if (filter?.salesStage) {
+    where.salesStage = filter.salesStage;
+  }
+  if (filter?.horizontalStatus) {
+    where.horizontalStatus = filter.horizontalStatus;
+  }
+
   const page = filter?.page ?? 1;
   const pageSize = filter?.pageSize ?? 20;
 
@@ -652,6 +1164,11 @@ export async function getProjects(filter?: ProjectListFilter): Promise<ProjectLi
           include: {
             category: { select: { id: true, name: true } },
             leader: { select: { id: true, name: true } },
+            Customer: { select: { id: true, name: true } },
+            phases: {
+              where: { phaseCode: { startsWith: "S" } },
+              select: { phaseCode: true, phaseName: true, status: true },
+            },
             _count: { select: { members: true, phases: true, reportItems: true } },
           },
           orderBy: { createdAt: "desc" },
@@ -672,6 +1189,11 @@ export async function getProjects(filter?: ProjectListFilter): Promise<ProjectLi
         include: {
           category: { select: { id: true, name: true } },
           leader: { select: { id: true, name: true } },
+          Customer: { select: { id: true, name: true } },
+          phases: {
+            where: { phaseCode: { startsWith: "S" } },
+            select: { phaseCode: true, phaseName: true, status: true },
+          },
           _count: { select: { members: true, phases: true, reportItems: true } },
         },
         orderBy: { createdAt: "desc" },
@@ -687,9 +1209,18 @@ export async function getProjects(filter?: ProjectListFilter): Promise<ProjectLi
     name: project.name,
     code: project.code,
     description: project.description, // 添加描述字段
+    externalProjectName: project.externalProjectName,
+    customerNameSnapshot: project.customerNameSnapshot,
+    customerType: project.customerType,
+    requirementClarity: project.requirementClarity,
+    budgetStatus: project.budgetStatus,
+    salesStage: project.salesStage,
+    horizontalStatus: project.horizontalStatus,
     status: project.status,
     category: project.category,
     leader: project.leader,
+    customer: project.Customer,
+    currentStage: getCurrentBusinessStage(project.phases),
     _count: project._count
   }));
 
@@ -701,6 +1232,13 @@ export type ProjectDetailData = {
   name: string;
   code: string | null;
   description: string | null;
+  externalProjectName: string | null;
+  customerNameSnapshot: string | null;
+  customerType: string | null;
+  requirementClarity: string | null;
+  budgetStatus: string | null;
+  salesStage: string | null;
+  horizontalStatus: string | null;
   aiContext: string | null;
   riskNotes: string | null;
   status: ProjectStatus;
@@ -715,9 +1253,36 @@ export type ProjectDetailData = {
     id: string;
     phaseCode: string;
     phaseName: string;
+    stageGoal: string | null;
+    nextStageGoal: string | null;
+    deliverables: string | null;
+    arResponsibilities: string | null;
+    collaborativeRoles: string | null;
+    companyExperienceNotes: string | null;
     startDate: Date | null;
     endDate: Date | null;
     status: PhaseStatus;
+    latestSubmission: {
+      id: string;
+      status: ProjectStageSubmissionStatus;
+      description: string | null;
+      rejectReason: string | null;
+      submittedAt: Date;
+      reviewedAt: Date | null;
+      submitter: { id: string; name: string };
+      approver: { id: string; name: string } | null;
+      attachments: Array<{
+        id: string;
+        fileName: string;
+        fileUrl: string;
+        storageKey: string | null;
+        downloadUrl: string | null;
+        fileSize: number | null;
+        mimeType: string | null;
+        uploadedAt: Date | null;
+        uploadedBy: { id: string; name: string } | null;
+      }>;
+    } | null;
     milestones: Array<{
       id: string;
       name: string;
@@ -765,6 +1330,27 @@ export async function getProjectDetail(projectId: string): Promise<ProjectDetail
         orderBy: { phaseCode: "asc" },
         include: {
           Milestone: { orderBy: { dueDate: "asc" } },
+          submissions: {
+            orderBy: { submittedAt: "desc" },
+            take: 1,
+            include: {
+              submitter: { select: { id: true, name: true } },
+              approver: { select: { id: true, name: true } },
+              attachments: {
+                orderBy: { createdAt: "asc" },
+                select: {
+                  id: true,
+                  fileName: true,
+                  fileUrl: true,
+                  storageKey: true,
+                  fileSize: true,
+                  mimeType: true,
+                  uploadedAt: true,
+                  uploadedBy: { select: { id: true, name: true } },
+                },
+              },
+            },
+          },
         },
       },
       members: {
@@ -811,6 +1397,13 @@ export async function getProjectDetail(projectId: string): Promise<ProjectDetail
     name: project.name,
     code: project.code,
     description: project.description,
+    externalProjectName: project.externalProjectName,
+    customerNameSnapshot: project.customerNameSnapshot,
+    customerType: project.customerType,
+    requirementClarity: project.requirementClarity,
+    budgetStatus: project.budgetStatus,
+    salesStage: project.salesStage,
+    horizontalStatus: project.horizontalStatus,
     aiContext: project.aiContext,
     riskNotes: project.riskNotes,
     status: project.status,
@@ -829,9 +1422,28 @@ export async function getProjectDetail(projectId: string): Promise<ProjectDetail
       id: phase.id,
       phaseCode: phase.phaseCode,
       phaseName: phase.phaseName,
+      stageGoal: phase.stageGoal,
+      nextStageGoal: phase.nextStageGoal,
+      deliverables: phase.deliverables,
+      arResponsibilities: phase.arResponsibilities,
+      collaborativeRoles: phase.collaborativeRoles,
+      companyExperienceNotes: phase.companyExperienceNotes,
       startDate: phase.startDate,
       endDate: phase.endDate,
       status: phase.status,
+      latestSubmission: phase.submissions[0]
+        ? {
+            id: phase.submissions[0].id,
+            status: phase.submissions[0].status,
+            description: phase.submissions[0].description,
+            rejectReason: phase.submissions[0].rejectReason,
+            submittedAt: phase.submissions[0].submittedAt,
+            reviewedAt: phase.submissions[0].reviewedAt,
+            submitter: phase.submissions[0].submitter,
+            approver: phase.submissions[0].approver,
+            attachments: phase.submissions[0].attachments.map(projectStageAttachmentPayload),
+          }
+        : null,
       milestones: phase.Milestone,
     })),
     members: project.members.map((member) => ({

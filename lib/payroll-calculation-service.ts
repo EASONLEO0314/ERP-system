@@ -6,6 +6,7 @@ import {
   splitPaidLeaveHours,
 } from "@/lib/leave-balance-rules";
 import { prisma } from "@/lib/prisma";
+import { getEffectiveWeeklyHours, type WeeklyHoursRule } from "@/lib/weekly-work-hours";
 
 export type EmployeePayRuleSnapshot = {
   id: string | null;
@@ -32,6 +33,8 @@ export type PayrollCalculationResult = {
   salaryHours: number;
   salaryDays: number;
   standardDailyHours: number;
+  standardWeeklyHours: number;
+  weeklyHoursRule: WeeklyHoursRule;
   netSalary: number;
   ruleEffectiveFrom: string | null;
   ruleEffectiveTo: string | null;
@@ -140,9 +143,11 @@ function buildRuleSnapshot(params: {
   ruleEffectiveFrom: string | null;
   ruleEffectiveTo: string | null;
   sickLeaveTemplate?: SickLeaveTemplateSnapshot | null;
+  weeklyHoursRule?: WeeklyHoursRule | null;
 }): Prisma.InputJsonObject {
   return {
     employeePayRule: params.employeePayRule,
+    weeklyHoursRule: params.weeklyHoursRule ?? null,
     salaryRuleId: params.salaryRuleId,
     salaryRuleEffectiveFrom: params.ruleEffectiveFrom,
     salaryRuleEffectiveTo: params.ruleEffectiveTo,
@@ -167,6 +172,7 @@ export function calculatePayrollFromInputs(input: {
   paidHours: PaidHoursInput;
   payPercentages: PayPercentagesInput;
   employeePayRule: EmployeePayRuleSnapshot;
+  weeklyHoursRule?: WeeklyHoursRule;
   calculationTime?: string;
   salaryRuleId?: string | null;
   ruleEffectiveFrom?: string | null;
@@ -213,6 +219,14 @@ export function calculatePayrollFromInputs(input: {
       salaryHours,
       salaryDays,
       standardDailyHours,
+      standardWeeklyHours: input.weeklyHoursRule?.standardWeeklyHours ?? input.employeePayRule.standardWeeklyHours,
+      weeklyHoursRule:
+        input.weeklyHoursRule ?? {
+          standardWeeklyHours: input.employeePayRule.standardWeeklyHours,
+          source: "EMPLOYEE_PAY_RULE",
+          reason: input.employeePayRule.effectiveFrom,
+          overrideId: input.employeePayRule.id,
+        },
       netSalary: salaryHours,
       ruleEffectiveFrom: input.ruleEffectiveFrom ?? null,
       ruleEffectiveTo: input.ruleEffectiveTo ?? null,
@@ -220,6 +234,7 @@ export function calculatePayrollFromInputs(input: {
       ruleSnapshot: buildRuleSnapshot({
         employeePayRule: input.employeePayRule,
         payPercentages,
+        weeklyHoursRule: input.weeklyHoursRule,
         salaryRuleId: input.salaryRuleId ?? null,
         ruleEffectiveFrom: input.ruleEffectiveFrom ?? null,
         ruleEffectiveTo: input.ruleEffectiveTo ?? null,
@@ -271,12 +286,21 @@ export function calculatePayrollFromInputs(input: {
     salaryHours,
     salaryDays,
     standardDailyHours,
+    standardWeeklyHours: input.weeklyHoursRule?.standardWeeklyHours ?? input.employeePayRule.standardWeeklyHours,
+    weeklyHoursRule:
+      input.weeklyHoursRule ?? {
+        standardWeeklyHours: input.employeePayRule.standardWeeklyHours,
+        source: "EMPLOYEE_PAY_RULE",
+        reason: input.employeePayRule.effectiveFrom,
+        overrideId: input.employeePayRule.id,
+      },
     netSalary: salaryHours,
     ruleEffectiveFrom: input.ruleEffectiveFrom ?? null,
     ruleEffectiveTo: input.ruleEffectiveTo ?? null,
     employeePayRule: input.employeePayRule,
     ruleSnapshot: buildRuleSnapshot({
       employeePayRule: input.employeePayRule,
+      weeklyHoursRule: input.weeklyHoursRule,
       payPercentages: input.payPercentages,
       salaryRuleId: input.salaryRuleId ?? null,
       ruleEffectiveFrom: input.ruleEffectiveFrom ?? null,
@@ -420,6 +444,7 @@ export async function calculatePayrollForPeriod(
     getEffectiveSalaryRule(userId, periodStart),
     getEffectiveSickLeaveTemplateForPayroll(periodStart),
   ]);
+  const weeklyHoursRule = await getEffectiveWeeklyHours(userId, periodStart);
   const standardDailyHours =
     employeePayRule.standardDailyHours > 0 ? employeePayRule.standardDailyHours : STANDARD_DAILY_HOURS;
   const previousSickLeaveDays = await getPreviousSickLeaveDays({
@@ -550,6 +575,7 @@ export async function calculatePayrollForPeriod(
     paidHours,
     payPercentages,
     employeePayRule,
+    weeklyHoursRule,
     salaryRuleId: salaryRuleConfig?.id ?? null,
     ruleEffectiveFrom,
     ruleEffectiveTo,

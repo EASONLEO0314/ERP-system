@@ -12,6 +12,9 @@
     "db:seed": "prisma db seed",
     "db:import": "tsx prisma/import-from-xlsx.ts",
     "db:import-csv": "tsx prisma/import-projects-from-csv.ts",
+    "db:import-customers-suppliers": "tsx prisma/import-customers-suppliers.ts",
+    "db:import-project-info": "tsx prisma/import-project-info-from-xlsx.ts",
+    "db:import-business-stages": "tsx prisma/import-business-project-stages-from-xlsx.ts",
     "db:studio": "prisma studio"
   },
   "prisma": {

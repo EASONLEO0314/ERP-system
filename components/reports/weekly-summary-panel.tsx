@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { WorkScheduleType } from "@prisma/client";
 import { toast } from "sonner";
 import {
   acknowledgeWeeklyReview,
@@ -23,9 +22,7 @@ export function WeeklySummaryPanel({ summary }: WeeklySummaryPanelProps) {
 
   if (!summary) return null;
 
-  const isFlexible = summary.workScheduleType === WorkScheduleType.FLEXIBLE;
   const needsAck =
-    isFlexible &&
     summary.reviewId &&
     summary.status === "PENDING";
 

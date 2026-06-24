@@ -17,10 +17,16 @@ import { hasPermission } from "@/lib/permission-service";
 import type { ActionResult } from "@/lib/actions/users";
 
 const customerSchema = z.object({
-  name: z.string().min(1, "请输入客户名称"),
+  name: z.string().min(1, "请输入公司全称"),
   industry: z.string().optional(),
   contactName: z.string().optional(),
   contactInfo: z.string().optional(),
+  invoiceTitle: z.string().optional(),
+  invoiceAccount: z.string().optional(),
+  invoiceBank: z.string().optional(),
+  taxId: z.string().optional(),
+  address: z.string().optional(),
+  phone: z.string().optional(),
   ownerId: z.string().optional().nullable(),
 });
 
@@ -123,6 +129,12 @@ export async function createCustomer(
         industry: parsed.data.industry?.trim() || null,
         contactName: parsed.data.contactName?.trim() || null,
         contactInfo: parsed.data.contactInfo?.trim() || null,
+        invoiceTitle: parsed.data.invoiceTitle?.trim() || null,
+        invoiceAccount: parsed.data.invoiceAccount?.trim() || null,
+        invoiceBank: parsed.data.invoiceBank?.trim() || null,
+        taxId: parsed.data.taxId?.trim() || null,
+        address: parsed.data.address?.trim() || null,
+        phone: parsed.data.phone?.trim() || null,
         ownerId,
       },
     });
@@ -168,6 +180,12 @@ export async function updateCustomer(
         industry: parsed.data.industry?.trim() || null,
         contactName: parsed.data.contactName?.trim() || null,
         contactInfo: parsed.data.contactInfo?.trim() || null,
+        invoiceTitle: parsed.data.invoiceTitle?.trim() || null,
+        invoiceAccount: parsed.data.invoiceAccount?.trim() || null,
+        invoiceBank: parsed.data.invoiceBank?.trim() || null,
+        taxId: parsed.data.taxId?.trim() || null,
+        address: parsed.data.address?.trim() || null,
+        phone: parsed.data.phone?.trim() || null,
         ownerId,
       },
     });

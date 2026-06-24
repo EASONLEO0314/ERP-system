@@ -194,7 +194,7 @@ export function ReportItemsEditor({
   const hoursWarning = getHoursWarning(totalHours);
   const hoursDeviation =
     workScheduleType === WorkScheduleType.FIXED &&
-    Math.abs(countableHours - standardDailyHours) > 0.001;
+    countableHours > standardDailyHours;
 
   const duplicateProjects = items
     .map((item) => item.projectId)

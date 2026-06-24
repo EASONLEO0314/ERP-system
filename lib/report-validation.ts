@@ -129,13 +129,18 @@ export function needsHoursConfirmation(
   if (scheduleType === WorkScheduleType.FLEXIBLE) {
     return false;
   }
-  return Math.abs(countableHours - standardDailyHours) > 0.001;
+  return countableHours > standardDailyHours;
 }
 
 export function getHoursConfirmationMessage(
   countableHours: number,
   standardDailyHours = STANDARD_DAILY_HOURS,
 ): string {
+  if (countableHours > standardDailyHours) {
+    return `本日填写工时较高（${countableHours.toFixed(1)} 小时），请确认填写合理。加班认定将在周报确认时按周总工时判断。`;
+  }
+  return `本日计工时 ${countableHours.toFixed(1)} 小时，确认提交吗？`;
+
   if (countableHours > standardDailyHours) {
     return `今日计工时 ${countableHours.toFixed(1)} 小时，超过标准 ${standardDailyHours} 小时。超出部分需要走加班审批，确认提交吗？`;
   }

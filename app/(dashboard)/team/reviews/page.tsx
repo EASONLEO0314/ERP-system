@@ -6,6 +6,7 @@ import { getSessionUser } from "@/lib/auth";
 import {
   getMonthlySummaries,
   getWeeklyReviews,
+  getWeeklyWorkHourOverrides,
 } from "@/lib/actions/hours-reviews";
 import { formatDate, getMonthKey, getWeekRange } from "@/lib/dates";
 import { hasPermission } from "@/lib/permission-service";
@@ -23,6 +24,9 @@ export default async function TeamReviewsPage() {
     PermissionResource.ANALYTICS,
     PermissionLevel.READ,
   );
+  const canManageWeeklyHours =
+    user.role === SystemRole.SUPER_ADMIN ||
+    (await hasPermission(user, PermissionResource.USER, PermissionLevel.MANAGE));
 
   if (
     !canViewTeam &&
@@ -37,9 +41,10 @@ export default async function TeamReviewsPage() {
   const weekStart = formatDate(start);
   const month = getMonthKey();
 
-  const [weeklyReviews, monthlySummaries] = await Promise.all([
+  const [weeklyReviews, monthlySummaries, weeklyHourOverrides] = await Promise.all([
     getWeeklyReviews(weekStart),
     getMonthlySummaries(month),
+    canManageWeeklyHours ? getWeeklyWorkHourOverrides(weekStart) : Promise.resolve([]),
   ]);
 
   return (
@@ -51,6 +56,8 @@ export default async function TeamReviewsPage() {
       <HoursReviewPanel
         initialWeeklyReviews={weeklyReviews}
         initialMonthlySummaries={monthlySummaries}
+        initialWeeklyHourOverrides={weeklyHourOverrides}
+        canManageWeeklyHours={canManageWeeklyHours}
         defaultWeekStart={weekStart}
         defaultMonth={month}
       />

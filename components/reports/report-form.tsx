@@ -240,7 +240,12 @@ export function ReportForm({
       payloadItems.filter((item) => !item.locked),
       workStatuses,
     );
-    if (manualCountableHours > capacity.remainingManualHours) {
+    if (capacity.occupiedHours > 0 && manualCountableHours > capacity.remainingManualHours) {
+      toast.error(
+        `请假/锁定明细已占用当天工时，剩余可填项目工时为 ${capacity.remainingManualHours.toFixed(1)} 小时`,
+      );
+      return;
+
       toast.error(
         `剩余可填项目工时为 ${capacity.remainingManualHours.toFixed(1)} 小时，超出部分需要走加班审批`,
       );

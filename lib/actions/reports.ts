@@ -23,6 +23,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import {
   assertFillableReportDate,
+  canMemberEditReportDate,
   getAllowedReportDateRange,
   getYesterdayDateString,
   isLateSubmission,
@@ -183,7 +184,7 @@ async function assertManualHoursWithinCapacity(input: {
     manualCountableHours: getManualCountableHours(input.items, input.workStatusMap),
   });
 
-  if (result.exceedsRemaining) {
+  if (result.occupiedHours > 0 && result.exceedsRemaining) {
     throw new ValidationError(
       `剩余可填项目工时为 ${result.remainingManualHours.toFixed(1)} 小时，超出部分需要走加班审批`,
     );
@@ -206,10 +207,7 @@ function assertMemberCanFillTodayOrYesterday(user: SessionUser, targetUserId: st
     return;
   }
 
-  const today = toDateOnly(new Date());
-  const yesterday = addDays(today, -1);
-  const value = toDateOnly(date);
-  if (formatDate(value) !== formatDate(today) && formatDate(value) !== formatDate(yesterday)) {
+  if (!canMemberEditReportDate(date)) {
     throw new ValidationError("普通员工只能填写当天和前一天的日报");
   }
 }

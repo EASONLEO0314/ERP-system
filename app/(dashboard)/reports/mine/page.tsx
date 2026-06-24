@@ -1,8 +1,7 @@
 import { AppHeader } from "@/components/app-header";
+import { MyMonthlySummaryPanel } from "@/components/reports/my-monthly-summary-panel";
 import { MyReportsList } from "@/components/reports/my-reports-list";
 import { WeeklySummaryPanel } from "@/components/reports/weekly-summary-panel";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ReviewStatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Calculator } from "lucide-react";
 import Link from "next/link";
@@ -55,30 +54,7 @@ export default async function MyReportsPage() {
             薪资计算器
           </Button>
         </div>
-        {myMonthlySummaries.length > 0 ? (
-          <Card className="border-l-4 border-l-emerald-500">
-            <CardHeader>
-              <CardTitle className="text-base">月度总结</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {myMonthlySummaries.map((summary) => (
-                <div key={summary.id} className="rounded-lg border bg-muted/20 p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-medium">{summary.month}</p>
-                    <ReviewStatusBadge status={summary.status} />
-                  </div>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    总工时 {summary.totalHours}h · 加班 {summary.overtimeHours}h · 工作日{" "}
-                    {summary.workDays} 天
-                  </p>
-                  {summary.leaderNote ? (
-                    <p className="mt-2 text-sm">负责人备注：{summary.leaderNote}</p>
-                  ) : null}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        ) : null}
+        <MyMonthlySummaryPanel myMonthlySummaries={myMonthlySummaries} />
       </div>
       <MyReportsList
         reports={reports}

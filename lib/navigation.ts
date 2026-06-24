@@ -62,6 +62,7 @@ export const navigationSections: NavigationSection[] = [
     title: "客户管理",
     items: [
       { title: "客户列表", href: "/customers", icon: Building2, matchPrefix: true },
+      { title: "供应商列表", href: "/suppliers", icon: Building2, matchPrefix: true },
     ],
   },
   {

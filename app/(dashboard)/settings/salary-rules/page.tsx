@@ -57,6 +57,16 @@ type SalaryRule = {
   updatedAt: Date;
 };
 
+const GLOBAL_RULE_VALUE = "global";
+
+function normalizeOptionalSelectValue(value: FormDataEntryValue | null) {
+  if (typeof value !== "string" || value === GLOBAL_RULE_VALUE || value === "") {
+    return null;
+  }
+
+  return value;
+}
+
 const SalaryRuleConfigPage = () => {
   const [rules, setRules] = useState<SalaryRule[]>([]);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
@@ -86,11 +96,7 @@ const SalaryRuleConfigPage = () => {
 
         // 加载项目列表
         const projectsResult = await getProjects();
-        if (Array.isArray(projectsResult)) {
-          setProjects(projectsResult.map(p => ({ id: p.id, name: p.name })));
-        } else {
-          toast.error("获取项目列表失败");
-        }
+        setProjects(projectsResult.projects.map(p => ({ id: p.id, name: p.name })));
 
         // 加载用户列表
         const usersResult = await getUsers();
@@ -115,8 +121,8 @@ const SalaryRuleConfigPage = () => {
       // 构建输入对象
       const input: z.infer<typeof salaryRuleConfigSchema> = {
         id: formData.get("id") as string || undefined,
-        projectId: formData.get("projectId") as string || null,
-        userId: formData.get("userId") as string || null,
+        projectId: normalizeOptionalSelectValue(formData.get("projectId")),
+        userId: normalizeOptionalSelectValue(formData.get("userId")),
         hourlyRatePercentage: parseFloat(formData.get("hourlyRatePercentage") as string) || 100.0,
         annualLeavePayPercentage: parseFloat(formData.get("annualLeavePayPercentage") as string) || 100.0,
         compTimePayPercentage: parseFloat(formData.get("compTimePayPercentage") as string) || 100.0,
@@ -302,12 +308,12 @@ const SalaryRuleConfigPage = () => {
               {/* 项目选择 */}
               <div className="space-y-2">
                 <Label htmlFor="projectId">关联项目（可选）</Label>
-                <Select name="projectId" defaultValue={editingRule?.projectId || ""}>
+                <Select name="projectId" defaultValue={editingRule?.projectId ?? GLOBAL_RULE_VALUE}>
                   <SelectTrigger>
                     <SelectValue placeholder="选择项目（不选则为全局规则）" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">全局规则</SelectItem>
+                    <SelectItem value={GLOBAL_RULE_VALUE}>全局规则</SelectItem>
                     {projects.map((project) => (
                       <SelectItem key={project.id} value={project.id}>
                         {project.name}
@@ -320,12 +326,12 @@ const SalaryRuleConfigPage = () => {
               {/* 用户选择 */}
               <div className="space-y-2">
                 <Label htmlFor="userId">关联用户（可选）</Label>
-                <Select name="userId" defaultValue={editingRule?.userId || ""}>
+                <Select name="userId" defaultValue={editingRule?.userId ?? GLOBAL_RULE_VALUE}>
                   <SelectTrigger>
                     <SelectValue placeholder="选择用户（不选则为全局规则）" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">全局规则</SelectItem>
+                    <SelectItem value={GLOBAL_RULE_VALUE}>全局规则</SelectItem>
                     {users.map((user) => (
                       <SelectItem key={user.id} value={user.id}>
                         {user.name}

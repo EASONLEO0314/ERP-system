@@ -1,14 +1,17 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ReviewStatus } from "@prisma/client";
+import { ReviewStatus, WeeklyWorkHourOverrideScope } from "@prisma/client";
 import { toast } from "sonner";
 import {
   getMonthlySummaries,
   getWeeklyReviews,
+  getWeeklyWorkHourOverrides,
+  upsertWeeklyWorkHourOverride,
   updateMonthlySummary,
   updateWeeklyReview,
   type MonthlySummaryRow,
+  type WeeklyWorkHourOverrideRow,
   type WeeklyReviewRow,
 } from "@/lib/actions/hours-reviews";
 import { WORK_SCHEDULE_LABELS } from "@/lib/config";
@@ -31,6 +34,8 @@ import { Textarea } from "@/components/ui/textarea";
 type HoursReviewPanelProps = {
   initialWeeklyReviews: WeeklyReviewRow[];
   initialMonthlySummaries: MonthlySummaryRow[];
+  initialWeeklyHourOverrides: WeeklyWorkHourOverrideRow[];
+  canManageWeeklyHours: boolean;
   defaultWeekStart: string;
   defaultMonth: string;
 };
@@ -38,6 +43,8 @@ type HoursReviewPanelProps = {
 export function HoursReviewPanel({
   initialWeeklyReviews,
   initialMonthlySummaries,
+  initialWeeklyHourOverrides,
+  canManageWeeklyHours,
   defaultWeekStart,
   defaultMonth,
 }: HoursReviewPanelProps) {
@@ -45,6 +52,14 @@ export function HoursReviewPanel({
   const [month, setMonth] = useState(defaultMonth);
   const [weeklyReviews, setWeeklyReviews] = useState(initialWeeklyReviews);
   const [monthlySummaries, setMonthlySummaries] = useState(initialMonthlySummaries);
+  const [weeklyHourOverrides, setWeeklyHourOverrides] = useState(initialWeeklyHourOverrides);
+  const [overrideScope, setOverrideScope] = useState<WeeklyWorkHourOverrideScope>(
+    WeeklyWorkHourOverrideScope.GLOBAL,
+  );
+  const [overrideUserId, setOverrideUserId] = useState("");
+  const [standardWeeklyHours, setStandardWeeklyHours] = useState("40");
+  const [overrideReason, setOverrideReason] = useState("");
+  const [applyToConfirmed, setApplyToConfirmed] = useState(false);
   const [leaderNotes, setLeaderNotes] = useState<Record<string, string>>({});
   const [isPending, startTransition] = useTransition();
 
@@ -52,6 +67,27 @@ export function HoursReviewPanel({
     startTransition(async () => {
       const rows = await getWeeklyReviews(weekStart);
       setWeeklyReviews(rows);
+      if (canManageWeeklyHours) {
+        setWeeklyHourOverrides(await getWeeklyWorkHourOverrides(weekStart));
+      }
+    });
+  }
+
+  function handleSaveWeeklyHoursOverride() {
+    startTransition(async () => {
+      const result = await upsertWeeklyWorkHourOverride({
+        scope: overrideScope,
+        userId: overrideScope === WeeklyWorkHourOverrideScope.USER ? overrideUserId : null,
+        weekStart,
+        standardWeeklyHours: Number(standardWeeklyHours),
+        reason: overrideReason,
+        applyToConfirmed,
+      });
+      toast[result.success ? "success" : "error"](result.message);
+      if (result.success) {
+        setOverrideReason("");
+        reloadWeekly();
+      }
     });
   }
 
@@ -114,6 +150,85 @@ export function HoursReviewPanel({
                   刷新
                 </Button>
               </div>
+
+              {canManageWeeklyHours ? (
+                <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="space-y-2">
+                      <Label>周标准工时调整</Label>
+                      <select
+                        className="h-10 rounded-md border bg-background px-3 text-sm"
+                        value={overrideScope}
+                        onChange={(event) =>
+                          setOverrideScope(event.target.value as WeeklyWorkHourOverrideScope)
+                        }
+                      >
+                        <option value={WeeklyWorkHourOverrideScope.GLOBAL}>全部员工</option>
+                        <option value={WeeklyWorkHourOverrideScope.USER}>指定员工</option>
+                      </select>
+                    </div>
+                    {overrideScope === WeeklyWorkHourOverrideScope.USER ? (
+                      <div className="space-y-2">
+                        <Label>员工</Label>
+                        <select
+                          className="h-10 rounded-md border bg-background px-3 text-sm"
+                          value={overrideUserId}
+                          onChange={(event) => setOverrideUserId(event.target.value)}
+                        >
+                          <option value="">选择员工</option>
+                          {weeklyReviews.map((review) => (
+                            <option key={review.userId} value={review.userId}>
+                              {review.userName}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : null}
+                    <div className="space-y-2">
+                      <Label>标准周工时</Label>
+                      <Input
+                        type="number"
+                        min="1"
+                        max="168"
+                        step="0.5"
+                        value={standardWeeklyHours}
+                        onChange={(event) => setStandardWeeklyHours(event.target.value)}
+                      />
+                    </div>
+                    <div className="min-w-[240px] flex-1 space-y-2">
+                      <Label>调整原因</Label>
+                      <Input
+                        value={overrideReason}
+                        onChange={(event) => setOverrideReason(event.target.value)}
+                        placeholder="例如：调休、节假日、特殊排班"
+                      />
+                    </div>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={applyToConfirmed}
+                        onChange={(event) => setApplyToConfirmed(event.target.checked)}
+                      />
+                      同步重算已确认周报
+                    </label>
+                    <Button onClick={handleSaveWeeklyHoursOverride} disabled={isPending}>
+                      保存调整
+                    </Button>
+                  </div>
+                  {weeklyHourOverrides.length > 0 ? (
+                    <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                      {weeklyHourOverrides.map((override) => (
+                        <span key={override.id} className="rounded border bg-background px-2 py-1">
+                          {override.scope === WeeklyWorkHourOverrideScope.GLOBAL
+                            ? "全部员工"
+                            : override.userName ?? "指定员工"}
+                          ：{override.standardWeeklyHours}h · {override.reason}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
 
               <Table>
                 <TableHeader>

@@ -67,6 +67,8 @@ export const PHASE_STATUS_LABELS = {
   NOT_STARTED: "未开始",
   IN_PROGRESS: "进行中",
   DONE: "已完成",
+  APPROVED: "已通过",
+  REJECTED: "已打回",
   CANCELLED: "已取消",
 } as const;
 

@@ -168,6 +168,12 @@ export default function WeeklyConfirmationPage() {
             </div>
             <div className="rounded-lg bg-muted/30 p-4 text-center">
               <div className="text-2xl font-bold text-primary">
+                {formatHours(summary.standardWeeklyHours)}
+              </div>
+              <div className="text-sm text-muted-foreground">本周标准工时</div>
+            </div>
+            <div className="rounded-lg bg-muted/30 p-4 text-center">
+              <div className="text-2xl font-bold text-primary">
                 {summary.filledWorkdays}/{summary.totalWorkdays}
               </div>
               <div className="text-sm text-muted-foreground">填报天数</div>
@@ -185,6 +191,12 @@ export default function WeeklyConfirmationPage() {
               </div>
             </div>
           ) : null}
+
+          <div className="mt-4 rounded-lg border bg-muted/20 p-3 text-sm text-muted-foreground">
+            周工时来源：{summary.standardWeeklyHoursSource}
+            {summary.standardWeeklyHoursReason ? ` · ${summary.standardWeeklyHoursReason}` : ""}
+            {summary.confirmationSource === "SYSTEM_AUTO" ? " · 系统自动确认" : ""}
+          </div>
         </CardContent>
       </Card>
 
@@ -209,6 +221,7 @@ export default function WeeklyConfirmationPage() {
               <Metric label="本周计薪小时" value={formatHours(salaryPreview.salaryHours)} />
               <Metric label="本周计薪天数" value={salaryPreview.salaryDays.toFixed(2)} />
               <Metric label="每日标准工时" value={formatHours(salaryPreview.standardDailyHours)} />
+              <Metric label="本周标准工时" value={formatHours(salaryPreview.standardWeeklyHours)} />
             </div>
 
             <Separator className="my-4" />

@@ -35,6 +35,11 @@ type ProjectsPageProps = {
     startDateTo?: string;   // 添加开始日期筛选
     endDateFrom?: string;   // 添加结束日期筛选
     endDateTo?: string;     // 添加结束日期筛选
+    customerType?: string;
+    requirementClarity?: string;
+    budgetStatus?: string;
+    salesStage?: string;
+    horizontalStatus?: string;
     page?: string;
   }>;
 };
@@ -71,6 +76,11 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
     startDateTo: params.startDateTo,
     endDateFrom: params.endDateFrom,
     endDateTo: params.endDateTo,
+    customerType: params.customerType,
+    requirementClarity: params.requirementClarity,
+    budgetStatus: params.budgetStatus,
+    salesStage: params.salesStage,
+    horizontalStatus: params.horizontalStatus,
     page: params.page ? Number(params.page) : 1,
     pageSize: 20,
   };

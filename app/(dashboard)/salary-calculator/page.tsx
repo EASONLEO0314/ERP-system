@@ -193,6 +193,7 @@ export default function SalaryCalculatorPage() {
               <Metric label="计薪小时" value={formatHours(salaryPreview.salaryHours)} />
               <Metric label="计薪天数" value={salaryPreview.salaryDays.toFixed(2)} />
               <Metric label="每日标准工时" value={formatHours(salaryPreview.standardDailyHours)} />
+              <Metric label="本周标准工时" value={formatHours(salaryPreview.standardWeeklyHours)} />
             </div>
 
             <Separator />

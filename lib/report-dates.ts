@@ -1,11 +1,16 @@
-import { addDays } from "date-fns";
+import { addDays, startOfWeek } from "date-fns";
 import { REPORT_BACKFILL_DAYS } from "@/lib/config";
 import { formatDate, toDateOnly } from "@/lib/dates";
 import { ValidationError } from "@/lib/errors";
 
 export function getAllowedReportDateRange(reference = new Date()) {
   const today = toDateOnly(reference);
-  const min = addDays(today, -REPORT_BACKFILL_DAYS);
+  const currentWeekStart = startOfWeek(today, { weekStartsOn: 1 });
+  const previousWeekDeadline = addDays(currentWeekStart, 1);
+  const min =
+    reference < previousWeekDeadline
+      ? addDays(currentWeekStart, -7)
+      : currentWeekStart;
 
   return {
     min,
@@ -13,6 +18,22 @@ export function getAllowedReportDateRange(reference = new Date()) {
     minStr: formatDate(min),
     maxStr: formatDate(today),
   };
+}
+
+export function getWeeklyReportEditDeadline(reportDate: Date) {
+  const weekStart = startOfWeek(toDateOnly(reportDate), { weekStartsOn: 1 });
+  return addDays(weekStart, 8);
+}
+
+export function canMemberEditReportDate(date: Date, reference = new Date()) {
+  const value = toDateOnly(date);
+  const today = toDateOnly(reference);
+
+  if (value > today) {
+    return false;
+  }
+
+  return reference < getWeeklyReportEditDeadline(value);
 }
 
 export function assertFillableReportDate(date: Date, reference = new Date()) {

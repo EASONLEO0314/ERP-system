@@ -12,7 +12,7 @@ import {
 } from "@/lib/actions/customers";
 import { PROJECT_STATUS_LABELS } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
@@ -77,9 +77,13 @@ export function CustomerList({
     startTransition(async () => {
       const result = await createCustomer({
         name: String(formData.get("name") ?? ""),
-        industry: String(formData.get("industry") ?? "") || undefined,
         contactName: String(formData.get("contactName") ?? "") || undefined,
-        contactInfo: String(formData.get("contactInfo") ?? "") || undefined,
+        invoiceTitle: String(formData.get("invoiceTitle") ?? "") || undefined,
+        invoiceAccount: String(formData.get("invoiceAccount") ?? "") || undefined,
+        invoiceBank: String(formData.get("invoiceBank") ?? "") || undefined,
+        taxId: String(formData.get("taxId") ?? "") || undefined,
+        address: String(formData.get("address") ?? "") || undefined,
+        phone: String(formData.get("phone") ?? "") || undefined,
         ownerId: systemRole === SystemRole.SUPER_ADMIN && ownerId !== "none" ? ownerId : undefined,
       });
       toast[result.success ? "success" : "error"](result.message);
@@ -93,9 +97,13 @@ export function CustomerList({
       const result = await updateCustomer({
         id: editing.id,
         name: String(formData.get("name") ?? ""),
-        industry: String(formData.get("industry") ?? "") || undefined,
         contactName: String(formData.get("contactName") ?? "") || undefined,
-        contactInfo: String(formData.get("contactInfo") ?? "") || undefined,
+        invoiceTitle: String(formData.get("invoiceTitle") ?? "") || undefined,
+        invoiceAccount: String(formData.get("invoiceAccount") ?? "") || undefined,
+        invoiceBank: String(formData.get("invoiceBank") ?? "") || undefined,
+        taxId: String(formData.get("taxId") ?? "") || undefined,
+        address: String(formData.get("address") ?? "") || undefined,
+        phone: String(formData.get("phone") ?? "") || undefined,
         ownerId:
           systemRole === SystemRole.SUPER_ADMIN
             ? ownerId !== "none"
@@ -113,8 +121,8 @@ export function CustomerList({
       {canCreate ? (
         <div className="flex justify-end gap-2">
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger className="inline-flex">
-              <Button>新建客户</Button>
+            <DialogTrigger render={<Button />}>
+              新建客户
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -122,20 +130,38 @@ export function CustomerList({
               </DialogHeader>
               <form action={handleCreate} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">客户名称</Label>
+                  <Label htmlFor="name">公司全称</Label>
                   <Input id="name" name="name" required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="industry">行业</Label>
-                  <Input id="industry" name="industry" />
+                  <Label htmlFor="taxId">社会信用代码</Label>
+                  <Input id="taxId" name="taxId" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="address">地址</Label>
+                  <Input id="address" name="address" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="contactName">联系人</Label>
                   <Input id="contactName" name="contactName" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="contactInfo">联系方式</Label>
-                  <Input id="contactInfo" name="contactInfo" />
+                  <Label htmlFor="phone">电话</Label>
+                  <Input id="phone" name="phone" />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="invoiceTitle">开票户名</Label>
+                    <Input id="invoiceTitle" name="invoiceTitle" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="invoiceAccount">开票账号</Label>
+                    <Input id="invoiceAccount" name="invoiceAccount" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="invoiceBank">开票开户行</Label>
+                    <Input id="invoiceBank" name="invoiceBank" />
+                  </div>
                 </div>
                 {systemRole === SystemRole.SUPER_ADMIN ? (
                   <div className="space-y-2">
@@ -173,18 +199,19 @@ export function CustomerList({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>客户名称</TableHead>
-                <TableHead>行业</TableHead>
-                <TableHead>负责人</TableHead>
+                <TableHead>公司全称</TableHead>
+                <TableHead>社会信用代码</TableHead>
+                <TableHead>联系人</TableHead>
+                <TableHead>电话</TableHead>
+                <TableHead>地址</TableHead>
                 <TableHead>项目数</TableHead>
-                <TableHead>更新时间</TableHead>
                 <TableHead className="text-right">操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {customers.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
+                  <TableCell colSpan={7} className="text-center text-muted-foreground">
                     暂无客户
                   </TableCell>
                 </TableRow>
@@ -199,17 +226,19 @@ export function CustomerList({
                         {customer.name}
                       </Link>
                     </TableCell>
-                    <TableCell>{customer.industry ?? "-"}</TableCell>
-                    <TableCell>{customer.User?.name ?? "-"}</TableCell>
-                    <TableCell>{customer._count.Project}</TableCell>
-                    <TableCell>
-                      {customer.updatedAt.toLocaleDateString("zh-CN")}
+                    <TableCell>{customer.taxId ?? "-"}</TableCell>
+                    <TableCell>{customer.contactName ?? "-"}</TableCell>
+                    <TableCell>{customer.phone ?? customer.contactInfo ?? "-"}</TableCell>
+                    <TableCell className="max-w-[18rem] whitespace-normal break-words">
+                      {customer.address ?? "-"}
                     </TableCell>
+                    <TableCell>{customer._count.Project}</TableCell>
                     <TableCell className="space-x-2 text-right">
-                      <Link href={`/customers/${customer.id}`}>
-                        <Button size="sm" variant="outline" type="button">
-                          详情
-                        </Button>
+                      <Link
+                        href={`/customers/${customer.id}`}
+                        className={buttonVariants({ size: "sm", variant: "outline" })}
+                      >
+                        详情
                       </Link>
                       {(systemRole === SystemRole.SUPER_ADMIN ||
                         customer.ownerId === userId) ? (
@@ -234,15 +263,23 @@ export function CustomerList({
           {editing ? (
             <form action={handleUpdate} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="edit-name">客户名称</Label>
+                <Label htmlFor="edit-name">公司全称</Label>
                 <Input id="edit-name" name="name" defaultValue={editing.name} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-industry">行业</Label>
+                <Label htmlFor="edit-taxId">社会信用代码</Label>
                 <Input
-                  id="edit-industry"
-                  name="industry"
-                  defaultValue={editing.industry ?? ""}
+                  id="edit-taxId"
+                  name="taxId"
+                  defaultValue={editing.taxId ?? ""}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-address">地址</Label>
+                <Input
+                  id="edit-address"
+                  name="address"
+                  defaultValue={editing.address ?? ""}
                 />
               </div>
               <div className="space-y-2">
@@ -254,12 +291,38 @@ export function CustomerList({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-contactInfo">联系方式</Label>
+                <Label htmlFor="edit-phone">电话</Label>
                 <Input
-                  id="edit-contactInfo"
-                  name="contactInfo"
-                  defaultValue={editing.contactInfo ?? ""}
+                  id="edit-phone"
+                  name="phone"
+                  defaultValue={editing.phone ?? ""}
                 />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-invoiceTitle">开票户名</Label>
+                  <Input
+                    id="edit-invoiceTitle"
+                    name="invoiceTitle"
+                    defaultValue={editing.invoiceTitle ?? ""}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-invoiceAccount">开票账号</Label>
+                  <Input
+                    id="edit-invoiceAccount"
+                    name="invoiceAccount"
+                    defaultValue={editing.invoiceAccount ?? ""}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-invoiceBank">开票开户行</Label>
+                  <Input
+                    id="edit-invoiceBank"
+                    name="invoiceBank"
+                    defaultValue={editing.invoiceBank ?? ""}
+                  />
+                </div>
               </div>
               {systemRole === SystemRole.SUPER_ADMIN ? (
                 <div className="space-y-2">
@@ -316,20 +379,36 @@ export function CustomerDetailView({
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <div>
-            <p className="text-sm text-muted-foreground">客户名称</p>
+            <p className="text-sm text-muted-foreground">公司全称</p>
             <p className="font-medium">{customer.name}</p>
           </div>
           <div>
-            <p className="text-sm text-muted-foreground">行业</p>
-            <p>{customer.industry ?? "-"}</p>
+            <p className="text-sm text-muted-foreground">社会信用代码</p>
+            <p>{customer.taxId ?? "-"}</p>
+          </div>
+          <div className="sm:col-span-2">
+            <p className="text-sm text-muted-foreground">地址</p>
+            <p className="whitespace-normal break-words">{customer.address ?? "-"}</p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">联系人</p>
             <p>{customer.contactName ?? "-"}</p>
           </div>
           <div>
-            <p className="text-sm text-muted-foreground">联系方式</p>
-            <p>{customer.contactInfo ?? "-"}</p>
+            <p className="text-sm text-muted-foreground">电话</p>
+            <p>{customer.phone ?? customer.contactInfo ?? "-"}</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">开票户名</p>
+            <p>{customer.invoiceTitle ?? "-"}</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">开票账号</p>
+            <p>{customer.invoiceAccount ?? "-"}</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">开票开户行</p>
+            <p>{customer.invoiceBank ?? "-"}</p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">负责人</p>

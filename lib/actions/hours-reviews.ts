@@ -1,7 +1,15 @@
 ﻿"use server";
 
 import { revalidatePath } from "next/cache";
-import { ReviewStatus, SystemRole, UserStatus, WorkScheduleType } from "@prisma/client";
+import { addDays } from "date-fns";
+import {
+  ReviewStatus,
+  SystemRole,
+  UserStatus,
+  WeeklyConfirmationSource,
+  WeeklyWorkHourOverrideScope,
+  WorkScheduleType,
+} from "@prisma/client";
 import { z } from "zod";
 import { requireSessionUser } from "@/lib/auth";
 import {
@@ -15,14 +23,16 @@ import {
 import { WORKDAYS } from "@/lib/config";
 import { getErrorMessage, ValidationError } from "@/lib/errors";
 import {
-  calcOvertimeHours,
   countWorkdaysInRange,
-  getExpectedWeeklyHours,
   getUserWeeklyCountableHours,
 } from "@/lib/hours-utils";
-import { getTeamUserIds, type SessionUser } from "@/lib/permissions";
+import { canManageUsers, getTeamUserIds, type SessionUser } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { calculatePayrollForWeek } from "@/lib/payroll-calculation-service";
+import {
+  calculateWeeklyOvertimeHours,
+  getEffectiveWeeklyHours,
+} from "@/lib/weekly-work-hours";
 
 export type WeeklyReviewRow = {
   id: string;
@@ -37,6 +47,10 @@ export type WeeklyReviewRow = {
   status: ReviewStatus;
   leaderNote: string | null;
   employeeNote: string | null;
+  confirmedAt: Date | null;
+  confirmationSource: WeeklyConfirmationSource | null;
+  standardWeeklyHoursSource: string;
+  standardWeeklyHoursReason: string | null;
 };
 
 export type MonthlySummaryRow = {
@@ -65,6 +79,8 @@ export type EmployeeWeeklySummary = {
   status: ReviewStatus | null;
   reviewId: string | null;
   leaderNote: string | null;
+  confirmedAt: Date | null;
+  confirmationSource: WeeklyConfirmationSource | null;
   filledWorkdays: number;
   totalWorkdays: number;
   // 鏂板钖祫缁熻瀛楁
@@ -77,6 +93,9 @@ export type EmployeeWeeklySummary = {
   compTimeHours: number;
 
   standardDailyHours: number;
+  standardWeeklyHours: number;
+  standardWeeklyHoursSource: string;
+  standardWeeklyHoursReason: string | null;
   ruleEffectiveFrom: string | null;
   ruleEffectiveTo: string | null;
   nonPayableAnnualLeaveHours: number;
@@ -101,6 +120,27 @@ const monthlyActionSchema = z.object({
   status: z.nativeEnum(ReviewStatus),
   leaderNote: z.string().optional(),
 });
+
+const weeklyHoursOverrideSchema = z.object({
+  scope: z.nativeEnum(WeeklyWorkHourOverrideScope),
+  userId: z.string().optional().nullable(),
+  weekStart: z.string(),
+  standardWeeklyHours: z.number().min(1).max(168),
+  reason: z.string().min(1, "请填写调整原因"),
+  applyToConfirmed: z.boolean().optional().default(false),
+});
+
+export type WeeklyWorkHourOverrideRow = {
+  id: string;
+  scope: WeeklyWorkHourOverrideScope;
+  userId: string | null;
+  userName: string | null;
+  weekStart: string;
+  standardWeeklyHours: number;
+  reason: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 export type SalarySummary = {
   workHours: number;
@@ -138,22 +178,18 @@ async function ensureWeeklyReview(
   weekStart: Date,
   weekEnd: Date,
 ) {
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: {
-      workScheduleType: true,
-      standardDailyHours: true,
-    },
+  const totalHours = await getUserWeeklyCountableHours(userId, weekStart, weekEnd);
+  const weeklyRule = await getEffectiveWeeklyHours(userId, weekStart);
+  const expectedHours = weeklyRule.standardWeeklyHours;
+  const overtimeHours = calculateWeeklyOvertimeHours(totalHours, expectedHours);
+
+  const existing = await prisma.weeklyHoursReview.findUnique({
+    where: { userId_weekStart: { userId, weekStart } },
   });
 
-  const totalHours = await getUserWeeklyCountableHours(userId, weekStart, weekEnd);
-  const expectedHours = getExpectedWeeklyHours(
-    user.workScheduleType,
-    user.standardDailyHours,
-    weekStart,
-    weekEnd,
-  );
-  const overtimeHours = calcOvertimeHours(totalHours, expectedHours);
+  if (existing && existing.status !== ReviewStatus.PENDING) {
+    return existing;
+  }
 
   return prisma.weeklyHoursReview.upsert({
     where: {
@@ -175,6 +211,72 @@ async function ensureWeeklyReview(
   });
 }
 
+async function assertCanManageWeeklyHours(user: SessionUser) {
+  if (user.systemRole === SystemRole.SUPER_ADMIN) return;
+  if (await canManageUsers(user)) return;
+  throw new ValidationError("无权调整周标准工时");
+}
+
+async function recalculateWeeklyReviewsForUsers(input: {
+  userIds: string[];
+  weekStart: Date;
+  weekEnd: Date;
+  includeConfirmed: boolean;
+}) {
+  for (const userId of input.userIds) {
+    const review = await prisma.weeklyHoursReview.findUnique({
+      where: { userId_weekStart: { userId, weekStart: input.weekStart } },
+    });
+    if (!review) continue;
+    if (!input.includeConfirmed && review.status !== ReviewStatus.PENDING) continue;
+
+    const totalHours = await getUserWeeklyCountableHours(userId, input.weekStart, input.weekEnd);
+    const weeklyRule = await getEffectiveWeeklyHours(userId, input.weekStart);
+    await prisma.weeklyHoursReview.update({
+      where: { id: review.id },
+      data: {
+        totalHours,
+        expectedHours: weeklyRule.standardWeeklyHours,
+        overtimeHours: calculateWeeklyOvertimeHours(totalHours, weeklyRule.standardWeeklyHours),
+      },
+    });
+  }
+}
+
+function getWeeklyConfirmationDeadline(weekStart: Date) {
+  return addDays(weekStart, 8);
+}
+
+export async function autoConfirmExpiredWeeklyReviews(
+  reference = new Date(),
+  userIds?: string[],
+) {
+  const pendingReviews = await prisma.weeklyHoursReview.findMany({
+    where: {
+      status: ReviewStatus.PENDING,
+      confirmedAt: null,
+      ...(userIds ? { userId: { in: userIds } } : {}),
+    },
+    select: { id: true, weekStart: true },
+  });
+
+  for (const review of pendingReviews) {
+    if (reference < getWeeklyConfirmationDeadline(review.weekStart)) {
+      continue;
+    }
+
+    await prisma.weeklyHoursReview.update({
+      where: { id: review.id },
+      data: {
+        status: ReviewStatus.CONFIRMED,
+        confirmedAt: reference,
+        confirmedBy: null,
+        confirmationSource: WeeklyConfirmationSource.SYSTEM_AUTO,
+      },
+    });
+  }
+}
+
 export async function syncWeeklyReviewsForWeek(weekStartStr?: string) {
   const user = await requireSessionUser();
   const weekStart = weekStartStr
@@ -186,6 +288,8 @@ export async function syncWeeklyReviewsForWeek(weekStartStr?: string) {
   for (const memberId of userIds) {
     await ensureWeeklyReview(memberId, user.id, weekStart, weekEnd);
   }
+
+  await autoConfirmExpiredWeeklyReviews(new Date(), userIds);
 }
 
 export async function getWeeklyReviews(weekStartStr?: string): Promise<WeeklyReviewRow[]> {
@@ -213,20 +317,148 @@ export async function getWeeklyReviews(weekStartStr?: string): Promise<WeeklyRev
     orderBy: { user: { name: "asc" } },
   });
 
-  return reviews.map((review) => ({
-    id: review.id,
-    userId: review.userId,
-    userName: review.user.name,
-    departmentName: review.user.department?.name ?? null,
-    workScheduleType: review.user.workScheduleType,
-    weekStart: formatDate(review.weekStart),
-    totalHours: review.totalHours,
-    expectedHours: review.expectedHours,
-    overtimeHours: review.overtimeHours,
-    status: review.status,
-    leaderNote: review.leaderNote,
-    employeeNote: review.employeeNote,
+  return Promise.all(
+    reviews.map(async (review) => {
+      const weeklyRule = await getEffectiveWeeklyHours(review.userId, review.weekStart);
+      return {
+        id: review.id,
+        userId: review.userId,
+        userName: review.user.name,
+        departmentName: review.user.department?.name ?? null,
+        workScheduleType: review.user.workScheduleType,
+        weekStart: formatDate(review.weekStart),
+        totalHours: review.totalHours,
+        expectedHours: review.expectedHours,
+        overtimeHours: review.overtimeHours,
+        status: review.status,
+        leaderNote: review.leaderNote,
+        employeeNote: review.employeeNote,
+        confirmedAt: review.confirmedAt,
+        confirmationSource: review.confirmationSource,
+        standardWeeklyHoursSource: weeklyRule.source,
+        standardWeeklyHoursReason: weeklyRule.reason,
+      };
+    }),
+  );
+}
+
+export async function getWeeklyWorkHourOverrides(
+  weekStartStr?: string,
+): Promise<WeeklyWorkHourOverrideRow[]> {
+  const user = await requireSessionUser();
+  await assertCanManageWeeklyHours(user);
+  const weekStart = weekStartStr
+    ? getWeekStartForDate(parseDateString(weekStartStr))
+    : getWeekRange().start;
+
+  const overrides = await prisma.weeklyWorkHourOverride.findMany({
+    where: { weekStart },
+    orderBy: [{ scope: "asc" }, { updatedAt: "desc" }],
+  });
+  const userIds = overrides
+    .map((override) => override.userId)
+    .filter((value): value is string => Boolean(value));
+  const users = userIds.length
+    ? await prisma.user.findMany({
+        where: { id: { in: userIds } },
+        select: { id: true, name: true },
+      })
+    : [];
+  const userNameById = new Map(users.map((row) => [row.id, row.name]));
+
+  return overrides.map((override) => ({
+    id: override.id,
+    scope: override.scope,
+    userId: override.userId,
+    userName: override.userId ? userNameById.get(override.userId) ?? null : null,
+    weekStart: formatDate(override.weekStart),
+    standardWeeklyHours: override.standardWeeklyHours,
+    reason: override.reason,
+    createdAt: override.createdAt,
+    updatedAt: override.updatedAt,
   }));
+}
+
+export async function upsertWeeklyWorkHourOverride(
+  input: z.infer<typeof weeklyHoursOverrideSchema>,
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const user = await requireSessionUser();
+    await assertCanManageWeeklyHours(user);
+    const parsed = weeklyHoursOverrideSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues[0]?.message ?? "输入无效");
+    }
+
+    const weekStart = getWeekStartForDate(parseDateString(parsed.data.weekStart));
+    const weekEnd = getWeekRange(weekStart).end;
+    const userId =
+      parsed.data.scope === WeeklyWorkHourOverrideScope.USER ? parsed.data.userId : null;
+
+    if (parsed.data.scope === WeeklyWorkHourOverrideScope.USER && !userId) {
+      throw new ValidationError("指定员工规则必须选择员工");
+    }
+
+    const existing = await prisma.weeklyWorkHourOverride.findFirst({
+      where:
+        parsed.data.scope === WeeklyWorkHourOverrideScope.GLOBAL
+          ? { scope: WeeklyWorkHourOverrideScope.GLOBAL, weekStart }
+          : { scope: WeeklyWorkHourOverrideScope.USER, userId, weekStart },
+    });
+    const data = {
+      scope: parsed.data.scope,
+      userId,
+      weekStart,
+      standardWeeklyHours: parsed.data.standardWeeklyHours,
+      reason: parsed.data.reason.trim(),
+      updatedById: user.id,
+    };
+
+    if (existing) {
+      await prisma.weeklyWorkHourOverride.update({
+        where: { id: existing.id },
+        data,
+      });
+    } else {
+      await prisma.weeklyWorkHourOverride.create({
+        data: {
+          ...data,
+          createdById: user.id,
+        },
+      });
+    }
+
+    const affectedUserIds = userId
+      ? [userId]
+      : (
+          await prisma.user.findMany({
+            where: {
+              status: UserStatus.ACTIVE,
+              systemRole: { in: [SystemRole.MEMBER, SystemRole.SALES] },
+            },
+            select: { id: true },
+          })
+        ).map((row) => row.id);
+
+    await recalculateWeeklyReviewsForUsers({
+      userIds: affectedUserIds,
+      weekStart,
+      weekEnd,
+      includeConfirmed: parsed.data.applyToConfirmed,
+    });
+
+    revalidatePath("/team/reviews");
+    revalidatePath("/reports/mine/weekly-confirmation");
+    revalidatePath("/salary-calculator");
+    return {
+      success: true,
+      message: parsed.data.applyToConfirmed
+        ? "周标准工时已保存，并已同步重算相关周报"
+        : "周标准工时已保存，未确认周报已自动重算；已确认周报未静默覆盖",
+    };
+  } catch (error) {
+    return { success: false, message: getErrorMessage(error) };
+  }
 }
 
 export async function updateWeeklyReview(
@@ -258,6 +490,8 @@ export async function updateWeeklyReview(
             : review.overtimeHours,
         reviewerId: user.id,
         confirmedAt: new Date(),
+        confirmedBy: user.id,
+        confirmationSource: WeeklyConfirmationSource.LEADER_MANUAL,
       },
     });
 
@@ -277,6 +511,8 @@ async function saveWeeklySalarySnapshot(userId: string, weekStart: Date, weekEnd
     salaryHours: salary.salaryHours,
     salaryDays: salary.salaryDays,
     standardDailyHours: salary.standardDailyHours,
+    standardWeeklyHours: salary.standardWeeklyHours,
+    weeklyHoursRule: salary.weeklyHoursRule,
     sickLeaveHours: salary.sickLeaveHours,
     workPayPercentage: salary.workPayPercentage,
     annualLeavePayPercentage: salary.annualLeavePayPercentage,
@@ -334,14 +570,23 @@ export async function acknowledgeWeeklyReview(
       throw new ValidationError("只能确认自己的周汇总");
     }
 
+    if (new Date() >= getWeeklyConfirmationDeadline(review.weekStart)) {
+      await autoConfirmExpiredWeeklyReviews(new Date(), [user.id]);
+      throw new ValidationError("该周报已超过员工手动确认期限，系统将自动确认");
+    }
+
     await saveWeeklySalarySnapshot(user.id, review.weekStart, getWeekRange(review.weekStart).end);
 
+    const now = new Date();
     await prisma.weeklyHoursReview.update({
       where: { id: review.id },
       data: {
         employeeNote: parsed.data.employeeNote?.trim() || null,
         status:
           review.status === ReviewStatus.PENDING ? ReviewStatus.CONFIRMED : review.status,
+        confirmedAt: now,
+        confirmedBy: user.id,
+        confirmationSource: WeeklyConfirmationSource.EMPLOYEE_MANUAL,
       },
     });
 
@@ -371,15 +616,12 @@ export async function getEmployeeWeeklySummary(
 
   const reviewerId = dbUser.department?.leaderId ?? user.id;
   await ensureWeeklyReview(user.id, reviewerId, weekStart, weekEnd);
+  await autoConfirmExpiredWeeklyReviews(new Date(), [user.id]);
 
   const totalHours = await getUserWeeklyCountableHours(user.id, weekStart, weekEnd);
-  const expectedHours = getExpectedWeeklyHours(
-    dbUser.workScheduleType,
-    dbUser.standardDailyHours,
-    weekStart,
-    weekEnd,
-  );
-  const overtimeHours = calcOvertimeHours(totalHours, expectedHours);
+  const weeklyRule = await getEffectiveWeeklyHours(user.id, weekStart);
+  const expectedHours = weeklyRule.standardWeeklyHours;
+  const overtimeHours = calculateWeeklyOvertimeHours(totalHours, expectedHours);
 
   const workdays = eachDayInRange(weekStart, weekEnd).filter((day) =>
     WORKDAYS.includes(day.getDay() as (typeof WORKDAYS)[number]),
@@ -415,6 +657,8 @@ export async function getEmployeeWeeklySummary(
     status: review?.status ?? null,
     reviewId: review?.id ?? null,
     leaderNote: review?.leaderNote ?? null,
+    confirmedAt: review?.confirmedAt ?? null,
+    confirmationSource: review?.confirmationSource ?? null,
     filledWorkdays,
     totalWorkdays: workdays.length,
     // 鏂板钖祫缁熻瀛楁
@@ -426,6 +670,9 @@ export async function getEmployeeWeeklySummary(
     personalLeaveHours: salarySummary.personalLeaveHours,
     compTimeHours: salarySummary.compTimeHours,
     standardDailyHours: salarySummary.standardDailyHours,
+    standardWeeklyHours: weeklyRule.standardWeeklyHours,
+    standardWeeklyHoursSource: weeklyRule.source,
+    standardWeeklyHoursReason: weeklyRule.reason,
     ruleEffectiveFrom: salarySummary.ruleEffectiveFrom,
     ruleEffectiveTo: salarySummary.ruleEffectiveTo,
     nonPayableAnnualLeaveHours: salarySummary.nonPayableAnnualLeaveHours,
@@ -443,16 +690,8 @@ async function ensureMonthlySummaries(month: string) {
 
   for (const memberId of userIds) {
     const totalHours = await getUserWeeklyCountableHours(memberId, start, end);
-    const member = await prisma.user.findUniqueOrThrow({
-      where: { id: memberId },
-      select: { workScheduleType: true, standardDailyHours: true },
-    });
-    const expectedHours = getExpectedWeeklyHours(
-      member.workScheduleType,
-      member.standardDailyHours,
-      start,
-      end,
-    );
+    const weeklyRule = await getEffectiveWeeklyHours(memberId, start);
+    const expectedHours = weeklyRule.standardWeeklyHours;
     const workDays = countWorkdaysInRange(start, end);
 
     await prisma.monthlySummary.upsert({
@@ -461,12 +700,12 @@ async function ensureMonthlySummaries(month: string) {
         userId: memberId,
         month,
         totalHours,
-        overtimeHours: calcOvertimeHours(totalHours, expectedHours),
+        overtimeHours: calculateWeeklyOvertimeHours(totalHours, expectedHours),
         workDays,
       },
       update: {
         totalHours,
-        overtimeHours: calcOvertimeHours(totalHours, expectedHours),
+        overtimeHours: calculateWeeklyOvertimeHours(totalHours, expectedHours),
         workDays,
       },
     });
@@ -586,9 +825,13 @@ export async function acknowledgeMonthlySummary(
       throw new ValidationError("鍙兘纭鑷繁鐨勬湀鎬荤粨");
     }
 
+    const now = new Date();
     await prisma.monthlySummary.update({
       where: { id: summary.id },
-      data: { employeeAckAt: new Date() },
+      data: {
+        employeeAckAt: now,
+        status: ReviewStatus.CONFIRMED,
+      },
     });
 
     revalidatePath("/reports/mine");

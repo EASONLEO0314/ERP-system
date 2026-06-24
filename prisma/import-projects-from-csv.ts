@@ -13,6 +13,7 @@ import {
   parseProjectManagementCsv,
   type ProjectManagementSourceProject,
 } from "../lib/project-management-source";
+import { ensureBusinessProjectStages } from "../lib/business-project-stages";
 
 const prisma = new PrismaClient();
 
@@ -126,7 +127,12 @@ async function main() {
     if (existing) summary.updatedProjects++;
     else summary.createdProjects++;
 
-    await replaceProjectPhases(savedProject.id, project, summary);
+    if (category.templateKey === "BUSINESS") {
+      const result = await ensureBusinessProjectStages(savedProject.id, prisma);
+      summary.createdPhases += result.createdCount;
+    } else {
+      await replaceProjectPhases(savedProject.id, project, summary);
+    }
     await replaceProjectMembers(
       savedProject.id,
       project,

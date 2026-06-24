@@ -1,4 +1,5 @@
 import { PhaseStatus, ProjectStatus } from "@prisma/client";
+import { ensureBusinessProjectStages } from "@/lib/business-project-stages";
 import { getDefaultProjectRoleForCategory } from "@/lib/project-roles";
 import { prisma } from "@/lib/prisma";
 
@@ -36,7 +37,7 @@ export async function createProjectWithPhases(input: {
   const endDate = new Date(year, 11, 31);
   const code = await nextProjectCode(year);
 
-  return prisma.project.create({
+  const project = await prisma.project.create({
     data: {
       name: input.name,
       description: input.description,
@@ -49,18 +50,32 @@ export async function createProjectWithPhases(input: {
       startDate,
       endDate,
       phases: {
-        create: templates.map((template) => ({
-          phaseCode: template.phaseCode,
-          phaseName: template.phaseName,
-          startDate,
-          endDate,
-          status: PhaseStatus.NOT_STARTED,
-        })),
+        create:
+          category.templateKey === "BUSINESS"
+            ? []
+            : templates.map((template) => ({
+                phaseCode: template.phaseCode,
+                phaseName: template.phaseName,
+                startDate,
+                endDate,
+                status: PhaseStatus.NOT_STARTED,
+              })),
       },
       members: {
         create: [{ userId: input.leaderId, projectRoleId: leaderRole.id }],
       },
     },
+    include: {
+      category: true,
+      phases: { orderBy: { phaseCode: "asc" } },
+      members: { include: { user: true, projectRole: true } },
+    },
+  });
+
+  await ensureBusinessProjectStages(project.id);
+
+  return prisma.project.findUniqueOrThrow({
+    where: { id: project.id },
     include: {
       category: true,
       phases: { orderBy: { phaseCode: "asc" } },

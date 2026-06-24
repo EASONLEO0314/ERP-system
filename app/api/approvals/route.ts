@@ -5,6 +5,7 @@ import {
   processSyncedApprovals,
   type SyncedApproval,
 } from "@/lib/feishu-approval-processing";
+import { getProjectStageSubmissionsForApprovalCenter } from "@/lib/actions/projects";
 
 function isSyncedApproval(value: unknown): value is SyncedApproval {
   if (!value || typeof value !== "object") return false;
@@ -35,6 +36,23 @@ export async function GET(request: NextRequest) {
   }
 
   const typeParam = request.nextUrl.searchParams.get("type");
+  if (typeParam === "project") {
+    const status = request.nextUrl.searchParams.get("status");
+    const page = Number(request.nextUrl.searchParams.get("page") ?? "1");
+    const pageSize = Number(request.nextUrl.searchParams.get("page_size") ?? "20");
+    const result = await getProjectStageSubmissionsForApprovalCenter({
+      status,
+      page,
+      pageSize,
+    });
+    return NextResponse.json({
+      code: 0,
+      data: result.data,
+      total: result.total,
+      stats: result.stats,
+    });
+  }
+
   const typeQs = typeParam ? `type=${encodeURIComponent(typeParam)}` : "";
   const base = `${upstream}/api/approvals`;
 

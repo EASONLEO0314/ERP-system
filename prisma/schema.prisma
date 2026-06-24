@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -48,6 +48,17 @@ enum ReviewStatus {
   PENDING
   CONFIRMED
   APPROVED
+}
+
+enum WeeklyConfirmationSource {
+  EMPLOYEE_MANUAL
+  LEADER_MANUAL
+  SYSTEM_AUTO
+}
+
+enum WeeklyWorkHourOverrideScope {
+  GLOBAL
+  USER
 }
 
 enum LeaveType {
@@ -96,7 +107,15 @@ enum PhaseStatus {
   NOT_STARTED
   IN_PROGRESS
   DONE
+  APPROVED
+  REJECTED
   CANCELLED
+}
+
+enum ProjectStageSubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 enum EmployeeType {
@@ -177,6 +196,9 @@ model User {
   weeklyHoursReviews                                 WeeklyHoursReview[]        @relation("WeeklyHoursReview_userIdToUser")
   WeeklyPlan                                           WeeklyPlan[]
   WeeklyPlanMemberOverride                             WeeklyPlanMemberOverride[]
+  submittedProjectStageSubmissions                     ProjectStageSubmission[]   @relation("ProjectStageSubmissionSubmitter")
+  reviewedProjectStageSubmissions                      ProjectStageSubmission[]   @relation("ProjectStageSubmissionApprover")
+  uploadedProjectStageAttachments                      ProjectStageAttachment[]   @relation("ProjectStageAttachmentUploader")
 }
 
 model Department {
@@ -255,6 +277,13 @@ model Project {
   budgetHours      Float?
   startDate        DateTime?
   endDate          DateTime?
+  externalProjectName  String?
+  customerNameSnapshot String?
+  customerType         String?
+  requirementClarity   String?
+  budgetStatus         String?
+  salesStage           String?
+  horizontalStatus     String?
   aiContext        String?
   riskNotes        String?
   createdAt        DateTime            @default(now())
@@ -266,6 +295,7 @@ model Project {
   members          ProjectMember[]
   memberNotes      ProjectMemberNote[]
   phases           ProjectPhase[]
+  stageSubmissions ProjectStageSubmission[]
   SalaryRuleConfig SalaryRuleConfig[]
   WeeklyPlan       WeeklyPlan[]
 }
@@ -280,28 +310,87 @@ model ProjectCategory {
 }
 
 model PhaseTemplate {
-  id          String @id @default(cuid())
-  templateKey String
-  phaseCode   String
-  phaseName   String
-  sort        Int
+  id                        String @id @default(cuid())
+  templateKey               String
+  phaseCode                 String
+  phaseName                 String
+  sort                      Int
+  stageGoal                 String?
+  nextStageGoal             String?
+  deliverables              String?
+  arResponsibilities        String?
+  collaborativeRoles        String?
+  companyExperienceTemplate String?
 
   @@unique([templateKey, phaseCode])
   @@index([templateKey])
 }
 
 model ProjectPhase {
-  id        String      @id @default(cuid())
-  projectId String
-  phaseCode String
-  phaseName String
-  startDate DateTime?
-  endDate   DateTime?
-  status    PhaseStatus      @default(NOT_STARTED)
-  Milestone Milestone[]
-  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id                     String      @id @default(cuid())
+  projectId              String
+  phaseCode              String
+  phaseName              String
+  stageGoal              String?
+  nextStageGoal          String?
+  deliverables           String?
+  arResponsibilities     String?
+  collaborativeRoles     String?
+  companyExperienceNotes String?
+  startDate              DateTime?
+  endDate                DateTime?
+  status                 PhaseStatus @default(NOT_STARTED)
+  Milestone              Milestone[]
+  project                Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  submissions            ProjectStageSubmission[]
 
   @@index([projectId])
+  @@unique([projectId, phaseCode])
+}
+
+model ProjectStageSubmission {
+  id             String                       @id @default(cuid())
+  projectId      String
+  projectPhaseId String
+  submitterId    String
+  approverId     String?
+  status         ProjectStageSubmissionStatus @default(PENDING)
+  description    String?
+  rejectReason   String?
+  submittedAt    DateTime                     @default(now())
+  reviewedAt     DateTime?
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+
+  project      Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectPhase ProjectPhase             @relation(fields: [projectPhaseId], references: [id], onDelete: Cascade)
+  submitter    User                     @relation("ProjectStageSubmissionSubmitter", fields: [submitterId], references: [id])
+  approver     User?                    @relation("ProjectStageSubmissionApprover", fields: [approverId], references: [id])
+  attachments  ProjectStageAttachment[]
+
+  @@index([projectId, status])
+  @@index([projectPhaseId, status])
+  @@index([submitterId])
+  @@index([approverId])
+}
+
+model ProjectStageAttachment {
+  id           String   @id @default(cuid())
+  submissionId String
+  fileName     String
+  fileUrl      String
+  storageKey   String?
+  fileSize     Int?
+  mimeType     String?
+  uploadedById String?
+  uploadedAt   DateTime?
+  createdAt    DateTime @default(now())
+
+  submission ProjectStageSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  uploadedBy User?                  @relation("ProjectStageAttachmentUploader", fields: [uploadedById], references: [id])
+
+  @@index([submissionId])
+  @@index([uploadedById])
 }
 
 model ProjectMember {
@@ -436,16 +525,36 @@ model AuditLog {
 }
 
 model Customer {
-  id          String    @id @default(cuid())
-  name        String
-  industry    String?
-  contactName String?
-  contactInfo String?
-  ownerId     String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  User        User?     @relation(fields: [ownerId], references: [id])
-  Project     Project[]
+  id             String    @id @default(cuid())
+  name           String
+  industry       String?
+  contactName    String?
+  contactInfo    String?
+  invoiceTitle   String?
+  invoiceAccount String?
+  invoiceBank    String?
+  taxId          String?
+  address        String?
+  phone          String?
+  ownerId        String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  User           User?     @relation(fields: [ownerId], references: [id])
+  Project        Project[]
+}
+
+model Supplier {
+  id                String   @id @default(cuid())
+  name              String
+  bankAccountName   String?
+  bankAccountNumber String?
+  bankName          String?
+  address           String?
+  contactName       String?
+  phone             String?
+  companyEntity     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }
 
 model LeaveBalance {
@@ -724,6 +833,8 @@ model WeeklyHoursReview {
   leaderNote                              String?
   employeeNote                            String?
   confirmedAt                             DateTime?
+  confirmedBy                             String?
+  confirmationSource                      WeeklyConfirmationSource?
   createdAt                               DateTime  @default(now())
   updatedAt                               DateTime  @updatedAt
   reviewer                                User      @relation("WeeklyHoursReview_reviewerIdToUser", fields: [reviewerId], references: [id])
@@ -731,6 +842,24 @@ model WeeklyHoursReview {
 
   @@unique([userId, weekStart])
   @@index([reviewerId, weekStart])
+}
+
+model WeeklyWorkHourOverride {
+  id                  String                      @id @default(cuid())
+  scope               WeeklyWorkHourOverrideScope
+  userId              String?
+  weekStart           DateTime
+  standardWeeklyHours Float
+  reason              String
+  createdById         String
+  updatedById         String?
+  createdAt           DateTime                    @default(now())
+  updatedAt           DateTime                    @updatedAt
+
+  @@index([scope, weekStart])
+  @@index([userId, weekStart])
+  @@index([createdById])
+  @@index([updatedById])
 }
 
 model WeeklyPlan {

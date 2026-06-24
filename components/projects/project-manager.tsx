@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { ProjectStatus, SystemRole } from "@prisma/client";
+import { PhaseStatus, ProjectStatus, SystemRole } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,7 +37,15 @@ import { PROJECT_STATUS_LABELS, PHASE_STATUS_LABELS } from "@/lib/config";
 import { buildSelectItems, mergeSelectItems, setSelectValue } from "@/lib/utils";
 import { getProjectColorStyle } from "@/lib/project-colors";
 import { formatDate } from "@/lib/dates";
+import {
+  BUDGET_STATUS_OPTIONS,
+  CUSTOMER_TYPE_OPTIONS,
+  HORIZONTAL_STATUS_OPTIONS,
+  REQUIREMENT_CLARITY_OPTIONS,
+  SALES_STAGE_OPTIONS,
+} from "@/lib/project-business-info-options";
 import { ProjectEditDialog } from "@/components/projects/project-edit-dialog";
+import { BusinessStagePanel } from "@/components/projects/business-stage-panel";
 import {
   addProjectMember,
   archiveProject,
@@ -60,6 +68,19 @@ type ProjectRow = {
   category: { id: string; name: string };
   leader: { id: string; name: string };
   description: string | null;
+  externalProjectName: string | null;
+  customerNameSnapshot: string | null;
+  customerType: string | null;
+  requirementClarity: string | null;
+  budgetStatus: string | null;
+  salesStage: string | null;
+  horizontalStatus: string | null;
+  customer: { id: string; name: string } | null;
+  currentStage: {
+    phaseCode: string;
+    phaseName: string;
+    status: PhaseStatus;
+  } | null;
   _count: { members: number; phases: number; reportItems: number };
 };
 
@@ -104,6 +125,26 @@ export function ProjectList({
   const leaderItems = mergeSelectItems(
     { all: "全部负责人" },
     buildSelectItems(leaders.map((l) => [l.id, l.name] as [string, string]))
+  );
+  const customerTypeItems = mergeSelectItems(
+    { all: "全部客户类型" },
+    buildSelectItems(CUSTOMER_TYPE_OPTIONS.map((value) => [value, value] as [string, string])),
+  );
+  const requirementClarityItems = mergeSelectItems(
+    { all: "全部需求清晰度" },
+    buildSelectItems(REQUIREMENT_CLARITY_OPTIONS.map((value) => [value, value] as [string, string])),
+  );
+  const budgetStatusItems = mergeSelectItems(
+    { all: "全部预算状态" },
+    buildSelectItems(BUDGET_STATUS_OPTIONS.map((value) => [value, value] as [string, string])),
+  );
+  const salesStageItems = mergeSelectItems(
+    { all: "全部销售阶段" },
+    buildSelectItems(SALES_STAGE_OPTIONS.map((value) => [value, value] as [string, string])),
+  );
+  const horizontalStatusItems = mergeSelectItems(
+    { all: "全部横向状态" },
+    buildSelectItems(HORIZONTAL_STATUS_OPTIONS.map((value) => [value, value] as [string, string])),
   );
 
   function updateFilter(key: keyof ProjectListFilter, value: string | undefined) {
@@ -189,6 +230,96 @@ export function ProjectList({
             </Select>
           </div>
         )}
+
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">客户类型</Label>
+          <Select
+            value={filters.customerType ?? "all"}
+            onValueChange={setSelectValue((v) => updateFilter("customerType", v === "all" ? undefined : v))}
+          >
+            <SelectTrigger className="w-[220px]">
+              <LabeledSelectValue items={customerTypeItems} placeholder="全部客户类型" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部客户类型</SelectItem>
+              {CUSTOMER_TYPE_OPTIONS.map((value) => (
+                <SelectItem key={value} value={value}>{value}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">需求清晰度</Label>
+          <Select
+            value={filters.requirementClarity ?? "all"}
+            onValueChange={setSelectValue((v) => updateFilter("requirementClarity", v === "all" ? undefined : v))}
+          >
+            <SelectTrigger className="w-[190px]">
+              <LabeledSelectValue items={requirementClarityItems} placeholder="全部需求清晰度" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部需求清晰度</SelectItem>
+              {REQUIREMENT_CLARITY_OPTIONS.map((value) => (
+                <SelectItem key={value} value={value}>{value}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">客户预算状态</Label>
+          <Select
+            value={filters.budgetStatus ?? "all"}
+            onValueChange={setSelectValue((v) => updateFilter("budgetStatus", v === "all" ? undefined : v))}
+          >
+            <SelectTrigger className="w-[160px]">
+              <LabeledSelectValue items={budgetStatusItems} placeholder="全部预算状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部预算状态</SelectItem>
+              {BUDGET_STATUS_OPTIONS.map((value) => (
+                <SelectItem key={value} value={value}>{value}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">销售阶段</Label>
+          <Select
+            value={filters.salesStage ?? "all"}
+            onValueChange={setSelectValue((v) => updateFilter("salesStage", v === "all" ? undefined : v))}
+          >
+            <SelectTrigger className="w-[180px]">
+              <LabeledSelectValue items={salesStageItems} placeholder="全部销售阶段" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部销售阶段</SelectItem>
+              {SALES_STAGE_OPTIONS.map((value) => (
+                <SelectItem key={value} value={value}>{value}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground">横向状态</Label>
+          <Select
+            value={filters.horizontalStatus ?? "all"}
+            onValueChange={setSelectValue((v) => updateFilter("horizontalStatus", v === "all" ? undefined : v))}
+          >
+            <SelectTrigger className="w-[150px]">
+              <LabeledSelectValue items={horizontalStatusItems} placeholder="全部横向状态" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部横向状态</SelectItem>
+              {HORIZONTAL_STATUS_OPTIONS.map((value) => (
+                <SelectItem key={value} value={value}>{value}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* 表格 */}
@@ -197,9 +328,13 @@ export function ProjectList({
           <TableHeader>
             <TableRow>
               <TableHead>项目名称</TableHead>
+              <TableHead>业务项目名称</TableHead>
+              <TableHead>客户</TableHead>
               <TableHead className="w-[120px]">负责人</TableHead>
-              <TableHead className="w-[80px]">分类</TableHead>
-              <TableHead className="w-[80px]">成员</TableHead>
+              <TableHead>客户类型</TableHead>
+              <TableHead>销售阶段</TableHead>
+              <TableHead>当前阶段</TableHead>
+              <TableHead>横向状态</TableHead>
               <TableHead className="w-[80px]">状态</TableHead>
               <TableHead className="w-[96px] text-right">操作</TableHead>
             </TableRow>
@@ -207,7 +342,7 @@ export function ProjectList({
           <TableBody>
             {projects.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                <TableCell colSpan={10} className="text-center py-12 text-muted-foreground">
                   暂无项目数据
                 </TableCell>
               </TableRow>
@@ -221,20 +356,36 @@ export function ProjectList({
                   >
                     {p.name}
                   </Link>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    {p.category.name} · 成员 {p._count.members}
+                  </div>
+                </TableCell>
+                <TableCell className="max-w-[14rem] whitespace-normal break-words text-sm">
+                  {p.externalProjectName ?? "-"}
+                </TableCell>
+                <TableCell className="max-w-[12rem] whitespace-normal break-words text-sm">
+                  {p.customer?.name ?? p.customerNameSnapshot ?? "-"}
                 </TableCell>
                 <TableCell className="text-sm">{p.leader.name}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant="secondary"
-                    className="text-xs"
-                    style={getProjectColorStyle(p.category.name)}
-                  >
-                    {p.category.name}
-                  </Badge>
+                <TableCell className="max-w-[13rem] whitespace-normal break-words text-sm">
+                  {p.customerType ?? "-"}
                 </TableCell>
-                <TableCell className="text-sm text-muted-foreground">
-                  {p._count.members}
+                <TableCell className="text-sm">{p.salesStage ?? "-"}</TableCell>
+                <TableCell className="text-sm">
+                  {p.currentStage ? (
+                    <div className="space-y-1">
+                      <Badge variant="secondary" className="text-xs">
+                        {p.currentStage.phaseCode}
+                      </Badge>
+                      <div className="max-w-[8rem] truncate text-xs text-muted-foreground">
+                        {p.currentStage.phaseName}
+                      </div>
+                    </div>
+                  ) : (
+                    "-"
+                  )}
                 </TableCell>
+                <TableCell className="text-sm">{p.horizontalStatus ?? "-"}</TableCell>
                 <TableCell>
                   <Badge variant="outline" className="text-xs">
                     {PROJECT_STATUS_LABELS[p.status]}
@@ -288,6 +439,7 @@ export function ProjectList({
 
 type ProjectDetailViewProps = {
   project: ProjectDetailData;
+  currentUserId: string;
   reports: Array<{
     id: string;
     date: Date;
@@ -305,13 +457,16 @@ type ProjectDetailViewProps = {
   customers: CustomerOption[];
   planMembers: Array<{ userId: string; name: string }>;
   fillableProjectsForPlan: Array<{ id: string; name: string }>;
+  categories: CategoryOption[];
 };
 
 export function ProjectDetailView({
   project,
+  currentUserId,
   availableMembers,
   systemRole,
   projectRoles,
+  categories,
 }: ProjectDetailViewProps) {
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
@@ -320,10 +475,16 @@ export function ProjectDetailView({
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [confirmationName, setConfirmationName] = useState("");
   const [isPending, startTransition] = useTransition();
+  const businessStages =
+    project.category.templateKey === "BUSINESS"
+      ? project.phases.filter((phase) => /^S([1-9]|1[0-2])$/.test(phase.phaseCode))
+      : [];
 
   const isArchived = project.status === ProjectStatus.ARCHIVED;
   const canEdit =
     !isArchived && (systemRole === SystemRole.SUPER_ADMIN || systemRole === SystemRole.LEADER);
+  const canSubmitStage =
+    !isArchived && (canEdit || project.members.some((member) => member.userId === currentUserId));
   const canArchive = systemRole === SystemRole.SUPER_ADMIN && !isArchived;
   const memberItems = buildSelectItems(
     availableMembers.map((member) => [member.id, member.name] as [string, string]),
@@ -423,11 +584,50 @@ export function ProjectDetailView({
               <p className="mt-1">{project.description}</p>
             </div>
           )}
+          <div className="grid gap-4 border-t pt-4 text-sm md:grid-cols-2">
+            <div>
+              <span className="text-muted-foreground">业务项目名称</span>
+              <div className="mt-1">{project.externalProjectName ?? "-"}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">客户</span>
+              <div className="mt-1">{project.customer?.name ?? project.customerNameSnapshot ?? "-"}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">客户类型</span>
+              <div className="mt-1">{project.customerType ?? "-"}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">需求清晰度</span>
+              <div className="mt-1">{project.requirementClarity ?? "-"}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">客户预算状态</span>
+              <div className="mt-1">{project.budgetStatus ?? "-"}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">销售阶段</span>
+              <div className="mt-1">{project.salesStage ?? "-"}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">横向状态</span>
+              <div className="mt-1">{project.horizontalStatus ?? "-"}</div>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
+      {businessStages.length > 0 ? (
+        <BusinessStagePanel
+          stages={businessStages}
+          canEdit={canEdit}
+          canSubmit={canSubmitStage}
+          onSaved={() => router.refresh()}
+        />
+      ) : null}
+
       {/* 项目阶段 */}
-      {project.phases.length > 0 && (
+      {businessStages.length === 0 && project.phases.length > 0 && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base">项目阶段</CardTitle>
@@ -451,7 +651,7 @@ export function ProjectDetailView({
         </Card>
       )}
 
-      {project.phases.length === 0 && (
+      {businessStages.length === 0 && project.phases.length === 0 && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base">项目阶段</CardTitle>
@@ -604,8 +804,15 @@ export function ProjectDetailView({
           description: project.description,
           categoryId: project.category.id,
           status: project.status,
+          externalProjectName: project.externalProjectName,
+          customerNameSnapshot: project.customerNameSnapshot,
+          customerType: project.customerType,
+          requirementClarity: project.requirementClarity,
+          budgetStatus: project.budgetStatus,
+          salesStage: project.salesStage,
+          horizontalStatus: project.horizontalStatus,
         }}
-        categories={[{ id: project.category.id, name: project.category.name }]}
+        categories={categories}
         onSuccess={() => router.refresh()}
       />
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { CustomerDetailView } from "@/components/customers/customer-manager";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { getSessionUser } from "@/lib/auth";
 import { getCustomerDetail } from "@/lib/actions/customers";
 import { ForbiddenError, NotFoundError } from "@/lib/errors";
@@ -26,10 +26,8 @@ export default async function CustomerDetailPage({ params }: CustomerDetailPageP
       <>
         <AppHeader title="客户详情" description={customer.name} />
         <div className="px-4 sm:px-6">
-          <Link href="/customers">
-            <Button variant="outline" size="sm" type="button">
-              返回列表
-            </Button>
+          <Link href="/customers" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            返回列表
           </Link>
         </div>
         <CustomerDetailView
